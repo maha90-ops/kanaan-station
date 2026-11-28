@@ -9,6 +9,9 @@ Kanaan.UI.registerScreen({
   render({ ep, next, alive }) {
     const { el, button, wait } = Kanaan.UI;
     const sign = el('div.onair-sign', { 'aria-hidden': 'true' }, el('span.onair-dot'), 'على الهواء');
+    // راديو المحطة: موجته تتحرك وحدها مع كل ما يُبث (صوت الحرف، صوت الطفل، الكلمة)
+    const radio = Kanaan.UI.radio({ compact: true });
+    const wave = Kanaan.UI.waveView(radio.canvas);
     const dialSlot = el('div.dial-slot');
     const actions = el('div.row.row--center');
     let started = false;
@@ -44,8 +47,12 @@ Kanaan.UI.registerScreen({
 
     const node = el('section.screen.screen--onair', { 'aria-labelledby': 'onair-title' },
       el('h2.screen-title', { id: 'onair-title', tabindex: '-1' }, 'أنت مذيع اليوم!'),
-      sign, actions, dialSlot);
+      el('div.onair-stage', null, sign, radio.node), actions, dialSlot);
 
-    return { node, onEnter() { Kanaan.Host.say(ep.script.onairStart, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairStart') }); } };
+    return {
+      node,
+      onEnter() { Kanaan.Host.say(ep.script.onairStart, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairStart') }); },
+      cleanup() { wave.destroy(); }
+    };
   }
 });

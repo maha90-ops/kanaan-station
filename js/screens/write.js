@@ -9,6 +9,10 @@
  * أثناء الكتابة تتوقف كل حركة غير ضرورية (يختفي المرشد) ليتركّز الانتباه على اليد والحرف.
  *
  * الحرف بلا مسارات في بياناته؟ يُتتبَّع شكل الخط (Noto Naskh) نفسه — فكل حروف الـ٢٨ تعمل.
+ *
+ * إمكانية الوصول: لوحة الرسم تحتاج إلى يد على الشاشة. لمن لا يستطيع ذلك (لوحة مفاتيح،
+ * قارئ شاشة، صعوبة حركية، جهاز بلا لمس) بديلٌ مكافئ: «أكتب على الورقة» — يُعرض الحرف كبيرًا
+ * بالشكل الصحيح، ويكتبه الطفل بقلمه ويريه للمعلم، وتُحتسب المرحلة (mode: 'paper').
  */
 Kanaan.UI.registerScreen({
   id: 'write',
@@ -36,12 +40,14 @@ Kanaan.UI.registerScreen({
     svg.setAttribute('aria-hidden', 'true');
     svg.classList.add('write-guide');
     const canvas = el('canvas.write-ink', { 'aria-hidden': 'true' });
+    // ليست صورة ولا عنصرًا يُستخدم بلوحة المفاتيح: مجموعة موصوفة، والبديل زر «أكتب على الورقة»
     const pad = el('div.write-pad', {
-      role: 'img', tabindex: '0',
-      'aria-label': `مساحة الكتابة: اكتب الحرف ${ep.letter} بإصبعك أو بالفأرة`
+      role: 'group',
+      'aria-label': `مساحة الكتابة: اكتب الحرف ${ep.letter} بإصبعك أو بالفأرة أو بالقلم. إن لم تستطع الكتابة على الشاشة فاختر «أكتب على الورقة».`,
+      'aria-describedby': 'write-instruction'
     }, svg, canvas);
     const fbSlot = el('div.feedback-slot');
-    const instruction = el('p.instruction.write-instruction', { 'aria-live': 'polite' });
+    const instruction = el('p.instruction.write-instruction', { id: 'write-instruction', 'aria-live': 'polite' });
     const tipSlot = el('p.write-tip', { 'aria-live': 'polite' });
     const demoBtn = button('شاهد كيف يُكتب', { variant: 'ghost', icon: '👀', onClick: () => demo() });
     const clearBtn = button('امسح', { variant: 'secondary', icon: '🧽', onClick: () => { clearInk(); fbSlot.replaceChildren(); tipSlot.textContent = ''; } });
@@ -311,12 +317,57 @@ Kanaan.UI.registerScreen({
       Kanaan.Sound.say(L.line, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, L.cueKey) });
     }
 
+    /* ---------- بديل مكافئ: الكتابة على الورقة ---------- */
+    const writeArea = el('div.write-area', null, pad,
+      el('div.write-tools', null, demoBtn, clearBtn, checkBtn));
+    const paperBtn = el('button.link-btn', {
+      type: 'button', 'aria-expanded': 'false', 'aria-controls': 'write-paper',
+      onclick: () => setPaper(paperBox.hidden)
+    }, '✏️ لا أستطيع الكتابة على الشاشة؟ أكتب على الورقة');
+    const paperFb = el('div.feedback-slot');
+    const paperBox = el('div.write-paper', { id: 'write-paper', hidden: true },
+      el('p.paper-letter', { role: 'img', tabindex: '-1', 'aria-label': `الحرف ${ep.letter} بشكله الصحيح` }, ep.letter),
+      el('p.instruction', null, ep.script.paperWrite),
+      el('div.row.row--center', null,
+        button('كتبتُه على الورقة', { icon: '✔', onClick: paperDone }),
+        button('العودة إلى الكتابة على الشاشة', { variant: 'ghost', icon: '↩', onClick: () => setPaper(false) })),
+      paperFb);
+
+    function setPaper(on) {
+      paperBox.hidden = !on;
+      writeArea.hidden = on;
+      tabs.hidden = on;
+      instruction.hidden = on;
+      [tipSlot, fbSlot, after].forEach((n) => { n.hidden = on; });
+      paperBtn.setAttribute('aria-expanded', String(on));
+      paperBtn.hidden = on;
+      Kanaan.Sound.stop();
+      if (on) {
+        paperBox.querySelector('.paper-letter').focus();
+        Kanaan.Sound.say(ep.script.paperWrite, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.paperWrite') });
+      } else {
+        paperBtn.focus();
+        fit();
+      }
+    }
+
+    function paperDone() {
+      Kanaan.Progress.patch(ep.id, 'writing', { completed: true, mode: 'paper' });
+      paintTabs();
+      Kanaan.Sound.sfx('success');
+      Kanaan.Puppet.express('happy');
+      paperFb.replaceChildren(feedback('success', ep.script.paperDone),
+        el('div.row.row--center', null,
+          button(ep.flow.includes('forms') ? 'الحرف في الكلمة' : 'أوظّف الحرف', { icon: ep.flow.includes('forms') ? '🔤' : '🎯', big: true, onClick: next })));
+      Kanaan.Sound.say(ep.script.paperDone, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.paperDone') });
+    }
+
     const node = el('section.screen.screen--write', { 'aria-labelledby': 'write-title' },
       el('h2.screen-title', { id: 'write-title', tabindex: '-1' }, `✍️ أكتب حرف ${ep.letter}`),
       tabs, instruction, meas,
-      el('div.write-area', null, pad,
-        el('div.write-tools', null, demoBtn, clearBtn, checkBtn)),
-      tipSlot, fbSlot, after);
+      writeArea,
+      tipSlot, fbSlot, after,
+      paperBtn, paperBox);
 
     const onResize = () => fit();
     return {

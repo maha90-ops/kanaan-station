@@ -8,7 +8,11 @@
 Kanaan.Panels = (function () {
   const { el, digits } = Kanaan.UI;
 
+  /** نافذة حوار: عنوان ثابت، متن واحد يُمرَّر (لا تمرير داخلي متداخل)، وتذييل ثابت
+   *  تبقى فيه أزرار الإجراءات و«إغلاق» ظاهرة دائمًا على الهاتف والحاسوب.
+   *  الاستخدام: open(id, title, ...content) أو open(id, title, { actions: [...] }, ...content) */
   function open(id, title, ...content) {
+    const opts = content[0] && content[0].actions ? content.shift() : {};
     let d = document.getElementById('panel-dialog');
     if (!d) {
       d = el('dialog.dial-dialog.panel', { id: 'panel-dialog', 'aria-labelledby': 'panel-title' });
@@ -20,10 +24,14 @@ Kanaan.Panels = (function () {
     Kanaan.Host.hide();
     d.dataset.panel = id;
     d.replaceChildren(
-      el('h2.screen-title', { id: 'panel-title' }, title),
-      ...content,
-      el('form', { method: 'dialog' }, el('button.btn.btn--secondary', { type: 'submit' }, 'إغلاق')));
+      el('h2.screen-title.panel-head', { id: 'panel-title', tabindex: '-1' }, title),
+      el('div.panel-body', null, ...content),
+      el('form.panel-foot', { method: 'dialog' },
+        ...(opts.actions || []),
+        el('button.btn.btn--secondary', { type: 'submit' }, 'إغلاق')));
     d.showModal();
+    d.querySelector('.panel-body').scrollTop = 0;
+    d.querySelector('.panel-head').focus();   // قارئ الشاشة يبدأ من العنوان، لا من منطقة التمرير
     return d;
   }
 
@@ -44,19 +52,57 @@ Kanaan.Panels = (function () {
       const done = Kanaan.Progress.isDone(ep.id);
       const stages = Kanaan.Progress.stagesDone(ep.id);
       const isNext = firstOpen && firstOpen.id === ep.id;
-      return el(`li.prog-row${done ? '.is-done' : ''}${isNext ? '.is-next' : ''}`, null,
+      const current = Kanaan.App && Kanaan.App.current() === ep.id;
+      return el('li', null, el(`button.prog-row${done ? '.is-done' : ''}${isNext ? '.is-next' : ''}${current ? '.is-current' : ''}`, {
+        type: 'button',
+        'aria-current': current ? 'true' : null,
+        'aria-label': `الرسالة ${digits(i + 1)}: حرف ${ep.letterName}${done ? '، مكتملة' : isNext ? '، التالية' : ''}. اضغط للانتقال إليها`,
+        onclick: () => goTo(ep.id)
+      },
         el('span.prog-letter', { 'aria-hidden': 'true' }, done || isNext ? ep.letter : '؟'),
         el('span.prog-name', null, `الرسالة ${digits(i + 1)}`, done ? ` — حرف ${ep.letterName}` : isNext ? ' — التالية' : ''),
         el('span.prog-stages', { 'aria-label': done ? 'مكتملة' : `${digits(stages.length)} من ${digits(STAGE_ICONS.length)} مراحل` },
-          STAGE_ICONS.map(([k, icon, label]) => el(`span.prog-stage${done || stages.includes(k) ? '.on' : ''}`, { title: label, 'aria-hidden': 'true' }, icon))));
+          STAGE_ICONS.map(([k, icon, label]) => el(`span.prog-stage${done || stages.includes(k) ? '.on' : ''}`, { title: label, 'aria-hidden': 'true' }, icon)))));
     });
     // مقسّمة حسب مجموعات المنهج، داخل منطقة تمرير
     const byGroup = Kanaan.Curriculum.groups.map((g) => el('section.prog-group', null,
       el('h3.prog-group-title', null, g.title),
       el('ol.prog-list', null, rows.filter((_, i) => g.letters.includes(eps[i].id)))));
     open('progress', '📊 تقدمي',
+      el('p.instruction', null, 'اضغط على أي رسالة للانتقال إليها.'),
       el('div.prog-scroll', null, byGroup),
       firstOpen ? el('p.footnote', null, `ستبدأ المحطة من الرسالة ${digits(eps.indexOf(firstOpen) + 1)}.`) : el('p.footnote', null, 'أنهيتَ كل الرسائل! 🎉'));
+  }
+
+  /** الانتقال إلى حرف: يغلق النافذة ويبدأ حلقته (التقدّم محفوظ كما هو) */
+  function goTo(id) {
+    const d = document.getElementById('panel-dialog');
+    if (d && d.open) d.close();
+    Kanaan.App.goEpisode(id);
+  }
+
+  /** منتقي الحروف: كل حروف المنهج مجمّعة، مع حالة كل حرف. لا حاجة لتعديل ?ep يدويًا */
+  function letters() {
+    const eps = Kanaan.Episodes.list();
+    const cur = Kanaan.App && Kanaan.App.current();
+    const groups = Kanaan.Curriculum.groups.map((g) => el('section.letters-group', null,
+      el('h3.prog-group-title', null, g.title),
+      el('div.letters-grid', { role: 'list' }, eps.filter((ep) => g.letters.includes(ep.id)).map((ep) => {
+        const n = eps.indexOf(ep) + 1;
+        const done = Kanaan.Progress.isDone(ep.id);
+        const started = Kanaan.Progress.stagesDone(ep.id).length > 0;
+        const state = ep.id === cur ? 'أنت هنا' : done ? 'مكتملة ✓' : started ? 'بدأتَها' : '';
+        return el('div', { role: 'listitem' }, el(`button.letter-pick${ep.id === cur ? '.is-current' : ''}${done ? '.is-done' : ''}`, {
+          type: 'button',
+          'aria-current': ep.id === cur ? 'true' : null,
+          'aria-label': `الرسالة ${digits(n)}: حرف ${ep.letterName}${state ? '، ' + state : ''}`,
+          onclick: () => goTo(ep.id)
+        },
+          el('span.letter-pick-glyph', { 'aria-hidden': 'true' }, ep.letter),
+          el('span.letter-pick-num', { 'aria-hidden': 'true' }, `الرسالة ${digits(n)}`),
+          el('span.letter-pick-state', { 'aria-hidden': 'true' }, state)));
+      }))));
+    open('letters', '🔤 اختر حرفًا', el('p.instruction', null, 'اختر الحرف الذي تريد أن تتعلّمه أو تراجعه. تقدّمك في كل حرف محفوظ.'), ...groups);
   }
 
   function teacher() {
@@ -89,7 +135,7 @@ Kanaan.Panels = (function () {
       }
     });
 
-    open('teacher', '📖 دليل المعلم',
+    open('teacher', '📖 دليل المعلم', { actions: [exportBtn, resetBtn] },
       el('div.guide', null,
         el('h3', null, 'مسار كل رسالة (٧ مراحل)'),
         el('ol', null,
@@ -108,8 +154,8 @@ Kanaan.Panels = (function () {
           el('li', null, 'البيانات والتسجيلات محفوظة على هذا الجهاز فقط ولا تُرسل إلى أي مكان.')),
         el('h3', null, 'بيانات هذا الجهاز'),
         el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),
-        table,
-        el('div.row.row--center', null, exportBtn, resetBtn)));
+        el('div.table-wrap', null, table),
+        el('p.footnote', null, 'زرّا «تنزيل البيانات» و«مسح التقدّم» في أسفل هذه النافذة دائمًا.')));
   }
 
   function about() {
@@ -121,5 +167,5 @@ Kanaan.Panels = (function () {
         el('p.footnote', null, 'تقييم النطق في المحطة تقديري يساعد الطفل على المحاولة، ولا يغني عن أذن المعلم.')));
   }
 
-  return { open, achievements, progress, teacher, about };
+  return { open, achievements, progress, letters, teacher, about };
 })();

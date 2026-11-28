@@ -1,7 +1,8 @@
 /**
  * المحرّك: يقرأ تسلسل الشاشات من الحلقة (ep.flow) ويعرضها واحدة تلو الأخرى.
  * لا يعرف شيئًا عن حرف بعينه.
- * اختيار حلقة: index.html?ep=sh  (الافتراضي: أول حلقة مسجّلة)
+ * اختيار حلقة: index.html?ep=baa أو ?ep=ب (الافتراضي: أول رسالة لم تكتمل).
+ * داخل الواجهة: زر «الرسالة · الحرف» في الشريط، أو «تقدمي» في الاستوديو.
  */
 (function () {
   const { UI, Sound, Host, Progress, Episodes } = Kanaan;
@@ -33,6 +34,7 @@
     active = def.render(ctx);
 
     bar.hidden = id === 'welcome';
+    paintBarHeight();
     document.body.dataset.screen = id;
     if (id !== 'welcome') UI.renderJourney(def.stage, Progress.stagesDone(ep.id));
 
@@ -45,12 +47,38 @@
     if (active.onEnter) Promise.resolve(active.onEnter()).catch((e) => console.error(e));
   }
 
-  function startEpisode(id) {
+  /** ارتفاع الشريط الفعلي (يتغيّر بين الهاتف والحاسوب) — تحتاجه الشاشات المتوسَّطة عموديًا */
+  function paintBarHeight() {
+    document.documentElement.style.setProperty('--bar-h', `${bar.hidden ? 0 : bar.offsetHeight + 14}px`);
+  }
+  window.addEventListener('resize', paintBarHeight);
+
+  /** معرّف الحلقة من ?ep=: يقبل المعرّف (baa) أو الحرف نفسه (ب). يعيد null إن لم يُعرف */
+  function resolveEp(raw) {
+    const v = String(raw || '').trim();
+    if (!v) return null;
+    return Episodes.get(v) || Episodes.get(v.toLowerCase())
+      || Episodes.list().find((e) => e.letter === v || e.wordLetter === v) || null;
+  }
+
+  /** شريط المحطة: اسم الرسالة والحرف (زر يفتح منتقي الحروف) */
+  function paintChip() {
+    const all = Episodes.list();
+    const n = UI.digits(all.indexOf(ep) + 1);
+    const chip = document.getElementById('episode-chip');
+    chip.replaceChildren(
+      UI.el('span.chip-long', { 'aria-hidden': 'true' }, `📬 الرسالة ${n} من ${UI.digits(all.length)} · `),
+      UI.el('span.chip-short', { 'aria-hidden': 'true' }, `📬 الرسالة ${n} · `),
+      UI.el('span.chip-letter', { 'aria-hidden': 'true' }, `حرف ${ep.letter}`),
+      UI.el('span.chip-caret', { 'aria-hidden': 'true' }, ' ▾'));
+    chip.setAttribute('aria-label', `الرسالة ${n}: حرف ${ep.letterName}. اضغط لاختيار حرف آخر`);
+    document.title = `حرف ${ep.letter} — محطة كنعان للحروف`;
+  }
+
+  function startEpisode(id, { skipStudio = false } = {}) {
     ep = Episodes.get(id) || Episodes.list()[0];
     if (!ep) return;
-    const all = Episodes.list();
-    document.getElementById('episode-chip').textContent =
-      `📬 الرسالة ${UI.digits(all.indexOf(ep) + 1)} من ${UI.digits(all.length)}`;
+    paintChip();
     Progress.start(ep.id);
 
     /* شاشات التهيئة في بداية الحلقة (فقط عند وجود حروف سابقة):
@@ -62,7 +90,39 @@
     reviewEp = rId && Sound.canPlay(Episodes.get(rId)?.sound) ? Episodes.get(rId) : null;
     const warmup = [missionEp && 'mission', reviewEp && 'review'].filter(Boolean);
     flow = [ep.flow[0], ...warmup, ...ep.flow.slice(1)];
-    show(0);
+    show(skipStudio ? 1 : 0);
+  }
+
+  /** الانتقال إلى حرف من الواجهة (منتقي الحروف، تقدمي): يحدّث الرابط ليصلح للمشاركة.
+   *  من داخل نشاط ننتقل مباشرة إلى أول نشاط؛ من الاستوديو يبقى الاستوديو بحرفه الجديد. */
+  function goEpisode(id) {
+    if (!Episodes.get(id)) return;
+    try { history.replaceState(null, '', `${location.pathname}?ep=${encodeURIComponent(id)}`); } catch (e) { /* file:// */ }
+    Sound.stop();
+    startEpisode(id, { skipStudio: document.body.dataset.screen && document.body.dataset.screen !== 'welcome' });
+  }
+
+  /** حرف أو مسار غير موجود: رسالة واضحة بدل الرجوع بصمت إلى أول حرف */
+  function showNotFound(raw) {
+    const { el, button } = UI;
+    const shown = String(raw).slice(0, 24);
+    bar.hidden = true;
+    document.body.dataset.screen = 'not-found';
+    const firstOpen = Episodes.list().find((e) => !Progress.isDone(e.id)) || Episodes.list()[0];
+    const node = el('section.screen.screen--notfound', { 'aria-labelledby': 'nf-title' },
+      el('p.notfound-icon', { 'aria-hidden': 'true' }, '📻'),
+      el('h1.screen-title', { id: 'nf-title', tabindex: '-1' }, 'لم نجد هذه الرسالة'),
+      el('p.instruction', null, 'الرابط يطلب حرفًا غير موجود في المحطة: ', el('bdi.notfound-raw', null, `«${shown}»`), '.'),
+      el('p.footnote', null, 'اختر حرفًا من القائمة، أو عُد إلى الاستوديو.'),
+      el('div.row.row--center', null,
+        button('اختر حرفًا', { icon: '🔤', big: true, onClick: () => Kanaan.Panels.letters() }),
+        button('العودة إلى الاستوديو', { variant: 'secondary', icon: '🏠', onClick: () => {
+          try { history.replaceState(null, '', location.pathname); } catch (e) { /* file:// */ }
+          startEpisode(firstOpen.id);
+        } })));
+    stageEl.replaceChildren(node);
+    node.querySelector('.screen-title').focus();
+    document.title = 'لم نجد هذه الرسالة — محطة كنعان للحروف';
   }
 
   /* زر المؤثرات */
@@ -74,6 +134,7 @@
   }
   sfxBtn.addEventListener('click', () => { Sound.setSfx(!Sound.sfxOn); paintSfx(); });
   document.getElementById('dial-open').addEventListener('click', () => Kanaan.Panels.achievements());
+  document.getElementById('episode-chip').addEventListener('click', () => { Sound.sfx('tap'); Kanaan.Panels.letters(); });
   // العودة إلى الاستوديو: تبقى الحلقة الحالية وتقدّمها كما هو، و«ابدأ الاستماع» يعيد الطفل إليها
   document.getElementById('home-btn').addEventListener('click', () => { Sound.stop(); Sound.sfx('whoosh'); show(0); });
   paintSfx();
@@ -82,7 +143,13 @@
   const params = new URLSearchParams(location.search);
   // المتابعة من أول رسالة لم تكتمل (أو اختيار حلقة محددة: ?ep=b)
   const firstOpen = Episodes.list().find((e) => !Progress.isDone(e.id)) || Episodes.list()[0];
-  startEpisode(params.get('ep') || firstOpen.id);
+  Kanaan.App = { goEpisode, current: () => ep && ep.id };
+  if (params.has('ep') && params.get('ep').trim()) {
+    const want = resolveEp(params.get('ep'));
+    if (want) startEpisode(want.id); else showNotFound(params.get('ep'));
+  } else {
+    startEpisode(firstOpen.id);
+  }
 
   // للمعلم/المطوّر: Kanaan.debug.export() لتصدير السجل
   Kanaan.debug = { export: Progress.export, reset: Progress.reset, go: (n) => show(n), goTo: (id) => show(Math.max(0, flow.indexOf(id))) };

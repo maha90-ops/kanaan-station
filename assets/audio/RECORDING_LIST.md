@@ -1,6 +1,6 @@
 # قائمة التسجيلات — محطة كنعان للحروف
 
-يُولَّد تلقائيًا: `node tools/recording_list.js` — 388 تسجيلًا.
+يُولَّد تلقائيًا: `node tools/recording_list.js` — 401 تسجيلًا.
 
 ضع كل ملف في `assets/audio/` بالمسار المكتوب هنا مع الامتداد (`.mp3` مثلًا)، ثم شغّل `python3 tools/build_audio_manifest.py`.
 أي ملف غير موجود يُنطق بالصوت الآلي — يمكن التسجيل تدريجيًا.
@@ -86,7 +86,7 @@
 | `words/nar` | نَار |
 | `words/hlal` | هِلَال |
 
-## جمل كنعان المشتركة (common/) — 34
+## جمل كنعان المشتركة (common/) — 35
 
 | اسم الملف | النص |
 |---|---|
@@ -118,6 +118,7 @@
 | `common/script.missionLater` | لا بأس! الأصوات حولنا في كل مكان، ستجدها. |
 | `common/script.nextAsk` | هل أنت مستعد للرسالة التالية؟ |
 | `common/script.onairStart` | حان وقت البث! سيسمع الجميع صوتك على محطة كنعان. |
+| `common/script.paperDone` | أحسنت! الكتابة على الورقة تدريب رائع لليد. |
 | `common/script.reveal` | أحسنت! لقد اكتشفت الحرف. |
 | `common/script.reviewAsk` | وصلتنا إشارة قديمة من أرشيف المحطة… أيّ حرف هذا؟ |
 | `common/script.signal` | اضغط على كل صوت لتسمعه، ثم اختر الصوت الذي سمعته. |
@@ -125,7 +126,7 @@
 | `common/script.write2` | الآن أكمل الحرف. النقاط أقل هذه المرة. |
 | `common/script.write3` | والآن اكتب الحرف بنفسك. |
 
-## جمل خاصة بكل حرف (letters/) — 288
+## جمل خاصة بكل حرف (letters/) — 300
 
 | اسم الملف | النص |
 |---|---|
@@ -146,6 +147,7 @@
 | `letters/ain/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ع: |
 | `letters/ain/script.onairNoVoice` | نطق مذيعنا الصغير صوت ع بصوت واضح! |
 | `letters/ain/script.onairWord` | وهذه كلمة اليوم: عِنَب |
+| `letters/ain/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ع ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/ain/script.revealHint` | انظر: رأس الحرف ع مفتوح مثل فم صغير. |
 | `letters/ain/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ع. |
 | `letters/ain/script.reviewRetry` | هذه إشارة الحرف ع. استمع إليها مرة أخرى. |
@@ -170,6 +172,7 @@
 | `letters/baa/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ب: |
 | `letters/baa/script.onairNoVoice` | نطق مذيعنا الصغير صوت ب بصوت واضح! |
 | `letters/baa/script.onairWord` | وهذه كلمة اليوم: بَيْت |
+| `letters/baa/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ب ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/baa/script.revealHint` | انظر: تحت الحرف ب نقطة واحدة. |
 | `letters/baa/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ب. |
 | `letters/baa/script.reviewRetry` | هذه إشارة الحرف ب. استمع إليها مرة أخرى. |
@@ -194,6 +197,7 @@
 | `letters/daal/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف د: |
 | `letters/daal/script.onairNoVoice` | نطق مذيعنا الصغير صوت د بصوت واضح! |
 | `letters/daal/script.onairWord` | وهذه كلمة اليوم: دِيك |
+| `letters/daal/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف د ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/daal/script.revealHint` | انظر: الحرف د بلا نقاط، ولا يتصل بالحرف الذي بعده. |
 | `letters/daal/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت د. |
 | `letters/daal/script.reviewRetry` | هذه إشارة الحرف د. استمع إليها مرة أخرى. |
@@ -218,6 +222,7 @@
 | `letters/haa/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ح: |
 | `letters/haa/script.onairNoVoice` | نطق مذيعنا الصغير صوت ح بصوت واضح! |
 | `letters/haa/script.onairWord` | وهذه كلمة اليوم: حِصَان |
+| `letters/haa/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ح ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/haa/script.revealHint` | انظر: الحرف ح بلا نقاط. |
 | `letters/haa/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ح. |
 | `letters/haa/script.reviewRetry` | هذه إشارة الحرف ح. استمع إليها مرة أخرى. |
@@ -242,6 +247,7 @@
 | `letters/jeem/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ج: |
 | `letters/jeem/script.onairNoVoice` | نطق مذيعنا الصغير صوت ج بصوت واضح! |
 | `letters/jeem/script.onairWord` | وهذه كلمة اليوم: جَمَل |
+| `letters/jeem/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ج ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/jeem/script.revealHint` | انظر: في بطن الحرف ج نقطة واحدة. |
 | `letters/jeem/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ج. |
 | `letters/jeem/script.reviewRetry` | هذه إشارة الحرف ج. استمع إليها مرة أخرى. |
@@ -266,6 +272,7 @@
 | `letters/khaa/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف خ: |
 | `letters/khaa/script.onairNoVoice` | نطق مذيعنا الصغير صوت خ بصوت واضح! |
 | `letters/khaa/script.onairWord` | وهذه كلمة اليوم: خُبْز |
+| `letters/khaa/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف خ ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/khaa/script.revealHint` | انظر: فوق الحرف خ نقطة واحدة. |
 | `letters/khaa/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت خ. |
 | `letters/khaa/script.reviewRetry` | هذه إشارة الحرف خ. استمع إليها مرة أخرى. |
@@ -290,6 +297,7 @@
 | `letters/meem/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف م: |
 | `letters/meem/script.onairNoVoice` | نطق مذيعنا الصغير صوت م بصوت واضح! |
 | `letters/meem/script.onairWord` | وهذه كلمة اليوم: مَوْز |
+| `letters/meem/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف م ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/meem/script.revealHint` | انظر: رأس الحرف م دائرة صغيرة، مثل فمك وهو مغلق. |
 | `letters/meem/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت م. |
 | `letters/meem/script.reviewRetry` | هذه إشارة الحرف م. استمع إليها مرة أخرى. |
@@ -314,6 +322,7 @@
 | `letters/sheen/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ش: |
 | `letters/sheen/script.onairNoVoice` | نطق مذيعنا الصغير صوت ش بصوت واضح! |
 | `letters/sheen/script.onairWord` | وهذه كلمة اليوم: شَمْس |
+| `letters/sheen/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ش ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/sheen/script.revealHint` | انظر: فوق الحرف ش ثلاث نقاط. |
 | `letters/sheen/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ش. |
 | `letters/sheen/script.reviewRetry` | هذه إشارة الحرف ش. استمع إليها مرة أخرى. |
@@ -338,6 +347,7 @@
 | `letters/taa/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ت: |
 | `letters/taa/script.onairNoVoice` | نطق مذيعنا الصغير صوت ت بصوت واضح! |
 | `letters/taa/script.onairWord` | وهذه كلمة اليوم: تِين |
+| `letters/taa/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ت ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/taa/script.revealHint` | انظر: فوق الحرف ت نقطتان. |
 | `letters/taa/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ت. |
 | `letters/taa/script.reviewRetry` | هذه إشارة الحرف ت. استمع إليها مرة أخرى. |
@@ -362,6 +372,7 @@
 | `letters/thaa/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ث: |
 | `letters/thaa/script.onairNoVoice` | نطق مذيعنا الصغير صوت ث بصوت واضح! |
 | `letters/thaa/script.onairWord` | وهذه كلمة اليوم: ثَوْب |
+| `letters/thaa/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ث ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/thaa/script.revealHint` | انظر: فوق الحرف ث ثلاث نقاط. |
 | `letters/thaa/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ث. |
 | `letters/thaa/script.reviewRetry` | هذه إشارة الحرف ث. استمع إليها مرة أخرى. |
@@ -386,6 +397,7 @@
 | `letters/thaal/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ذ: |
 | `letters/thaal/script.onairNoVoice` | نطق مذيعنا الصغير صوت ذ بصوت واضح! |
 | `letters/thaal/script.onairWord` | وهذه كلمة اليوم: ذُرَة |
+| `letters/thaal/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ذ ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/thaal/script.revealHint` | انظر: فوق الحرف ذ نقطة واحدة. |
 | `letters/thaal/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ذ. |
 | `letters/thaal/script.reviewRetry` | هذه إشارة الحرف ذ. استمع إليها مرة أخرى. |
@@ -410,6 +422,7 @@
 | `letters/zay/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ز: |
 | `letters/zay/script.onairNoVoice` | نطق مذيعنا الصغير صوت ز بصوت واضح! |
 | `letters/zay/script.onairWord` | وهذه كلمة اليوم: زَيْت |
+| `letters/zay/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ز ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
 | `letters/zay/script.revealHint` | انظر: فوق الحرف ز نقطة واحدة. بدونها يصبح ر. |
 | `letters/zay/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ز. |
 | `letters/zay/script.reviewRetry` | هذه إشارة الحرف ز. استمع إليها مرة أخرى. |

@@ -793,3 +793,110 @@ mark.target { background: transparent; color: var(--amber-deep); text-decoration
 .forms-board.is-done .form-card[disabled] { opacity: 1; cursor: default; }
 .forms-note:empty { display: none; }
 .forms-note { display: flex; justify-content: center; }
+
+/* =====================================================================
+ * المرحلة الأولى من التحسينات
+ * ===================================================================== */
+
+/* ---------- ١. النوافذ: عنوان ثابت · متن واحد يُمرَّر · تذييل ثابت للأزرار ---------- */
+.panel[open] { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); padding: 0; overflow: hidden; }
+.panel-head { flex: none; margin: 0; padding: 30px 20px 4px; }
+.panel-head:focus { outline: none; }
+.panel-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 14px; }
+.panel-body > .instruction { margin-top: 0; }
+.panel .guide, .prog-scroll { max-height: none; overflow: visible; }
+.dial-dialog form.panel-foot {
+  flex: none; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--line); background: var(--bg);
+}
+.panel-foot .btn { min-height: 48px; }
+.table-wrap { overflow-x: auto; }
+@media (max-width: 640px) {
+  .dial-dialog.panel { width: calc(100vw - 16px); max-width: none; border-radius: 22px; }
+  .panel-head { padding: 24px 14px 2px; font-size: 1.5rem; }
+  .panel-body { padding-inline: 14px; }
+  .panel-foot .btn { padding: 8px 14px; font-size: 1rem; flex: 1 1 auto; }
+  .panel-foot .btn--secondary:last-child { flex: 0 1 auto; }
+}
+
+/* ---------- ٢. منتقي الحروف + صفوف «تقدمي» القابلة للضغط ---------- */
+.letters-group + .letters-group { margin-top: 6px; }
+.letters-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.letter-pick {
+  width: 100%; min-height: 104px; display: grid; place-items: center; gap: 2px; padding: 8px 4px;
+  font: inherit; color: inherit; cursor: pointer; background: var(--surface);
+  border: 2px solid var(--line); border-radius: 18px; box-shadow: 0 3px 0 var(--line);
+}
+.letter-pick:hover { border-color: var(--amber); }
+.letter-pick.is-done { border-color: var(--olive); }
+.letter-pick.is-current { border-color: var(--amber); background: var(--amber-soft); }
+.letter-pick-glyph { font-family: var(--font-letter); font-size: 2.5rem; font-weight: 700; line-height: 1.15; color: var(--studio); }
+.letter-pick-num { font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
+.letter-pick-state { font-size: .8rem; font-weight: 700; color: var(--olive); min-height: 1.15em; }
+.letter-pick.is-current .letter-pick-state { color: var(--amber-deep); }
+.prog-list > li { list-style: none; }
+button.prog-row { width: 100%; font: inherit; color: inherit; cursor: pointer; text-align: start; min-height: 64px; }
+button.prog-row:hover { border-color: var(--amber); }
+.prog-row.is-current { border-color: var(--amber); border-style: solid; background: var(--amber-soft); }
+
+/* زر الرسالة/الحرف في شريط المحطة */
+.episode-chip {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; cursor: pointer;
+  font-family: inherit; border: 2px solid var(--line); border-radius: 999px; background: var(--surface);
+}
+.episode-chip:hover { border-color: var(--amber); }
+.chip-letter { font-family: var(--font-letter); font-size: 1.15rem; }
+.chip-short { display: none; }
+@media (max-width: 1240px) { .brand-tail { display: none; } }
+@media (max-width: 900px) { .station-brand .brand-name { display: inline; } .chip-long { display: none; } .chip-short { display: inline; } }
+
+/* ---------- ٣. رسالة الحرف غير الموجود ---------- */
+.screen--notfound { padding-top: 6vh; }
+.notfound-icon { margin: 0; font-size: 4rem; line-height: 1; }
+.notfound-raw { font-weight: 800; color: var(--clay); }
+
+/* ---------- ٤. شريط الهاتف: الرئيسية · اسم المحطة فوق زر الرسالة/الحرف · إنجازاتي · المؤثرات ---------- */
+@media (max-width: 640px) {
+  .station-bar {
+    display: grid; grid-template-columns: auto 1fr auto auto; column-gap: 8px; row-gap: 4px;
+    grid-template-areas: "home brand dial sfx" "home chip dial sfx" "journey journey journey journey";
+    align-items: center;
+  }
+  .station-bar .home-btn { grid-area: home; }
+  .station-bar .station-brand { grid-area: brand; justify-self: center; margin: 0; font-size: .92rem; gap: 4px; }
+  .station-bar .brand-icon { font-size: 1.1rem; }
+  .station-bar #episode-chip { grid-area: chip; justify-self: center; display: inline-flex; padding: 4px 14px; font-size: .95rem; }
+  .station-bar #dial-open { grid-area: dial; }
+  .station-bar #sfx-toggle { grid-area: sfx; }
+  .station-bar .journey { grid-area: journey; width: 100%; }
+  .station-bar .home-btn, .station-bar #dial-open, .station-bar #sfx-toggle { width: 46px; justify-content: center; padding: 0; }
+}
+
+/* ---------- ٥. مناطق اللمس: «على الهواء الآن» ≥ 44px فعليًا مع بقاء شكلها ---------- */
+/* الاستوديو على الحاسوب يُرسم بمقاس ثابت ثم يُصغَّر بمعامل --k؛ نمدّ منطقة اللمس عكسيًا */
+.st-onair::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, calc(48px / var(--k, 1))); transform: translateY(-50%); }
+.studio.is-mobile .st-onair { position: relative; top: auto; left: auto; transform: none; min-height: 30px; font-size: .78rem; padding: 4px 10px; }
+.studio.is-mobile .st-onair::before { height: 44px; left: -4px; right: -4px; }
+
+/* ---------- ٦. الشاشات القصيرة («على الهواء»، «أنطق»): المحتوى في وسط المساحة المتاحة ---------- */
+.screen--onair, .screen--speak {
+  min-height: calc(100dvh - var(--bar-h, 90px) - var(--host-space) - 72px);
+  justify-content: center;
+}
+.onair-stage { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.onair-stage .radio { margin-top: 18px; }
+
+/* ---------- ٧. بديل الكتابة على الورقة ---------- */
+.link-btn {
+  background: none; border: 0; cursor: pointer; font: inherit; font-size: 1rem; font-weight: 700;
+  color: var(--studio); text-decoration: underline; text-underline-offset: 5px; min-height: 44px; padding: 6px 10px;
+}
+.write-paper { width: min(100%, 560px); display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.paper-letter {
+  margin: 0; width: 200px; height: 200px; display: grid; place-items: center;
+  font-family: var(--font-letter); font-size: 8rem; font-weight: 700; color: var(--studio); line-height: 1;
+  background: var(--surface); border: 3px dashed var(--line); border-radius: var(--radius);
+}
+.paper-letter:focus { outline: none; }
+.paper-letter:focus-visible { outline: 4px solid var(--focus); }

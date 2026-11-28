@@ -11,7 +11,16 @@ Kanaan.Sound = (function () {
 
   try { sfxOn = localStorage.getItem('kanaan:sfx') !== 'off'; } catch (e) { /* تخزين غير متاح */ }
 
+  /* المتصفح لا يسمح بتشغيل الصوت قبل أول لمسة/نقرة/مفتاح. لا ننشئ AudioContext قبلها
+   * (إنشاؤه مبكرًا يملأ وحدة التحكم بتحذيرات «not allowed to start»)، بل نعيد 'blocked'
+   * فيعرض الاستوديو دعوته للمس كما كان يفعل. */
+  let gesture = false;
+  const markGesture = () => { gesture = true; };
+  ['pointerdown', 'keydown', 'touchstart'].forEach((t) => window.addEventListener(t, markGesture, { capture: true, passive: true }));
+  const gestured = () => gesture || !!(navigator.userActivation && navigator.userActivation.hasBeenActive);
+
   function audioCtx() {
+    if (!ctx && !gestured()) return null;
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -158,6 +167,7 @@ Kanaan.Sound = (function () {
    *  يعيد: 'file' | 'tts' | 'blocked' (يحتاج لمسة من المستخدم) | 'none' */
   async function say(text, { audio, cue, rate, pitch, who, onWord } = {}) {
     audio = audio || (Kanaan.AudioLib && Kanaan.AudioLib.url(cue));
+    if (!gestured() && location.protocol !== 'file:') return 'blocked';
     if (audio) {
       const r = await playFile(audio, { who, onWord, text });
       if (r === true) return 'file';

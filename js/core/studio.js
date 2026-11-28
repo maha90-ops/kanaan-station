@@ -300,11 +300,13 @@ Kanaan.Studio = (function () {
       if (m) {
         const v = MOBILE_VIEW, k = avail / v.w;
         canvas.style.transform = `scale(${k}) translate(${-v.x}px, ${-v.y}px)`;
+        canvas.style.setProperty('--k', k);   // تستخدمه CSS لإبقاء مناطق اللمس ≥ 44px بعد التصغير
         frameEl.style.width = `${avail}px`;
         frameEl.style.height = `${v.h * k}px`;
       } else {
         const k = Math.min(avail / W, (window.innerHeight - 76) / H);
         canvas.style.transform = `scale(${k})`;
+        canvas.style.setProperty('--k', k);
         frameEl.style.width = `${W * k}px`;
         frameEl.style.height = `${H * k}px`;
       }
