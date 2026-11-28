@@ -6,7 +6,8 @@ Kanaan.Letters.add({
     text: 'ثَوْب',
     letters: ['ث', 'و', 'ب'],
     scene: 'thob',
-    alt: 'ثوب فلسطيني مطرّز بالأحمر'
+    image: 'assets/images/words/thob.webp',   // صورة حقيقية (تتقدّم على الرسمة)
+    alt: 'ثوب فلسطيني أسود طويل مطرّز بالتطريز الفلاحي الأحمر، بأكمام واسعة وزنّار مطرّز'
   },
   options: ['س', 'ث', 'ف'],
   contrast: 'س',
