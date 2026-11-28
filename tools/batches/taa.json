@@ -27,5 +27,8 @@
  "26": "words/كتاب",
  "27": "letters/taa/script.missionSaved",
  "28": "letters/taa/script.missionAsk",
- "29": "common/script.missionLater"
+ "29": "common/script.missionLater",
+ "30": "letters/taa/script.paperWrite",
+ "31": "letters/taa/script.reviewCorrect",
+ "32": "letters/taa/script.reviewRetry"
 }
