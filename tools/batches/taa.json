@@ -24,5 +24,8 @@
  "23": "letters/taa/script.onairWord",
  "24": "letters/taa/script.messageBack",
  "25": "letters/taa/script.mission",
- "26": "words/كتاب"
+ "26": "words/كتاب",
+ "27": "letters/taa/script.missionSaved",
+ "28": "letters/taa/script.missionAsk",
+ "29": "common/script.missionLater"
 }
