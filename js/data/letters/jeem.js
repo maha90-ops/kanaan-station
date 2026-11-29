@@ -6,7 +6,8 @@ Kanaan.Letters.add({
     text: 'جَمَل',
     letters: ['ج', 'م', 'ل'],
     scene: 'camel',
-    alt: 'جمل بنيّ بسنام واحد'
+    image: 'assets/images/words/jamal.webp',   // صورة حقيقية (تتقدّم على الرسمة)
+    alt: 'جمل صغير مبتسم يلبس كوفية وسرجًا مطرّزًا بالأحمر، بجانب بيت حجري وشجرة زيتون، وخلفه قبة الصخرة'
   },
   options: ['ش', 'ج', 'ك'],
   transfer: [
