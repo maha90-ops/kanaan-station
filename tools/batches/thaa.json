@@ -26,5 +26,10 @@
  "25": "phonemes/س",
  "26": "phonemes/ف",
  "27": "words/كثير",
- "28": "words/مثلث"
+ "28": "words/مثلث",
+ "29": "letters/thaa/script.paperWrite",
+ "30": "letters/thaa/script.missionAsk",
+ "31": "letters/thaa/script.missionSaved",
+ "32": "letters/thaa/script.reviewCorrect",
+ "33": "letters/thaa/script.reviewRetry"
 }
