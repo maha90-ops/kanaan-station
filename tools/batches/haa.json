@@ -31,5 +31,7 @@
  "30": "letters/haa/script.missionAsk",
  "31": "letters/haa/script.missionSaved",
  "32": "letters/haa/script.reviewCorrect",
- "33": "letters/haa/script.reviewRetry"
+ "33": "letters/haa/script.reviewRetry",
+ "34": "common/script.restMsg",
+ "35": "common/script.restBack"
 }

@@ -47,13 +47,13 @@ Kanaan.UI.registerScreen({
           el('span.achievement-icon', { 'aria-hidden': 'true' }, it.icon),
           el('span', null, it.text),
           el('span.achievement-check', { 'aria-label': it.done ? 'تم' : 'لم يكتمل' }, it.done ? '✔' : '…')))),
-      el('div.row.row--center', null, button('إلى الاستوديو', { icon: '🎙️', big: true, onClick: next })),
       teacher);
 
     return {
       node,
       onEnter() {
         Kanaan.Sound.sfx('built');
+        Kanaan.UI.nav.set('إلى الاستوديو', next);
         Kanaan.Sound.say(ep.script.success, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.success') });
       }
     };

@@ -94,9 +94,9 @@ Kanaan.UI.registerScreen({
     const node = el('section.screen.screen--transfer', { 'aria-labelledby': 'transfer-title' },
       el('h2.screen-title', { id: 'transfer-title', tabindex: '-1' }, 'مهمة جديدة: ثلاث قنوات'),
       radio.node,
-      el('div.channels', { role: 'group', 'aria-label': 'قنوات الراديو' }, channels.map((c) => c.b)),
+      el('div.channels', { role: 'group', 'aria-label': 'قنوات الراديو', 'data-answers': '' }, channels.map((c) => c.b)),
       el('p.question-text', null, act.prompt),
-      el('div.row.row--center', null, confirm),
+      el('div.row.row--center', { 'data-answers': '' }, confirm),
       canHear ? null : el('p.footnote', null, 'ⓘ لا يتوفّر صوت عربي في هذا المتصفح؛ اقرأ الكلمات بصوت عالٍ مع معلّمك.'),
       fbSlot);
 

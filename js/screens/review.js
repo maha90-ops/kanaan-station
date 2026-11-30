@@ -66,7 +66,7 @@ Kanaan.UI.registerScreen({
         await Kanaan.Sound.say(msg, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(old, 'script.reviewRetry') });
         if (!alive()) return;
         await play();
-        after.replaceChildren(button('متابعة', { icon: '←', onClick: next }));
+        Kanaan.UI.nav.set('متابعة', next);
       }
     }
 
@@ -75,7 +75,7 @@ Kanaan.UI.registerScreen({
       radio.node,
       el('div.row.row--center', null, button('أعد الاستماع', { variant: 'secondary', icon: '🔁', onClick: play })),
       el('p.question-text', null, 'أيّ حرف هذا؟'),
-      el('div.choices', { role: 'group', 'aria-label': 'أيّ حرف هذا؟' }, buttons),
+      el('div.choices', { role: 'group', 'aria-label': 'أيّ حرف هذا؟', 'data-answers': '' }, buttons),
       fbSlot, after);
 
     return {

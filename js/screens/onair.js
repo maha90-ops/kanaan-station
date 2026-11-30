@@ -20,6 +20,7 @@ Kanaan.UI.registerScreen({
       if (started) return;
       started = true;
       actions.replaceChildren();
+      Kanaan.UI.nav.clear();   // أثناء البث لا انتقال؛ يعود الزر بعد انتهائه
       sign.classList.add('is-live');
       Kanaan.Sound.sfx('tune');
       await wait(600);
@@ -39,8 +40,8 @@ Kanaan.UI.registerScreen({
         el('p.question-text', null, `محطة جديدة على لوحة الترددات: ${ep.letter} ${Kanaan.Dial.freq(ep)}`),
         Kanaan.Dial.create({ fresh: ep.id }).node);
       actions.replaceChildren(
-        button('أعد البث', { variant: 'ghost', icon: '🔁', onClick: () => { started = false; broadcast(); } }),
-        button('متابعة', { icon: '←', onClick: next }));
+        button('أعد البث', { variant: 'ghost', icon: '🔁', onClick: () => { started = false; broadcast(); } }));
+      Kanaan.UI.nav.set('متابعة', next);
     }
 
     actions.append(button('ابدأ البث', { icon: '🔴', big: true, onClick: broadcast }));

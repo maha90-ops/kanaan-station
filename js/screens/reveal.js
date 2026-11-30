@@ -42,7 +42,7 @@ Kanaan.UI.registerScreen({
     }, el('span.choice-glyph', null, l), el('span.choice-mark', { 'aria-hidden': 'true' })));
     const picker = el('div.question', null,
       el('p.question-text', null, 'أيّ حرف يُكتب به هذا الصوت؟'),
-      el('div.choices', { role: 'group', 'aria-label': 'اختر الحرف' }, cards),
+      el('div.choices', { role: 'group', 'aria-label': 'اختر الحرف', 'data-answers': '' }, cards),
       el('div.row.row--center', null,
         button('اسمع الصوت', { variant: 'ghost', icon: '🔊', onClick: model }),
         button('اسمع التلميح', { variant: 'ghost', icon: '💡', onClick: () => Kanaan.Host.say(ep.script.revealHint, L('script.revealHint')) })));
@@ -74,6 +74,7 @@ Kanaan.UI.registerScreen({
         await model();
         if (!alive()) return;
         actions.hidden = false;
+        Kanaan.UI.nav.set('الآن دوري', next);
       } else {
         card.classList.add('is-tried');
         card.querySelector('.choice-mark').textContent = '↺';
@@ -87,8 +88,7 @@ Kanaan.UI.registerScreen({
     }
 
     const again = button('استمع مرة أخرى', { variant: 'secondary', icon: '🔊', onClick: model });
-    const go = button('الآن دوري', { icon: '🎙️', onClick: next });
-    const actions = el('div.row.row--center', { hidden: true }, again, go);
+    const actions = el('div.row.row--center', { hidden: true }, again);
 
     const node = el('section.screen.screen--reveal', { 'aria-labelledby': 'reveal-title' },
       el('h2.screen-title', { id: 'reveal-title', tabindex: '-1' }, 'أكتشف الحرف'),

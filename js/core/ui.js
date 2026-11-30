@@ -172,5 +172,57 @@ Kanaan.UI = (function () {
     };
   }
 
-  return { el, digits, highlightLetter, wait, announce, feedback, button, registerScreen, screens, renderJourney, STAGES, radio, waveView, reduceMotion };
+  /* ---------------- زر الانتقال الموحَّد ----------------
+   * زر واحد للانتقال إلى الخطوة التالية، في المكان نفسه أسفل الشاشة دائمًا،
+   * بالشكل والحجم والسهم نفسها. يتغيّر نصه فقط حسب النشاط («أتابع»، «الآن دوري»…).
+   * المحرّك يفرّغه عند كل انتقال؛ الشاشة تضعه حين يحين وقت المتابعة. */
+  const nav = {
+    set(label, onClick, { ariaLabel } = {}) {
+      const dock = document.getElementById('nav-dock');
+      if (!dock) return null;
+      const b = el('button.btn.btn--primary.btn--nav', { type: 'button', 'aria-label': ariaLabel, onclick: onClick },
+        el('span', null, label),
+        el('span.btn-icon.nav-arrow', { 'aria-hidden': 'true' }, '←'));
+      dock.replaceChildren(b);
+      dock.hidden = false;
+      document.body.classList.add('has-nav');
+      return b;
+    },
+    clear() {
+      const dock = document.getElementById('nav-dock');
+      if (dock) { dock.replaceChildren(); dock.hidden = true; }
+      document.body.classList.remove('has-nav');
+    }
+  };
+
+  /* ---------------- أستمع ← أفهم السؤال ← أختار ----------------
+   * ما دام صوت كنعان يعمل، تبقى الإجابات ظاهرة لكن لا تُختار (أخفّ قليلًا).
+   * يعتمد على انتهاء الصوت الفعلي (حدث kanaan:voice)، لا على مهلة ثابتة؛
+   * وإعادة السؤال تعيد القفل تلقائيًا. الأصوات الأخرى (صوت الحرف، الكلمات) لا تقفل شيئًا.
+   * الشاشة تحدد مناطق الإجابة فقط بالسمة data-answers. */
+  let kanaanTalking = 0, talkGuard = null;
+  function paintAnswers() {
+    const on = kanaanTalking > 0;
+    document.body.classList.toggle('kanaan-talking', on);
+    document.querySelectorAll('#stage [data-answers]').forEach((g) => {
+      if (on) g.setAttribute('aria-disabled', 'true'); else g.removeAttribute('aria-disabled');
+    });
+  }
+  window.addEventListener('kanaan:voice', ({ detail }) => {
+    if (!detail || detail.who !== 'kanaan') return;
+    kanaanTalking = Math.max(0, kanaanTalking + (detail.state === 'start' ? 1 : -1));
+    clearTimeout(talkGuard);
+    // أمان: إن لم يصل حدث النهاية لسبب ما، لا تبقى الإجابات مقفلة
+    if (kanaanTalking) talkGuard = setTimeout(() => { kanaanTalking = 0; paintAnswers(); }, 30000);
+    paintAnswers();
+  });
+  // يمنع الاختيار باللمس والفأرة ولوحة المفاتيح معًا (كلها تمرّ بحدث click)
+  document.addEventListener('click', (e) => {
+    if (kanaanTalking > 0 && e.target.closest && e.target.closest('#stage [data-answers]')) {
+      e.preventDefault(); e.stopImmediatePropagation();
+    }
+  }, true);
+  const answersLock = { reset() { kanaanTalking = 0; clearTimeout(talkGuard); paintAnswers(); }, get active() { return kanaanTalking > 0; } };
+
+  return { el, digits, highlightLetter, wait, announce, feedback, button, registerScreen, screens, renderJourney, STAGES, radio, waveView, reduceMotion, nav, answersLock };
 })();

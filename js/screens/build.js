@@ -27,7 +27,7 @@ Kanaan.UI.registerScreen({
       enableDrag(t, i);
       return t;
     });
-    const tray = el('div.tray', { role: 'group', 'aria-label': 'الحروف المبعثرة' }, tiles);
+    const tray = el('div.tray', { role: 'group', 'aria-label': 'الحروف المبعثرة', 'data-answers': '' }, tiles);
 
     function placeTile(tileIdx, slotIdx) {
       if (done) return;
@@ -90,7 +90,7 @@ Kanaan.UI.registerScreen({
         await Kanaan.Sound.say(ep.feedback.build.correct, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'feedback.build.correct') });
         if (!alive()) return;
         Kanaan.Progress.patch(ep.id, 'meaning', { seen: true });
-        nextRow.replaceChildren(button('أكتب الحرف', { icon: '✍️', big: true, onClick: next }));
+        Kanaan.UI.nav.set('أكتب الحرف', next);
       } else {
         Kanaan.Sound.sfx('gentle');
         // نُرجع فقط الحروف التي ليست في مكانها: يحتفظ الطفل بما أنجزه
@@ -105,7 +105,7 @@ Kanaan.UI.registerScreen({
     /* سحب بالمؤشر (لمس/فأرة) — اختياري؛ اللمس البسيط يكفي */
     function enableDrag(tile, idx) {
       tile.addEventListener('pointerdown', (e) => {
-        if (done || tile.disabled) return;
+        if (done || tile.disabled || Kanaan.UI.answersLock.active) return; // كنعان يتكلم: ننتظر
         const sx = e.clientX, sy = e.clientY;
         let ghost = null;
         const move = (ev) => {
@@ -130,7 +130,7 @@ Kanaan.UI.registerScreen({
       });
     }
 
-    const board = el('div.board', { role: 'group', 'aria-label': 'خانات الكلمة، تبدأ من اليمين' },
+    const board = el('div.board', { role: 'group', 'aria-label': 'خانات الكلمة، تبدأ من اليمين', 'data-answers': '' },
       el('span.board-start', { 'aria-hidden': 'true' }, 'البداية'),
       el('div.slots', null, slots));
 

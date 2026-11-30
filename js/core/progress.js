@@ -42,6 +42,20 @@ Kanaan.Progress = (function () {
   }
 
   return {
+    /* ---------- موضع المتابعة ----------
+     * آخر شاشة وصلها الطفل في كل حلقة، محفوظ خارج سجل الأنشطة (فلا يمسحه start).
+     * إن خرج الطفل ثم عاد، تبدأ الحلقة من هنا لا من أولها. يُمسح عند إكمال الحلقة. */
+    resumeAt(epId) { return (memory.resume || {})[epId] || null; },
+    setResume(epId, screenId) {
+      memory.resume = memory.resume || {};
+      if (memory.resume[epId] === screenId) return;
+      memory.resume[epId] = screenId; save();
+    },
+    clearResume(epId) {
+      if (!memory.resume || !(epId in memory.resume)) return;
+      delete memory.resume[epId]; save();
+    },
+
     /** بداية جولة جديدة في الحلقة (تصفير المحاولات مع الإبقاء على عدد الجولات) */
     start(epId) {
       const ep = episode(epId);

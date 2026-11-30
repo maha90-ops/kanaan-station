@@ -24,6 +24,7 @@ Kanaan.UI.registerScreen({
 
     /* --- الحالة ١: جاهز للتسجيل --- */
     function ready() {
+      Kanaan.UI.nav.clear();   // كما كان: لا «متابعة» أثناء التسجيل من جديد
       panel.replaceChildren(
         el('button.mic-btn', { type: 'button', onclick: startRec },
           el('span.mic-icon', { 'aria-hidden': 'true' }, '🎙️'),
@@ -98,7 +99,7 @@ Kanaan.UI.registerScreen({
         onClick: () => { const a = new Audio(playbackUrl); a.play(); }
       }) : null;
       const retry = button('أعد المحاولة', { variant: 'secondary', icon: '🎙️', onClick: startRec });
-      const cont = button('متابعة', { variant: good ? 'primary' : 'ghost', icon: '←', onClick: next });
+      Kanaan.UI.nav.set('متابعة', next);
 
       panel.replaceChildren(
         el('p.heard', null, '👂 ', fb.heard),
@@ -108,7 +109,7 @@ Kanaan.UI.registerScreen({
             el('p.result-text', null, look.text),
             tip ? el('p.result-tip', null, '💡 ', tip) : null)),
         el('div.row.row--center', null, mine, modelBtn(), retry),
-        el('div.row.row--center', null, cont));
+        null);
       Kanaan.UI.announce(`${fb.heard} ${look.text}`);
       Kanaan.Sound.sfx(good ? 'success' : 'gentle');
       Kanaan.Sound.say(`${fb.heard} ${look.text}`, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${result.level}`) });

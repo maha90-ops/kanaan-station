@@ -900,3 +900,44 @@ button.prog-row:hover { border-color: var(--amber); }
 }
 .paper-letter:focus { outline: none; }
 .paper-letter:focus-visible { outline: 4px solid var(--focus); }
+
+/* =====================================================================
+ * المرحلة الثانية: الاستراحة · انتظار صوت كنعان · زر الانتقال الموحّد
+ * ===================================================================== */
+
+/* ---------- زر الانتقال الموحّد: ثابت أسفل الشاشة، الشكل نفسه في كل الشاشات ---------- */
+:root { --nav-h: 86px; }
+.nav-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+  display: flex; justify-content: center;
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--bg) 62%, color-mix(in srgb, var(--bg) 0%, transparent));
+  pointer-events: none;   /* الشريط الشفاف لا يحجب ما تحته؛ الزر وحده يستقبل اللمس */
+}
+.nav-dock[hidden] { display: none; }
+.btn--nav {
+  pointer-events: auto; width: min(340px, 100%); min-height: 60px; justify-content: center;
+  font-size: 1.35rem; font-weight: 800; border-radius: 999px; gap: 12px;
+}
+.btn--nav .nav-arrow { font-size: 1.4rem; }
+.btn--nav:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; }
+/* مساحة للزر أسفل المحتوى، وكنعان يرتفع فوقه */
+body.has-nav .stage { padding-bottom: calc(var(--host-space) + var(--nav-h) + 24px); }
+body.has-nav .host { bottom: calc(var(--nav-h) + 6px); }
+body[data-screen="welcome"] .nav-dock { display: none; }
+
+/* ---------- أستمع ← أفهم السؤال ← أختار: الإجابات تنتظر انتهاء صوت كنعان ---------- */
+#stage [data-answers] { transition: opacity .25s ease; }
+body.kanaan-talking #stage [data-answers] { opacity: .5; pointer-events: none; cursor: default; }
+
+/* ---------- نقطة الاستراحة ---------- */
+.screen--rest {
+  min-height: calc(100dvh - var(--bar-h, 90px) - var(--host-space) - var(--nav-h) - 72px);
+  justify-content: center; gap: 14px;
+}
+.rest-host { width: 150px; height: 150px; border-radius: 50%; overflow: hidden; border: 5px solid var(--amber); box-sizing: content-box; animation: enter .5s ease-out both; }
+.rest-text { margin: 0; font-size: 1.3rem; font-weight: 700; color: var(--ink); max-width: 30ch; }
+@media (max-width: 640px) {
+  :root { --nav-h: 82px; }
+  .rest-host { width: 120px; height: 120px; }
+}

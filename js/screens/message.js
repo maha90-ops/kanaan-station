@@ -50,8 +50,6 @@ Kanaan.UI.registerScreen({
     const nextRow = el('div.next-block', { hidden: true },
       el('p.question-text', null, nextEp ? 'هل أنت مستعد للرسالة التالية؟' : 'أنهيتَ كل رسائل المحطة! 🎉'),
       el('div.row.row--center', null,
-        nextEp ? button('الرسالة التالية', { icon: '📻', big: true, onClick: () => goEpisode(nextEp.id) })
-          : button('إنجازاتي', { icon: '🏆', big: true, onClick: () => Kanaan.Panels.achievements() }),
         button('أعد الحلقة', { variant: 'ghost', icon: '↺', onClick: restart })),
       soon);
 
@@ -98,6 +96,8 @@ Kanaan.UI.registerScreen({
         Kanaan.Host.hide();
         nextRow.hidden = false;
         nextRow.classList.add('appear');
+        if (nextEp) Kanaan.UI.nav.set('الرسالة التالية', () => goEpisode(nextEp.id));
+        else Kanaan.UI.nav.set('إنجازاتي', () => Kanaan.Panels.achievements());
         const k = nextEp ? 'nextAsk' : 'allDone';
         Kanaan.Puppet.express(nextEp ? 'ask' : 'happy');
         await Kanaan.Host.say(ep.script[k], { cue: Kanaan.AudioLib.lineCue(ep, 'script.' + k) });

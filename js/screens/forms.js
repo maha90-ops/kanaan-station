@@ -41,7 +41,7 @@ Kanaan.UI.registerScreen({
       }, el('span.choice-glyph', null, f), el('span.choice-mark', { 'aria-hidden': 'true' }));
       return { b, f, shelf };
     });
-    const board = el('div.forms-board', { role: 'group', 'aria-label': 'أشكال الحرف' },
+    const board = el('div.forms-board', { role: 'group', 'aria-label': 'أشكال الحرف', 'data-answers': '' },
       cards.map((c) => el('div.form-col', null, c.b, c.shelf)));
 
     const sayWord = () => {
@@ -119,7 +119,7 @@ Kanaan.UI.registerScreen({
         if (!alive()) return;
       }
       Kanaan.Host.hide();
-      nextRow.replaceChildren(button('تابع', { icon: '←', big: true, onClick: next }));
+      Kanaan.UI.nav.set('تابع', next);
     }
 
     const question = el('p.question-text', null, 'بأيّ شكل جاء الحرف الملوّن؟');

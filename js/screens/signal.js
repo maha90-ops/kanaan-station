@@ -62,8 +62,8 @@ Kanaan.UI.registerScreen({
 
     const question = el('div.question', null,
       el('p.question-text', null, act.prompt),
-      el('div.sound-cards', { role: 'group', 'aria-label': act.prompt }, cards.map((c) => c.node)),
-      el('div.row.row--center', null, confirm));
+      el('div.sound-cards', { role: 'group', 'aria-label': act.prompt, 'data-answers': '' }, cards.map((c) => c.node)),
+      el('div.row.row--center', { 'data-answers': '' }, confirm));
 
     async function choose() {
       if (solved || picked == null) return;

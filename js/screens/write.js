@@ -267,7 +267,8 @@ Kanaan.UI.registerScreen({
         button('حاول مرة أخرى', { variant: 'secondary', icon: '↻', onClick: () => { clearInk(); fbSlot.replaceChildren(); tipSlot.textContent = ''; after.replaceChildren(); } }),
         level < 2
           ? button(`المستوى التالي: ${LEVELS[level + 1].label}`, { icon: '←', onClick: () => goLevel(level + 1) })
-          : button(ep.flow.includes('forms') ? 'الحرف في الكلمة' : 'أوظّف الحرف', { icon: ep.flow.includes('forms') ? '🔤' : '🎯', big: true, onClick: next }));
+          : null);
+      if (level === 2) Kanaan.UI.nav.set('أتابع', next);
     }
 
     /* ---------- عرض توضيحي: كيف يُكتب الحرف ---------- */
@@ -356,9 +357,8 @@ Kanaan.UI.registerScreen({
       paintTabs();
       Kanaan.Sound.sfx('success');
       Kanaan.Puppet.express('happy');
-      paperFb.replaceChildren(feedback('success', ep.script.paperDone),
-        el('div.row.row--center', null,
-          button(ep.flow.includes('forms') ? 'الحرف في الكلمة' : 'أوظّف الحرف', { icon: ep.flow.includes('forms') ? '🔤' : '🎯', big: true, onClick: next })));
+      paperFb.replaceChildren(feedback('success', ep.script.paperDone));
+      Kanaan.UI.nav.set('أتابع', next);
       Kanaan.Sound.say(ep.script.paperDone, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.paperDone') });
     }
 

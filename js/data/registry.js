@@ -26,7 +26,7 @@ window.Kanaan = window.Kanaan || {};
 Kanaan.Episodes = (function () {
   const store = new Map();
 
-  const FLOW = ['welcome', 'listen', 'signal', 'reveal', 'speak', 'build', 'write', 'forms', 'position', 'transfer', 'success', 'onair', 'message'];
+  const FLOW = ['welcome', 'listen', 'signal', 'reveal', 'speak', 'build', 'write', 'rest', 'forms', 'position', 'transfer', 'success', 'onair', 'message'];
   const POS_AR = { start: 'بداية', middle: 'وسط', end: 'نهاية' };
   const ORD = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة',
     'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة', 'السادسة عشرة', 'السابعة عشرة',
@@ -65,6 +65,8 @@ Kanaan.Episodes = (function () {
         write: `لنكتب حرف ${L}! ابدأ من النقطة الخضراء واتبع السهم.`,
         write2: 'الآن أكمل الحرف. النقاط أقل هذه المرة.',
         write3: 'والآن اكتب الحرف بنفسك.',
+        restMsg: 'أحسنت! ارتح قليلًا، ثم نُكمل رحلتنا.',
+        restBack: 'أهلًا بعودتك! هيا نُكمل رحلتنا.',
         paperWrite: `خذ ورقة وقلمًا، واكتب الحرف ${L} ثلاث مرات، ثم أرِ ورقتك لمعلّمك.`,
         paperDone: 'أحسنت! الكتابة على الورقة تدريب رائع لليد.',
         formsIntro: 'الحرف يغيّر شكله حسب مكانه في الكلمة. انظر إلى الحرف الملوّن، واختر شكله.',

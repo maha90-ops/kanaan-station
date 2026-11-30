@@ -29,11 +29,11 @@ Kanaan.UI.registerScreen({
       heard++;
       Kanaan.Progress.patch(ep.id, 'listened', { success: true, times: heard });
       actions.hidden = false;
+      Kanaan.UI.nav.set('ميّز الصوت', next);
     }
 
     const again = button('اسمعه مرة أخرى', { variant: 'secondary', icon: '🔁', onClick: play });
-    const go = button('ميّز الصوت', { icon: '←', big: true, onClick: next });
-    const actions = el('div.row.row--center', { hidden: true }, again, go);
+    const actions = el('div.row.row--center', { hidden: true }, again);
 
     const node = el('section.screen.screen--listen', { 'aria-labelledby': 'listen-title' },
       el('h2.screen-title', { id: 'listen-title', tabindex: '-1' }, 'أستمع'),

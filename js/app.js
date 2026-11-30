@@ -9,7 +9,19 @@
   const stageEl = document.getElementById('stage');
   const bar = document.getElementById('station-bar');
 
-  let ep = null, flow = [], index = 0, active = null, token = 0, missionEp = null, reviewEp = null;
+  let ep = null, flow = [], index = 0, active = null, token = 0, missionEp = null, reviewEp = null, resumed = false;
+
+  /* شاشات لا تُحفظ موضعًا للمتابعة: الاستوديو، وشاشات التهيئة (تقرير المهمة، المراجعة)،
+     وشاشات ختام الحلقة (بعدها تبدأ الحلقة من أولها) */
+  const NO_RESUME = ['welcome', 'mission', 'review', 'success', 'onair', 'message'];
+
+  /** أين يبدأ الطفل بعد الاستوديو: موضعه المحفوظ إن وُجد، وإلا أول نشاط */
+  function firstActivityIndex() {
+    const r = Progress.resumeAt(ep.id);
+    const i = r ? flow.indexOf(r) : -1;
+    resumed = i > 0;
+    return i > 0 ? i : 1;
+  }
 
   function show(i) {
     const id = flow[i];
@@ -19,13 +31,26 @@
     if (active?.cleanup) active.cleanup();
     Sound.stop();
     Host.hide();
+    UI.nav.clear();
+    UI.answersLock.reset();
+    // حفظ موضع المتابعة؛ وإكمال الحلقة (شاشة النجاح) يمسحه فتبدأ الإعادة من أولها
+    if (!NO_RESUME.includes(id)) Progress.setResume(ep.id, id);
+    if (id === 'success') Progress.clearResume(ep.id);
     const my = ++token;
     index = i;
+    const wasResumed = resumed; resumed = false;
 
     const ctx = {
       ep,
-      next: () => { if (my === token && index + 1 < flow.length) { Sound.sfx('whoosh'); show(index + 1); } },
-      restart: () => startEpisode(ep.id),
+      next: () => {
+        if (my !== token || index + 1 >= flow.length) return;
+        Sound.sfx('whoosh');
+        // من الاستوديو: إلى موضع المتابعة إن كان الطفل قد توقف في منتصف الحلقة
+        show(index === 0 ? firstActivityIndex() : index + 1);
+      },
+      home: () => { if (my === token) { Sound.sfx('whoosh'); show(0); } },
+      resumed: wasResumed,   // وصلنا إلى هذه الشاشة بالعودة إلى موضع محفوظ
+      restart: () => { Progress.clearResume(ep.id); startEpisode(ep.id); },
       goEpisode: (id) => startEpisode(id),
       alive: () => my === token,
       missionEp,
@@ -79,7 +104,8 @@
     ep = Episodes.get(id) || Episodes.list()[0];
     if (!ep) return;
     paintChip();
-    Progress.start(ep.id);
+    // جولة جديدة فقط إن لم يكن للطفل موضع متابعة (العودة لا تمسح ما أنجزه)
+    if (!Progress.resumeAt(ep.id)) Progress.start(ep.id);
 
     /* شاشات التهيئة في بداية الحلقة (فقط عند وجود حروف سابقة):
        تقرير المهمة — عن آخر حرف أُعطيت مهمته في جلسة سابقة
@@ -90,7 +116,8 @@
     reviewEp = rId && Sound.canPlay(Episodes.get(rId)?.sound) ? Episodes.get(rId) : null;
     const warmup = [missionEp && 'mission', reviewEp && 'review'].filter(Boolean);
     flow = [ep.flow[0], ...warmup, ...ep.flow.slice(1)];
-    show(skipStudio ? 1 : 0);
+    resumed = false;
+    show(skipStudio ? firstActivityIndex() : 0);
   }
 
   /** الانتقال إلى حرف من الواجهة (منتقي الحروف، تقدمي): يحدّث الرابط ليصلح للمشاركة.
