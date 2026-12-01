@@ -105,6 +105,45 @@ Kanaan.Panels = (function () {
     open('letters', '🔤 اختر حرفًا', el('p.instruction', null, 'اختر الحرف الذي تريد أن تتعلّمه أو تراجعه. تقدّمك في كل حرف محفوظ.'), ...groups);
   }
 
+  /** تثبيت المحطة كتطبيق + حالة جاهزيتها دون إنترنت على هذا الجهاز */
+  function appSection() {
+    const P = Kanaan.PWA;
+    if (!P || !P.supported) return null;
+    const state = el('p.footnote.app-status', { 'aria-live': 'polite' });
+    const actions = el('div.row.row--center');
+    const how = el('p.footnote');
+    async function paint() {
+      actions.replaceChildren();
+      if (P.isInstalled()) {
+        how.textContent = '✔ المحطة مثبّتة كتطبيق على هذا الجهاز.';
+      } else if (P.canInstall) {
+        how.textContent = 'ثبّت المحطة على هذا الجهاز لتظهر أيقونتها على الشاشة الرئيسية وتفتح بشاشة كاملة.';
+        actions.append(Kanaan.UI.button('ثبّت التطبيق', { icon: '📲', onClick: () => P.install() }));
+      } else if (P.isIOS()) {
+        how.textContent = 'على الآيفون والآيباد: افتح المحطة في Safari، ثم زر المشاركة ⬆️، ثم «إضافة إلى الشاشة الرئيسية».';
+      } else {
+        how.textContent = 'على أندرويد: افتح المحطة في Chrome، ثم القائمة ⋮، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+      }
+      const st = await P.status();
+      if (!st) return;
+      const done = st.ready >= st.total;
+      state.textContent = done
+        ? `✔ جاهزة للعمل دون إنترنت على هذا الجهاز (${digits(st.audioReady)} تسجيلًا محفوظًا).`
+        : `جاهزة للعمل دون إنترنت: ${digits(st.ready)} من ${digits(st.total)} ملفًا (${digits(st.audioReady)} من ${digits(st.audioTotal)} تسجيلًا).`;
+      if (!done) actions.append(Kanaan.UI.button('جهّزها الآن للعمل دون إنترنت', {
+        variant: 'secondary', icon: '⬇',
+        onClick: async (e) => {
+          e.currentTarget.setAttribute('disabled', '');
+          await P.sync((r, t) => { state.textContent = `جارٍ الحفظ على الجهاز… ${digits(r)} من ${digits(t)}`; });
+          paint();
+        }
+      }));
+    }
+    P.onChange(() => { if (document.body.contains(state)) paint(); });
+    paint();
+    return el('div.app-install', null, el('h3', null, '📲 المحطة كتطبيق'), how, actions, state);
+  }
+
   /** تنزيل المحطة كملف HTML واحد يعمل دون إنترنت (يُخفى داخل النسخة المنزَّلة نفسها) */
   function offlineSection() {
     const isCopy = location.protocol === 'file:' || (Kanaan.AudioManifest && Kanaan.AudioManifest.data);
@@ -178,6 +217,7 @@ Kanaan.Panels = (function () {
           el('li', null, 'إن لم يعمل الميكروفون، يستطيع الطفل النطق أمامك ثم الضغط على «نطقتُ الصوت».'),
           el('li', null, 'زر «أوقف الحركة» في الصفحة الرئيسية يوقف الحركة المستمرة للأطفال سريعي التشتت.'),
           el('li', null, 'البيانات والتسجيلات محفوظة على هذا الجهاز فقط ولا تُرسل إلى أي مكان.')),
+        appSection(),
         offlineSection(),
         el('h3', null, 'بيانات هذا الجهاز'),
         el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),

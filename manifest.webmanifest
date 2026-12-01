@@ -1,0 +1,20 @@
+{
+  "name": "محطة كنعان للحروف",
+  "short_name": "محطة كنعان",
+  "description": "مع كنعان، المذيع الفلسطيني الصغير: اسمع الحرف، اكتشفه، انطقه، ابنِ به كلمة، واكتبه.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5EDDD",
+  "theme_color": "#1F4E35",
+  "categories": ["education", "kids"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

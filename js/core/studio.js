@@ -275,7 +275,8 @@ Kanaan.Studio = (function () {
     const frameEl = el('div.st-frame', null, canvas);
     const top = el('div.st-top');
     const bottom = el('div.st-bottom');
-    const controls = el('div.st-controls', null, voiceBtn, motionBtn);
+    // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
+    const controls = el('div.st-controls', null, voiceBtn, motionBtn, Kanaan.PWA && Kanaan.PWA.supported ? Kanaan.PWA.studioButton() : null);
     const root = el('div.studio', { role: 'region', 'aria-label': 'استوديو محطة كنعان' }, top, frameEl, bottom);
 
     let mobile = null;

@@ -1,0 +1,67 @@
+/**
+ * عامل الخدمة — يجعل المحطة تطبيقًا يعمل دون إنترنت بعد أول فتح.
+ *  - الصفحة نفسها: من الشبكة أولًا (لتصل التحديثات)، ومن الجهاز إن لم يوجد اتصال.
+ *  - الشيفرة والصور والتسجيلات: روابطها تحمل رقم إصدار (?v=)، فتُخدم من الجهاز
+ *    مباشرة، وأي تحديث يأتي برابط جديد فيُنزَّل تلقائيًا.
+ *  - الخط العربي من Google: يُحفظ بعد أول استخدام ليعمل دون اتصال أيضًا.
+ * تنزيل كل الملفات مسبقًا تتولاه الصفحة (js/core/pwa.js) بعد أن تهدأ.
+ */
+const CACHE = 'kanaan-station';
+const PAGE = './index.html';
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll([PAGE, './manifest.webmanifest', './assets/icon-192.png'])).catch(() => {}));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const same = url.origin === self.location.origin;
+  if (!same && !FONT_HOSTS.includes(url.hostname)) return;
+
+  // الصفحة: الشبكة أولًا، ثم النسخة المحفوظة (أي ?ep=… تعرض الصفحة نفسها)
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await fetch(req);
+        if (res.ok && url.pathname.match(/\/(index\.html)?$/)) cache.put(PAGE, res.clone());
+        return res;
+      } catch (err) {
+        return (await cache.match(PAGE)) || Response.error();
+      }
+    })());
+    return;
+  }
+
+  // طلبات المقاطع الجزئية للصوت (Range): من الشبكة إن أمكن، وإلا الملف كاملًا من الجهاز
+  if (req.headers.has('range')) {
+    e.respondWith(fetch(req).catch(async () => (await caches.match(url.href, { ignoreVary: true })) || Response.error()));
+    return;
+  }
+
+  // كل ما عداه: من الجهاز أولًا، وإلا من الشبكة ثم يُحفظ
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req, { ignoreVary: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
+      return res;
+    } catch (err) {
+      return Response.error();
+    }
+  })());
+});
