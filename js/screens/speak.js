@@ -99,6 +99,7 @@ Kanaan.UI.registerScreen({
         onClick: () => { const a = new Audio(playbackUrl); a.play(); }
       }) : null;
       const retry = button('أعد المحاولة', { variant: 'secondary', icon: '🎙️', onClick: startRec });
+      if (!alive()) return;   // غادر الطفل الشاشة أثناء الانتظار: لا نضع زرها على شاشة أخرى
       Kanaan.UI.nav.set('متابعة', next);
 
       panel.replaceChildren(

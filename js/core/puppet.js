@@ -84,7 +84,7 @@ Kanaan.Voice = (function () {
 })();
 
 Kanaan.Puppet = (function () {
-  const A = 'assets/scene/';
+  // المسارات مكتوبة كاملة (لا تُركَّب) كي تجدها أداة «تنزيل المحطة» فتضمّ الصور داخل الملف
   const HEAD = { x: 152, y: 226, w: 340, h: 306, pivot: [178, 334] };
   const MOUTH = { x: 328, y: 438, w: 86, h: 58, originY: 14 };
   const HAND = { x: 558, y: 494, w: 104, h: 110, pivot: [8, 98] };
@@ -131,20 +131,20 @@ Kanaan.Puppet = (function () {
     const el = Kanaan.UI.el;
     if (plate) {
       canvas.append(el('picture', null,
-        el('source', { srcset: A + 'plate.webp', type: 'image/webp' }),
-        el('img.kp-plate', { src: A + 'plate.jpg', alt: '', width: 1672, height: 941, draggable: 'false' })));
+        el('source', { srcset: 'assets/scene/plate.webp', type: 'image/webp' }),
+        el('img.kp-plate', { src: 'assets/scene/plate.jpg', alt: '', width: 1672, height: 941, draggable: 'false' })));
     }
     const handEl = hand ? el('img.kp-hand', {
-      src: A + 'hand.webp', alt: '', draggable: 'false',
+      src: 'assets/scene/hand.webp', alt: '', draggable: 'false',
       style: `left:${HAND.x}px;top:${HAND.y}px;width:${HAND.w}px;height:${HAND.h}px;transform-origin:${HAND.pivot[0]}px ${HAND.pivot[1]}px`
     }) : null;
     const mouth = el('div.kp-mouth', {
       style: `left:${MOUTH.x - HEAD.x}px;top:${MOUTH.y - HEAD.y}px;width:${MOUTH.w}px;height:${MOUTH.h}px;transform-origin:50% ${MOUTH.originY}px`
-    }, el('img', { src: A + 'mouth.webp', alt: '', draggable: 'false' }));
+    }, el('img', { src: 'assets/scene/mouth.webp', alt: '', draggable: 'false' }));
     const l = lids();
     const head = el('div.kp-head', {
       style: `left:${HEAD.x}px;top:${HEAD.y}px;width:${HEAD.w}px;height:${HEAD.h}px;transform-origin:${HEAD.pivot[0]}px ${HEAD.pivot[1]}px`
-    }, el('img', { src: A + 'head.webp', alt: '', draggable: 'false' }), mouth, l.node);
+    }, el('img', { src: 'assets/scene/head.webp', alt: '', draggable: 'false' }), mouth, l.node);
     if (handEl) canvas.append(handEl);
     canvas.append(head);
 

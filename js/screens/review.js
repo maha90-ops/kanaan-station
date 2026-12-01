@@ -66,6 +66,7 @@ Kanaan.UI.registerScreen({
         await Kanaan.Sound.say(msg, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(old, 'script.reviewRetry') });
         if (!alive()) return;
         await play();
+        if (!alive()) return;   // غادر الطفل الشاشة أثناء الانتظار: لا نضع زرها على شاشة أخرى
         Kanaan.UI.nav.set('متابعة', next);
       }
     }

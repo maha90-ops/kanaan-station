@@ -32,6 +32,7 @@ Kanaan.UI.registerScreen({
       await Kanaan.Host.say(ep.script.onairWord, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairWord') });
       if (!alive()) return;
       await Kanaan.Sound.say(ep.exampleWord.text, { cue: ep.exampleWord.cue, rate: 0.75 });
+      if (!alive()) return;   // غادر الطفل الشاشة أثناء الانتظار: لا نضع زرها على شاشة أخرى
       sign.classList.remove('is-live');
       Kanaan.Sound.sfx('built');
       Kanaan.Host.hide();

@@ -105,6 +105,32 @@ Kanaan.Panels = (function () {
     open('letters', '🔤 اختر حرفًا', el('p.instruction', null, 'اختر الحرف الذي تريد أن تتعلّمه أو تراجعه. تقدّمك في كل حرف محفوظ.'), ...groups);
   }
 
+  /** تنزيل المحطة كملف HTML واحد يعمل دون إنترنت (يُخفى داخل النسخة المنزَّلة نفسها) */
+  function offlineSection() {
+    const isCopy = location.protocol === 'file:' || (Kanaan.AudioManifest && Kanaan.AudioManifest.data);
+    if (isCopy) return el('p.footnote', null, '📦 هذه نسخة المحطة المنزَّلة، تعمل دون إنترنت.');
+    const status = el('p.footnote.offline-status', { 'aria-live': 'polite' });
+    const btn = Kanaan.UI.button('تنزيل المحطة (ملف HTML واحد)', {
+      variant: 'secondary', icon: '📦',
+      async onClick() {
+        btn.setAttribute('disabled', '');
+        try {
+          const r = await Kanaan.Offline.download((p, what) => { status.textContent = `جارٍ التجهيز (${what})… ${digits(Math.round(p * 100))}٪`; });
+          status.textContent = `✔ تمّ التنزيل: ${digits((r.bytes / 1048576).toFixed(1))} ميغابايت، فيه ${digits(r.audio)} تسجيلًا و${digits(r.images)} صورة.`;
+        } catch (e) {
+          status.textContent = '⚠ تعذّر التجهيز. تأكد من اتصال الإنترنت وحاول مرة أخرى.';
+          console.error(e);
+        }
+        btn.removeAttribute('disabled');
+      }
+    });
+    return el('div.offline', null,
+      el('h3', null, 'استخدام المحطة دون إنترنت'),
+      el('p', null, 'نزّل المحطة كاملة في ملف واحد (الحروف والصور والتسجيلات)، ثم افتحه بنقرة مزدوجة على أي حاسوب أو جهاز لوحي، حتى دون اتصال. تقدّم كل طفل يُحفظ على الجهاز الذي يفتح الملف.'),
+      el('div.row.row--center', null, btn),
+      status);
+  }
+
   function teacher() {
     const eps = Kanaan.Episodes.list();
     const levelAr = { excellent: 'واضح', clear: 'مسموع', close: 'قريب', retry: 'إعادة', 'self-report': 'ذاتي' };
@@ -152,6 +178,7 @@ Kanaan.Panels = (function () {
           el('li', null, 'إن لم يعمل الميكروفون، يستطيع الطفل النطق أمامك ثم الضغط على «نطقتُ الصوت».'),
           el('li', null, 'زر «أوقف الحركة» في الصفحة الرئيسية يوقف الحركة المستمرة للأطفال سريعي التشتت.'),
           el('li', null, 'البيانات والتسجيلات محفوظة على هذا الجهاز فقط ولا تُرسل إلى أي مكان.')),
+        offlineSection(),
         el('h3', null, 'بيانات هذا الجهاز'),
         el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),
         el('div.table-wrap', null, table),
