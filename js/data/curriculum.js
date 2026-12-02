@@ -30,16 +30,14 @@ Kanaan.Curriculum = (function () {
     {
       id: 'g2',
       title: 'المجموعة الثانية',
-      letters: ['raa', 'zay', 'sheen', 'ain', 'meem'],
+      // ش ع م: ملفاتها باقية في js/data/letters/ لكنها مؤجّلة حاليًا (أعدها هنا وفي index.html)
+      letters: ['raa', 'zay'],
       message: {
         title: 'رسالة من بيتٍ في فلسطين',
         parts: [
           'مِنْ فِلَسْطِين: ',
-          { ep: 'raa', word: 'رُمَّان' }, '، ',
-          { ep: 'zay', word: 'زَيْت' }, '، ',
-          { ep: 'sheen', word: 'شَمْس' }, '، ',
-          { ep: 'ain', word: 'عِنَب' }, '، وَ',
-          { ep: 'meem', word: 'مَوْز' }, '.'
+          { ep: 'raa', word: 'رُمَّان' }, '، وَ',
+          { ep: 'zay', word: 'زَيْت' }, '.'
         ]
       }
     }
