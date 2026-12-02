@@ -174,7 +174,13 @@ Kanaan.Episodes = (function () {
         maxRecordMs: 4000,
         evaluator: src.evaluator || Kanaan.Alphabet.evaluatorOf(wordLetter),
         profile: src.profile || Kanaan.Alphabet.profileOf(wordLetter),
-        tips: { silent: `لم يصلني صوت واضح. اقترب من الميكروفون وانطق: ${sound.label}`, ...Kanaan.Alphabet.tipsOf(wordLetter), ...(src.tips || {}) }
+        letter: wordLetter,
+        tips: {
+          silent: `لم يصلني صوتك. اقترب من الميكروفون وانطق: ${sound.label}`,
+          noVowel: `انطق الصوت مع فتحة واضحة: ${sound.label}`,
+          noisy: 'المكان فيه ضجيج، فلم أتأكد من نطقك. استمع لصوتك وقارنه بالنموذج.',
+          ...Kanaan.Alphabet.tipsOf(wordLetter), ...(src.tips || {})
+        }
       },
       wordBuildingActivity: { target: W.letters, tiles: src.tiles || scramble(W.letters) },
       writingActivity: { ...(src.writing || {}) },

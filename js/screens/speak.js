@@ -10,7 +10,7 @@ Kanaan.UI.registerScreen({
     const { el, button, digits } = Kanaan.UI;
     const act = ep.pronunciationActivity;
     const fb = ep.feedback.pronunciation;
-    let rec = null, playbackUrl = null, attempts = 0;
+    let rec = null, playbackUrl = null, attempts = 0, silentTries = 0, heardOnce = false;
 
     const modelBtn = () => button('استمع للنموذج', {
       variant: 'secondary', icon: '🔊',
@@ -20,7 +20,7 @@ Kanaan.UI.registerScreen({
     const panel = el('div.mic-panel');
     const footnote = el('p.footnote', null, act.evaluator === 'clarity'
       ? 'ⓘ يتحقق الجهاز فقط من وصول صوتك بوضوح؛ قارن نطقك بالنموذج، وأذن المعلّم هي الحكم.'
-      : 'ⓘ تقدير تقريبي يقدّره الجهاز من شكل الصوت؛ أذن المعلّم هي الحكم الأدق.');
+      : 'ⓘ تقدير تقريبي يقدّره الجهاز من شكل الصوت (على الجهاز نفسه، دون إرسال)؛ أذن المعلّم هي الحكم الأدق.');
 
     /* --- الحالة ١: جاهز للتسجيل --- */
     function ready() {
@@ -78,7 +78,14 @@ Kanaan.UI.registerScreen({
       if (playbackUrl) URL.revokeObjectURL(playbackUrl);
       playbackUrl = recording.playbackUrl;
 
-      const result = Kanaan.Pronunciation.evaluate(recording, act);
+      // تحليل المقطع يحتاج العيّنات نفسها: نفكّ ملف التسجيل (محليًا). إن تعذّر نكتفي بالوضوح.
+      let useAct = act;
+      if (act.evaluator === 'cv') {
+        try { if (recording.blob) recording.pcm = await Kanaan.Phonetics.decode(recording.blob); } catch (e) { /* متصفح لا يفكّ الصيغة */ }
+        if (!recording.pcm) useAct = { ...act, evaluator: 'clarity' };
+        if (!alive()) return;
+      }
+      const result = Kanaan.Pronunciation.evaluate(recording, useAct);
       Kanaan.Progress.pronunciation(ep.id, result);
       if (result.reason !== 'silent') Kanaan.Archive.save(`voice:${ep.id}`, recording.blob);
       showResult(result);
@@ -90,20 +97,26 @@ Kanaan.UI.registerScreen({
         close: { icon: '👍', text: fb.close },
         retry: { icon: '🔁', text: fb.retry },
         clear: { icon: '👂', text: fb.clear }
-      }[result.level];
-      const tip = ['excellent', 'clear'].includes(result.level) ? null : act.tips[result.reason];
-      const good = ['excellent', 'clear'].includes(result.level);
+      }[result.reason === 'noisy' ? 'close' : result.level];   // ضجيج: لا نقول «سمعتك بوضوح»
+      const tip = result.level === 'excellent' || (result.level === 'clear' && result.reason !== 'noisy') ? null : act.tips[result.reason];
+      const good = result.level === 'excellent' || (result.level === 'clear' && result.reason !== 'noisy');
+      // لم يصل صوت: لا نقول «استمعتُ إلى نطقك»، ولا نعرض «استمع لصوتك» (لا شيء فيه)
+      const silent = result.reason === 'silent';
+      if (silent) silentTries++; else heardOnce = true;
 
-      const mine = playbackUrl ? button('استمع لصوتك', {
+      const mine = playbackUrl && !silent ? button('استمع لصوتك', {
         variant: 'secondary', icon: '▶',
         onClick: () => { const a = new Audio(playbackUrl); a.play(); }
       }) : null;
       const retry = button('أعد المحاولة', { variant: 'secondary', icon: '🎙️', onClick: startRec });
       if (!alive()) return;   // غادر الطفل الشاشة أثناء الانتظار: لا نضع زرها على شاشة أخرى
-      Kanaan.UI.nav.set('متابعة', next);
+      // المتابعة لا تتوقف على صحة النطق، لكنها تنتظر محاولة سُمع فيها صوت
+      // (أو محاولتين صامتتين: ميكروفون معطّل لا يحبس الطفل)
+      if (heardOnce || silentTries >= 2) Kanaan.UI.nav.set('متابعة', next); else Kanaan.UI.nav.clear();
+      const heardLine = silent ? null : fb.heard;
 
       panel.replaceChildren(
-        el('p.heard', null, '👂 ', fb.heard),
+        heardLine ? el('p.heard', null, '👂 ', heardLine) : null,
         el(`div.result.result--${result.level}`, { role: 'status' },
           el('span.result-icon', { 'aria-hidden': 'true' }, look.icon),
           el('div', null,
@@ -111,9 +124,10 @@ Kanaan.UI.registerScreen({
             tip ? el('p.result-tip', null, '💡 ', tip) : null)),
         el('div.row.row--center', null, mine, modelBtn(), retry),
         null);
-      Kanaan.UI.announce(`${fb.heard} ${look.text}`);
+      const spoken = [heardLine, look.text].filter(Boolean).join(' ');
+      Kanaan.UI.announce(tip ? `${spoken} ${tip}` : spoken);
       Kanaan.Sound.sfx(good ? 'success' : 'gentle');
-      Kanaan.Sound.say(`${fb.heard} ${look.text}`, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${result.level}`) });
+      Kanaan.Sound.say(spoken, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${result.reason === 'noisy' ? 'close' : result.level}`) });
       if (good) Kanaan.Puppet.express('happy'); else Kanaan.Puppet.express('encourage');
     }
 
