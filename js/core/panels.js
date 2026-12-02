@@ -210,14 +210,6 @@ Kanaan.Panels = (function () {
           el('td', null, a.pronunciation ? levelAr[a.pronunciation.best] || '—' : '—'));
       })));
 
-    const exportBtn = Kanaan.UI.button('تنزيل البيانات (JSON)', {
-      variant: 'secondary', icon: '⬇',
-      onClick() {
-        const blob = new Blob([JSON.stringify(Kanaan.Progress.export(), null, 2)], { type: 'application/json' });
-        const a = el('a', { href: URL.createObjectURL(blob), download: 'kanaan-progress.json' });
-        document.body.append(a); a.click(); a.remove();
-      }
-    });
     const resetBtn = Kanaan.UI.button('مسح تقدّم هذا الجهاز', {
       variant: 'ghost', icon: '🗑',
       onClick() {
@@ -225,7 +217,7 @@ Kanaan.Panels = (function () {
       }
     });
 
-    open('teacher', '📖 دليل المعلم', { actions: [exportBtn, resetBtn] },
+    open('teacher', '📖 دليل المعلم', { actions: [resetBtn] },
       el('div.guide', null,
         el('h3', null, 'مسار كل رسالة (٧ مراحل)'),
         el('ol', null,
@@ -248,7 +240,7 @@ Kanaan.Panels = (function () {
         el('h3', null, 'بيانات هذا الجهاز'),
         el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),
         el('div.table-wrap', null, table),
-        el('p.footnote', null, 'زرّا «تنزيل البيانات» و«مسح التقدّم» في أسفل هذه النافذة دائمًا.')));
+        el('p.footnote', null, 'زر «مسح التقدّم» في أسفل هذه النافذة دائمًا.')));
   }
 
   function about() {
