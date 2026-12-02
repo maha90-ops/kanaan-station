@@ -27,6 +27,12 @@ Kanaan.Episodes = (function () {
   const store = new Map();
 
   const FLOW = ['welcome', 'listen', 'signal', 'reveal', 'speak', 'build', 'write', 'rest', 'forms', 'position', 'transfer', 'success', 'onair', 'message'];
+  // رابط الصورة مع بصمتها (من audio-manifest.js): الصورة المستبدلة لا تبقى قديمة في ذاكرة التطبيق
+  const versioned = (src) => {
+    if (!src) return null;
+    const v = Kanaan.AudioManifest && Kanaan.AudioManifest.images && Kanaan.AudioManifest.images[src];
+    return v ? `${src}?v=${v}` : src;
+  };
   const POS_AR = { start: 'بداية', middle: 'وسط', end: 'نهاية' };
   const ORD = ['الأولى', 'الثانية', 'الثالثة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة',
     'الحادية عشرة', 'الثانية عشرة', 'الثالثة عشرة', 'الرابعة عشرة', 'الخامسة عشرة', 'السادسة عشرة', 'السابعة عشرة',
@@ -165,7 +171,7 @@ Kanaan.Episodes = (function () {
       exampleWord: {
         text: W.text, plain: strip(W.text), letters: W.letters, position,
         cue: `words/${strip(W.text)}`,
-        image: { scene: W.scene, src: W.image || null, alt: W.alt, shape: W.imageShape || null }
+        image: { scene: W.scene, src: versioned(W.image), alt: W.alt, shape: W.imageShape || null }
       },
       phonemeActivity: { options, correct: wordLetter, contrast, sounds },
       // «أكتشف»: الحرف + حرفان يشبهانه شكلًا؛ يختاره الطفل بالتلميح البصري (النقاط)
