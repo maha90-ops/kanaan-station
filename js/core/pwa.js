@@ -48,7 +48,7 @@ Kanaan.PWA = (function () {
 
   let syncing = null;
   /** تنزيل الناقص إلى الجهاز وحذف القديم. onProgress(جاهز، الكل) */
-  function sync(onProgress = () => {}) {
+  function sync(onProgress = () => {}, { background = false } = {}) {
     if (!supported) return Promise.resolve(null);
     if (syncing) return syncing;
     syncing = (async () => {
@@ -61,6 +61,8 @@ Kanaan.PWA = (function () {
       const queue = missing.slice();
       const worker = async () => {
         while (queue.length) {
+          // في الخلفية: لا ننزّل شيئًا ما دام الدرس ينتظر تسجيلًا ليُشغّله
+          while (background && Kanaan.Sound && Kanaan.Sound.loading) await new Promise((r) => setTimeout(r, 300));
           const u = queue.shift();
           try {
             const res = await fetch(u, { cache: 'no-cache' });
@@ -70,7 +72,7 @@ Kanaan.PWA = (function () {
           onProgress(ready, all.length);
         }
       };
-      await Promise.all([worker(), worker(), worker()]);
+      await Promise.all(background ? [worker()] : [worker(), worker(), worker()]);
       // تنظيف: نسخ قديمة من ملفات الموقع لم تعد مستخدمة (الخطوط لا تُمسّ)
       const keep = new Set(all);
       for (const r of await cache.keys()) {
@@ -99,7 +101,7 @@ Kanaan.PWA = (function () {
     navigator.serviceWorker.register('sw.js', { scope: './' }).then(() => {
       const saveData = navigator.connection && navigator.connection.saveData;
       // بعد أن تهدأ الصفحة؛ لا يزاحم تسجيلات الدرس الأولى
-      if (!saveData && navigator.onLine) setTimeout(() => sync(), 6000);
+      if (!saveData && navigator.onLine) setTimeout(() => sync(undefined, { background: true }), 6000);
     }).catch((e) => console.warn('[Kanaan] تعذّر تسجيل عامل الخدمة', e));
   }
 

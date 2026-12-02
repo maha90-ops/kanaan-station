@@ -94,6 +94,7 @@ Kanaan.Sound = (function () {
    * (iPhone/Safari يمنع ملفات <audio> الجديدة خارج لحظة اللمس)، ويُفكّ كل ملف مرة ثم يُعاد استخدامه.
    * احتياط: <audio> عند فتح الصفحة من ملف مباشرة (file://) حيث لا يعمل fetch. */
   const buffers = new Map();
+  let loading = 0; // ملفات يُنتظر تحميلها لتُشغَّل الآن
   function loadBuffer(c, src) {
     if (!buffers.has(src)) {
       buffers.set(src, fetch(src)
@@ -117,7 +118,9 @@ Kanaan.Sound = (function () {
       };
       const handle = { stop: () => { stopped = true; try { src0 && src0.stop(); } catch (e) { /* انتهى */ } end('stopped'); } };
       current.push(handle);
-      loadBuffer(c, src).then(async (buf) => {
+      loading++;
+      const ready = loadBuffer(c, src).finally(() => { loading--; });
+      ready.then(async (buf) => {
         if (stopped) return;
         if (c.state === 'suspended') {
           try { await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 400))]); } catch (e) { /* تجاهل */ }
@@ -160,7 +163,10 @@ Kanaan.Sound = (function () {
   function preload(urls) {
     const c = ctx;
     if (!c || location.protocol === 'file:') return;
-    urls.filter(Boolean).forEach((u) => loadBuffer(c, u).catch(() => {}));
+    // اثنان في وقت واحد، بالترتيب: لا نزاحم الملف الذي يُشغَّل الآن
+    const queue = urls.filter(Boolean).slice();
+    const next = () => { const u = queue.shift(); if (u) loadBuffer(c, u).catch(() => {}).then(next); };
+    next(); next();
   }
 
   /** كلام كنعان أو نطق كلمة: الملف أولًا، ثم الصوت الآلي.
@@ -310,6 +316,7 @@ Kanaan.Sound = (function () {
     ctx: () => ctx,
     say, phoneme, sfx, stop, canSpeak, canPlay,
     get speaking() { return speaking > 0; },
+    get loading() { return loading > 0; },
     playClip: playFile,
     preload,
     get sfxOn() { return sfxOn; },

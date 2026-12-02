@@ -139,9 +139,14 @@ Kanaan.Studio = (function () {
       dropWaiter();
       Kanaan.Sound.unlock();
       Kanaan.Sound.stop();
-      // فكّ ترميز كل التسجيلات الآن (أول لمسة) لتبدأ فورًا في كل الشاشات
+      // فكّ ترميز تسجيلات هذه الرسالة فقط (لا كل المحطة: على الهاتف يخنق الاتصال والذاكرة)،
+      // بالروابط نفسها التي تُشغَّل (مع ?v=) حتى يُعاد استخدامها مباشرة
       const M = Kanaan.AudioManifest || { files: [] };
-      Kanaan.Sound.preload(M.files.map((f) => M.base + f));
+      const lt = [ep.letter].concat((ep.phonemeActivity && ep.phonemeActivity.options) || [])
+        .map((l) => Kanaan.AudioLib.fileKey(l));
+      const mine = M.files.filter((f) => f.startsWith(`letters/${ep.id}/`) || f.startsWith('common/')
+        || lt.some((k) => f === `phonemes/${k}.mp3` || f === `listen/${k}.mp3`));
+      Kanaan.Sound.preload(mine.map((f) => M.base + f + (M.ver && M.ver[f] ? '?v=' + M.ver[f] : '')));
       startWrap.classList.add('is-pressed');
       // كنعان يبدأ الكلام هنا في الاستوديو: تتحرك شفتاه وموجات الراديو، ثم ينطلق المسار
       await Promise.race([
