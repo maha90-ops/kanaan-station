@@ -225,7 +225,30 @@ Kanaan.UI.registerScreen({
       }
       const precision = inkN ? inkIn / inkN : 0;
       const coverage = coreN ? coreHit / coreN : 0;
-      const pass = shapeOk && (level === 2 ? coverage >= 0.68 && precision >= 0.55 : coverage >= 0.7 && precision >= 0.6);
+
+      // علامات زائدة: خطّ أو نقطة أغلبها خارج الحرف (نقطة تحت «ح» تجعلها «ج»!)
+      // النسبة العامة وحدها لا تكشفها، لأن العلامة صغيرة بجانب جسم الحرف.
+      const extra = ink.some((s) => {
+        const m = mask((g) => {
+          g.lineWidth = 6; g.beginPath();
+          s.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+          if (s.length === 1) g.lineTo(s[0][0] + .1, s[0][1]);
+          g.stroke();
+        });
+        let n = 0, inn = 0;
+        for (let i = 0; i < S * S; i++) if (m[i]) { n++; if (track[i]) inn++; }
+        return n > 0 && inn / n < 0.5;
+      });
+      // النقاط جزء من هوية الحرف: بدونها يصير حرفًا آخر
+      // النقطة = لمسة قصيرة مستقلة قرب موضعها (لا يكفي أن يمرّ جسم الحرف بجانبها)
+      const marks = ink.filter((s) => {
+        const xs = s.map((p) => p[0]), ys = s.map((p) => p[1]);
+        return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) < 34;
+      });
+      const missingDots = dots.filter(([x, y]) => !marks.some((s) => s.some(([px, py]) => Math.hypot(px - x, py - y) < (level === 2 ? 34 : 24))));
+
+      const pass = shapeOk && !extra && !missingDots.length
+        && (level === 2 ? coverage >= 0.68 && precision >= 0.55 : coverage >= 0.7 && precision >= 0.6);
 
       // تلميحات محددة (لا تمنع النجاح): نقطة البداية، والنقاط
       let tip = '';
@@ -234,10 +257,8 @@ Kanaan.UI.registerScreen({
         const first = inkStrokes[0][0];
         if (Math.hypot(first[0] - p0.x, first[1] - p0.y) > 45) tip = 'ابدأ من النقطة الخضراء واتبع السهم.';
       }
-      if (!tip && dots.length) {
-        const missing = dots.filter(([x, y]) => !pts.some(([px, py]) => Math.hypot(px - x, py - y) < 24));
-        if (missing.length && level < 2) tip = dots.length > 1 ? 'لا تنسَ النقاط!' : 'لا تنسَ النقطة!';
-      }
+      if (extra) tip = 'توجد علامة زائدة خارج الحرف. امسح، واكتب الحرف وحده.';
+      else if (missingDots.length) tip = dots.length > 1 ? 'لا تنسَ النقاط في مكانها!' : 'لا تنسَ النقطة في مكانها!';
       return { level: pass ? 'pass' : 'retry', coverage: +coverage.toFixed(2), precision: +precision.toFixed(2), tip };
     }
 
