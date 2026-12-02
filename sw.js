@@ -35,7 +35,8 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       try {
-        const res = await fetch(req);
+        // no-cache: نسأل الخادم دائمًا (رد 304 سريع) حتى لا تبقى صفحة قديمة بعد تحديث
+        const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
         if (res.ok && url.pathname.match(/\/(index\.html)?$/)) cache.put(PAGE, res.clone());
         return res;
       } catch (err) {
