@@ -145,6 +145,31 @@ Kanaan.Panels = (function () {
   }
 
   /** تنزيل المحطة كملف HTML واحد يعمل دون إنترنت (يُخفى داخل النسخة المنزَّلة نفسها) */
+  /** نقطة الاستراحة بعد «أكتب»: متى تظهر؟ */
+  function restSection() {
+    const OPTS = [
+      ['auto', 'تلقائي', 'تظهر فقط إن قضى الطفل في المحطة أكثر من ٨ دقائق تقريبًا.'],
+      ['always', 'دائمًا', 'تظهر لكل طفل بعد الكتابة.'],
+      ['never', 'أبدًا', 'لا تظهر. موضع الطفل يُحفظ تلقائيًا على أي حال.']
+    ];
+    const cur = Kanaan.Progress.setting('rest', 'auto');
+    const note = el('p.footnote', { 'aria-live': 'polite' }, OPTS.find((o) => o[0] === cur)[2]);
+    const group = el('div.seg', { role: 'radiogroup', 'aria-label': 'نقطة الاستراحة' },
+      OPTS.map(([val, label, desc]) => {
+        const b = el('button.seg-btn', { type: 'button', role: 'radio', 'aria-checked': String(val === cur),
+          onclick: () => {
+            Kanaan.Progress.setSetting('rest', val);
+            group.querySelectorAll('.seg-btn').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+            note.textContent = desc;
+          } }, label);
+        return b;
+      }));
+    return el('div.rest-setting', null,
+      el('h3', null, 'نقطة الاستراحة'),
+      el('p', null, 'بعد نشاط الكتابة يقترح كنعان على الطفل أن يرتاح، أو يكمل الآن.'),
+      group, note);
+  }
+
   function offlineSection() {
     const isCopy = location.protocol === 'file:' || (Kanaan.AudioManifest && Kanaan.AudioManifest.data);
     if (isCopy) return el('p.footnote', null, '📦 هذه نسخة المحطة المنزَّلة، تعمل دون إنترنت.');
@@ -217,6 +242,7 @@ Kanaan.Panels = (function () {
           el('li', null, 'إن لم يعمل الميكروفون، يستطيع الطفل النطق أمامك ثم الضغط على «نطقتُ الصوت».'),
           el('li', null, 'زر «أوقف الحركة» في الصفحة الرئيسية يوقف الحركة المستمرة للأطفال سريعي التشتت.'),
           el('li', null, 'البيانات والتسجيلات محفوظة على هذا الجهاز فقط ولا تُرسل إلى أي مكان.')),
+        restSection(),
         appSection(),
         offlineSection(),
         el('h3', null, 'بيانات هذا الجهاز'),

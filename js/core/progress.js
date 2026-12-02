@@ -42,6 +42,10 @@ Kanaan.Progress = (function () {
   }
 
   return {
+    /* ---------- إعدادات المعلم (على هذا الجهاز) ---------- */
+    setting(key, fallback = null) { return (memory.settings || {})[key] ?? fallback; },
+    setSetting(key, value) { memory.settings = memory.settings || {}; memory.settings[key] = value; save(); },
+
     /* ---------- موضع المتابعة ----------
      * آخر شاشة وصلها الطفل في كل حلقة، محفوظ خارج سجل الأنشطة (فلا يمسحه start).
      * إن خرج الطفل ثم عاد، تبدأ الحلقة من هنا لا من أولها. يُمسح عند إكمال الحلقة. */

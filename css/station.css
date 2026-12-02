@@ -944,3 +944,9 @@ body.kanaan-talking #stage [data-answers] { opacity: .5; pointer-events: none; c
   :root { --nav-h: 82px; }
   .rest-host { width: 120px; height: 120px; }
 }
+
+/* ---------- دليل المعلم: اختيار من عدة (نقطة الاستراحة) ---------- */
+.seg { display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--line); width: fit-content; max-width: 100%; margin-inline: auto; }
+.seg-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+.seg-btn[aria-checked="true"] { background: var(--surface); color: var(--studio); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+.seg-btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }

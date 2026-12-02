@@ -23,7 +23,26 @@
     return i > 0 ? i : 1;
   }
 
+  /* ---------- وقت الجلسة: دقائق الطفل الفعلية في المحطة (الصفحة ظاهرة فقط) ---------- */
+  let sessionMs = 0, visibleSince = null;
+  const sessionNow = () => sessionMs + (visibleSince ? performance.now() - visibleSince : 0);
+  function sessionStart() { sessionMs = 0; visibleSince = document.hidden ? null : performance.now(); }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (visibleSince) sessionMs += performance.now() - visibleSince; visibleSince = null; }
+    else if (!visibleSince) visibleSince = performance.now();
+  });
+
+  /** نقطة الاستراحة: تلقائي (بعد ~٨ دقائق في المحطة) · دائمًا · أبدًا — يختارها المعلم */
+  const REST_AFTER_MS = 8 * 60 * 1000;
+  function restWanted(isResume) {
+    const mode = Progress.setting('rest', 'auto');
+    if (mode === 'never') return false;
+    if (mode === 'always' || isResume) return true;   // العائد إليها يجد ترحيب «أهلًا بعودتك»
+    return sessionNow() >= REST_AFTER_MS;
+  }
+
   function show(i) {
+    if (flow[i] === 'rest' && !restWanted(resumed)) i++;
     const id = flow[i];
     const def = UI.screens[id];
     if (!def) { console.error('[Kanaan] شاشة غير معروفة:', id); return; }
@@ -117,6 +136,7 @@
     const warmup = [missionEp && 'mission', reviewEp && 'review'].filter(Boolean);
     flow = [ep.flow[0], ...warmup, ...ep.flow.slice(1)];
     resumed = false;
+    sessionStart();
     show(skipStudio ? firstActivityIndex() : 0);
   }
 
@@ -170,7 +190,7 @@
   const params = new URLSearchParams(location.search);
   // المتابعة من أول رسالة لم تكتمل (أو اختيار حلقة محددة: ?ep=b)
   const firstOpen = Episodes.list().find((e) => !Progress.isDone(e.id)) || Episodes.list()[0];
-  Kanaan.App = { goEpisode, current: () => ep && ep.id };
+  Kanaan.App = { sessionMinutes: () => sessionNow() / 60000, goEpisode, current: () => ep && ep.id };
   if (params.has('ep') && params.get('ep').trim()) {
     const want = resolveEp(params.get('ep'));
     if (want) startEpisode(want.id); else showNotFound(params.get('ep'));
