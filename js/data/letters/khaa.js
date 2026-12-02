@@ -7,6 +7,7 @@ Kanaan.Letters.add({
     letters: ['خ', 'ب', 'ز'],
     scene: 'bread',
     image: 'assets/images/words/khubz.webp',   // صورة حقيقية (تتقدّم على الرسمة)
+    imageShape: 'square',                       // تُعرض كاملة دون قصّ
     alt: 'سلة قش فيها أرغفة خبز عربي وطابون، على قماش مطرّز بالتطريز الفلسطيني الأحمر، وبجانبها أغصان زيتون'
   },
   options: ['غ', 'خ', 'ح'],

@@ -165,7 +165,7 @@ Kanaan.Episodes = (function () {
       exampleWord: {
         text: W.text, plain: strip(W.text), letters: W.letters, position,
         cue: `words/${strip(W.text)}`,
-        image: { scene: W.scene, src: W.image || null, alt: W.alt }
+        image: { scene: W.scene, src: W.image || null, alt: W.alt, shape: W.imageShape || null }
       },
       phonemeActivity: { options, correct: wordLetter, contrast, sounds },
       // «أكتشف»: الحرف + حرفان يشبهانه شكلًا؛ يختاره الطفل بالتلميح البصري (النقاط)
