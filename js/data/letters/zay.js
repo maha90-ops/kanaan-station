@@ -6,6 +6,7 @@ Kanaan.Letters.add({
     text: 'زَيْت',
     letters: ['ز', 'ي', 'ت'],
     scene: 'olive-oil',
+    image: 'assets/images/words/zayt.webp',    // صورة حقيقية (تتقدّم على الرسمة)
     alt: 'جرّة زيت زيتون وغصن زيتون'
   },
   options: ['ر', 'س', 'ز'],
