@@ -6,6 +6,8 @@ Kanaan.Letters.add({
     text: 'دِيك',
     letters: ['د', 'ي', 'ك'],
     scene: 'rooster',
+    image: 'assets/images/words/deek.webp',    // صورة حقيقية (تتقدّم على الرسمة)
+    imageShape: 'square',                       // تُعرض كاملة دون قصّ
     alt: 'ديك ملوّن بعرف أحمر'
   },
   options: ['ت', 'د', 'ذ'],
