@@ -950,3 +950,32 @@ body.kanaan-talking #stage [data-answers] { opacity: .5; pointer-events: none; c
 .seg-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; font: inherit; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
 .seg-btn[aria-checked="true"] { background: var(--surface); color: var(--studio); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
 .seg-btn:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* =====================================================================
+ * الاعتماد الأكاديمي — سطر هادئ في ذيل الصفحة (لا يزاحم نشاط الطفل)
+ * ===================================================================== */
+.site-credit {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 22px;
+  margin: 0 auto; padding: 14px 16px 18px; max-width: 760px;
+  border-top: 2px dotted var(--line);
+  font-family: var(--font-ui); font-size: .86rem; line-height: 1.5; color: var(--ink-soft); text-align: center;
+}
+.credit-line { margin: 0; white-space: nowrap; }
+.credit-mark { color: var(--pal-red); font-size: .7em; margin-inline-end: 6px; vertical-align: .15em; }
+.credit-role { font-weight: 600; margin-inline-end: 4px; }
+.credit-name { font-weight: 800; color: var(--studio); }
+/* في الشاشات: تحت المحتوى مباشرة، ومساحة كنعان وزر الانتقال الثابتين تحته (فلا يغطيه أحدهما) */
+body:not([data-screen="welcome"]) .stage { padding-bottom: 20px; }
+.site-credit { padding-bottom: calc(var(--host-space) + 12px); }
+body.has-nav .site-credit { padding-bottom: calc(var(--host-space) + var(--nav-h) + 12px); }
+body[data-screen="welcome"] > .site-credit { display: none; }  /* للاستوديو نسخته الخاصة */
+/* الاستوديو: على الخلفية الداكنة أسفل المشهد */
+.site-credit--studio { border-top-color: rgba(255,240,210,.25); color: rgba(255,244,222,.8); margin-top: 0; padding: 10px 16px 4px; font-size: .92rem; }
+.site-credit--studio .credit-name { color: #FFF4DE; }
+.site-credit--studio .credit-mark { color: var(--wave); }
+/* نافذة «عن المحطة» */
+.site-credit--about { border-top: 2px solid var(--line); margin-top: 14px; padding: 12px 0 0 !important; justify-content: flex-start; flex-direction: column; align-items: flex-start; font-size: 1rem; }
+@media (max-width: 640px) {
+  .site-credit { flex-direction: column; gap: 0; font-size: .82rem; }
+  .credit-line { white-space: normal; }
+}

@@ -282,6 +282,10 @@ Kanaan.Studio = (function () {
     const bottom = el('div.st-bottom');
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
     const controls = el('div.st-controls', null, voiceBtn, motionBtn, Kanaan.PWA && Kanaan.PWA.supported ? Kanaan.PWA.studioButton() : null);
+    // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
+    const src = document.getElementById('site-credit');
+    const credit = src ? src.cloneNode(true) : null;
+    if (credit) { credit.removeAttribute('id'); credit.classList.add('site-credit--studio'); }
     const root = el('div.studio', { role: 'region', 'aria-label': 'استوديو محطة كنعان' }, top, frameEl, bottom);
 
     let mobile = null;
@@ -294,6 +298,7 @@ Kanaan.Studio = (function () {
         if (m) {
           top.append(sign, clockWrap);
           bottom.append(bubbleText, startWrap, nav, controls);
+          if (credit) bottom.append(credit);
           navBtns.forEach((b) => b.removeAttribute('style'));
         } else {
           canvas.append(sign, clockWrap, startWrap, nav);
@@ -301,6 +306,7 @@ Kanaan.Studio = (function () {
           navBtns.forEach((b) => b.setAttribute('style', pos(+b.dataset.x, 806, +b.dataset.w, 76)));
           top.replaceChildren();
           bottom.replaceChildren(controls);
+          if (credit) bottom.append(credit);
         }
       }
       if (m) {
@@ -310,7 +316,7 @@ Kanaan.Studio = (function () {
         frameEl.style.width = `${avail}px`;
         frameEl.style.height = `${v.h * k}px`;
       } else {
-        const k = Math.min(avail / W, (window.innerHeight - 76) / H);
+        const k = Math.min(avail / W, (window.innerHeight - 128) / H);
         canvas.style.transform = `scale(${k})`;
         canvas.style.setProperty('--k', k);
         frameEl.style.width = `${W * k}px`;

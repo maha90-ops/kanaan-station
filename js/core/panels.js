@@ -257,7 +257,18 @@ Kanaan.Panels = (function () {
         el('p', null, 'محطة كنعان للحروف بيئة تعلّم سمعية للمرحلة الأساسية المبكرة. يقودها كنعان، طفل فلسطيني يعمل مذيعًا في محطة إذاعية صغيرة.'),
         el('p', null, 'في كل حلقة تصل «رسالة غامضة» ينقصها حرف. يكتشفه الطفل بأذنه أولًا، ثم يراه، ثم ينطقه، ثم يبني به كلمة، ثم يستخدمه في كلمات جديدة. وكل حرف يكتشفه يعود إلى مكانه في الرسالة.'),
         el('p', null, 'الكلمات والمشاهد مستوحاة من البيت الفلسطيني: الشمس والتين والزيتون والعنب والدار.'),
-        el('p.footnote', null, 'تقييم النطق في المحطة تقديري يساعد الطفل على المحاولة، ولا يغني عن أذن المعلم.')));
+        el('p.footnote', null, 'تقييم النطق في المحطة تقديري يساعد الطفل على المحاولة، ولا يغني عن أذن المعلم.')),
+      credit());
+  }
+
+  /** الاعتماد الأكاديمي: من ذيل الصفحة نفسه (مصدر واحد) */
+  function credit() {
+    const src = document.getElementById('site-credit');
+    if (!src) return null;
+    const c = src.cloneNode(true);
+    c.removeAttribute('id');
+    c.classList.add('site-credit--about');
+    return c;
   }
 
   return { open, achievements, progress, letters, teacher, about };
