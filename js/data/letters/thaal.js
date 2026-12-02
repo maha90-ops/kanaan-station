@@ -6,6 +6,7 @@ Kanaan.Letters.add({
     text: 'ذُرَة',
     letters: ['ذ', 'ر', 'ة'],
     scene: 'corn',
+    image: 'assets/images/words/thura.webp',   // صورة حقيقية (تتقدّم على الرسمة)
     alt: 'كوز ذرة أصفر بأوراق خضراء'
   },
   options: ['ز', 'ذ', 'د'],
