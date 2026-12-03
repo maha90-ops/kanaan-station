@@ -286,7 +286,7 @@ Kanaan.Studio = (function () {
     // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
     const src = document.getElementById('site-credit');
     const credit = src ? src.cloneNode(true) : null;
-    if (credit) { credit.removeAttribute('id'); credit.classList.add('site-credit--studio'); }
+    if (credit) { credit.removeAttribute('id'); credit.hidden = false; credit.classList.add('site-credit--studio'); }
     const root = el('div.studio', { role: 'region', 'aria-label': 'استوديو محطة كنعان' }, top, frameEl, bottom);
 
     let mobile = null;

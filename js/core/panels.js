@@ -373,6 +373,7 @@ Kanaan.Panels = (function () {
     if (!src) return null;
     const c = src.cloneNode(true);
     c.removeAttribute('id');
+    c.hidden = false;
     c.classList.add('site-credit--about');
     return c;
   }

@@ -1019,11 +1019,8 @@ body.kanaan-talking #stage [data-answers] { opacity: .5; pointer-events: none; c
 .credit-mark { color: var(--pal-red); font-size: .7em; margin-inline-end: 6px; vertical-align: .15em; }
 .credit-role { font-weight: 600; margin-inline-end: 4px; }
 .credit-name { font-weight: 800; color: var(--studio); }
-/* في الشاشات: تحت المحتوى مباشرة، ومساحة كنعان وزر الانتقال الثابتين تحته (فلا يغطيه أحدهما) */
-body:not([data-screen="welcome"]) .stage { padding-bottom: 20px; }
-.site-credit { padding-bottom: calc(var(--host-space) + 12px); }
-body.has-nav .site-credit { padding-bottom: calc(var(--host-space) + var(--nav-h) + 12px); }
-body[data-screen="welcome"] > .site-credit { display: none; }  /* للاستوديو نسخته الخاصة */
+/* لا يظهر في شاشات التعلّم: فقط في الاستوديو ونافذة «عن المحطة» (نسخ منه) */
+body > #site-credit { display: none; }
 /* الاستوديو: على الخلفية الداكنة أسفل المشهد */
 .site-credit--studio { border-top-color: rgba(255,240,210,.25); color: rgba(255,244,222,.8); margin-top: 0; padding: 10px 16px 4px; font-size: .92rem; }
 .site-credit--studio .credit-name { color: #FFF4DE; }
