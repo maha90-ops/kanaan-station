@@ -1050,3 +1050,108 @@ body[data-screen="welcome"] > .site-credit { display: none; }  /* للاستود
   body.printing-cert .cert-print { display: block; }
   body.printing-cert .cert-print img { width: 100%; height: auto; }
 }
+
+/* =====================================================================
+   إمكانية الوصول (js/core/a11y.js) — لا تمسّ الحرف التعليمي ولا الصور
+   ===================================================================== */
+/* زر ♿ في شريط المحطة: علامة ✓ صغيرة حين يكون خيار مفعّلًا (لا يعتمد على اللون وحده) */
+.a11y-open { position: relative; }
+.a11y-icon-bar { font-size: 1.25rem; line-height: 1; }
+.a11y-open.is-on { border-color: var(--studio); color: var(--studio); }
+.a11y-open.is-on::after {
+  content: "✓"; position: absolute; top: -4px; inset-inline-end: -4px;
+  width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--studio); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1;
+}
+@media (max-width: 640px) {
+  .station-bar { grid-template-columns: auto 1fr auto auto auto; grid-template-areas: "home brand a11y dial sfx" "home chip a11y dial sfx" "journey journey journey journey journey"; column-gap: 6px; }
+  .station-bar #a11y-open { grid-area: a11y; width: 44px; justify-content: center; padding: 0; }
+  .station-bar .home-btn, .station-bar #dial-open, .station-bar #sfx-toggle { width: 44px; }
+}
+@media (max-width: 380px) {
+  .station-bar { padding-inline: 8px; column-gap: 4px; }
+  .station-bar #episode-chip { padding: 4px 8px; font-size: .88rem; }
+}
+
+/* اللوحة: صغيرة ومرتبة */
+.a11y-panel { display: flex; flex-direction: column; gap: 10px; }
+.a11y-text { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); }
+.a11y-level { font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.a11y-pips { display: inline-flex; gap: 4px; margin-inline-start: 4px; }
+.a11y-pips span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--ink-soft); }
+.a11y-pips span.is-on { background: var(--studio); border-color: var(--studio); }
+.a11y-text-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.a11y-text-btns .btn { flex: 1 1 130px; min-height: 48px; padding: 8px 12px; font-size: 1.05rem; }
+.a11y-toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 8px 12px; text-align: start;
+  font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
+}
+.a11y-icon { font-size: 1.4rem; width: 32px; text-align: center; flex: none; }
+.a11y-label { display: flex; flex-direction: column; flex: 1; line-height: 1.35; }
+.a11y-label small { color: var(--ink-soft); font-size: .85rem; }
+.a11y-state { flex: none; font-size: .85rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 2px dashed var(--line); color: var(--ink-soft); }
+.a11y-toggle[aria-pressed="true"] { border-color: var(--studio); background: var(--olive-soft); }
+.a11y-toggle[aria-pressed="true"] .a11y-state { border-style: solid; border-color: var(--studio); background: var(--studio); color: #fff; }
+.a11y-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.a11y-foot .btn { min-height: 46px; padding: 6px 14px; font-size: 1rem; }
+.a11y-foot .footnote { margin: 0; }
+
+/* ١) حجم النص: نصوص الواجهة فقط — الحرف، البطاقات، الكلمات الكبيرة والصور كما هي */
+:root { --fs: 1; }
+:root[data-text="1"] { --fs: 1.15; }
+:root[data-text="2"] { --fs: 1.3; }
+:root[data-text] body { font-size: calc(1.2rem * var(--fs)); }
+:root[data-text] .screen-title { font-size: calc(clamp(1.7rem, 4vw, 2.3rem) * var(--fs)); }
+:root[data-text] :is(.instruction, .question-text) { font-size: calc(1.35rem * var(--fs)); }
+:root[data-text] .footnote { font-size: calc(.9rem * var(--fs)); }
+:root[data-text] .btn { font-size: calc(1.25rem * var(--fs)); }
+:root[data-text] .btn--big { font-size: calc(1.45rem * var(--fs)); }
+:root[data-text] .btn--nav { font-size: calc(1.35rem * var(--fs)); }
+:root[data-text] .feedback { font-size: calc(1.2rem * var(--fs)); }
+:root[data-text] :is(.result-text, .rest-text) { font-size: calc(1.3rem * var(--fs)); }
+:root[data-text] .letter-name { font-size: calc(1.4rem * var(--fs)); }
+:root[data-text] :is(.compare-step, .mic-label) { font-size: calc(1.1rem * var(--fs)); }
+:root[data-text] .host-text { font-size: calc(1.1rem * var(--fs)); }
+:root[data-text] .panel .guide h3 { font-size: calc(1.15rem * var(--fs)); }
+:root[data-text] .panel table { font-size: calc(1rem * var(--fs)); }
+:root[data-text] .a11y-text-btns .btn { font-size: calc(1.05rem * var(--fs)); }
+/* شريط المحطة يبقى بحجمه: مزدحم أصلًا، وتكبيره يدفع العنوان خارج مكانه */
+:root[data-text] .station-bar { font-size: 1.2rem; }
+@media (max-width: 640px) {
+  :root[data-text] body { font-size: calc(1.1rem * var(--fs)); }
+  :root[data-text] .station-bar { font-size: 1.1rem; }
+  :root[data-text] .host-text { font-size: calc(1rem * var(--fs)); }
+}
+/* النص الأكبر لا يخرج من الشاشة: يلتفّ بدل أن يتمدّد */
+:root[data-text] :is(.btn, .instruction, .question-text, .feedback, .result-text, .footnote) { overflow-wrap: anywhere; }
+:root[data-text] .btn { max-width: 100%; white-space: normal; }
+
+/* ٢) تباين أوضح: ألوان المحطة نفسها بدرجات أغمق، وحدود أوضح */
+.a11y-contrast {
+  --ink: #120C07; --ink-soft: #2B2118; --line: #6E5A3E; --studio: #0F3322;
+  --amber-deep: #6A3B00; --olive: #2A5A1C; --clay: #8A2F18; --focus: #0B2C8C;
+}
+.a11y-contrast body { background: var(--bg); }
+.a11y-contrast :is(.btn, .icon-btn, .choice, .tile, .compare-step, .a11y-toggle, .speak-guide-play, .mic-btn, .episode-chip) { border-width: 3px; }
+.a11y-contrast :is(.btn--secondary, .btn--ghost, .icon-btn, .compare-step, .a11y-toggle) { border-color: var(--ink); }
+.a11y-contrast .btn--primary { box-shadow: 0 5px 0 var(--ink); border: 3px solid var(--ink); }
+.a11y-contrast :is(.footnote, .journey-title, .journey-step, .a11y-label small, .result-tip) { color: var(--ink); }
+.a11y-contrast .journey-num { border-color: var(--ink-soft); color: var(--ink); }
+.a11y-contrast :focus-visible { outline-width: 5px; outline-color: var(--focus); }
+.a11y-contrast .station-bar { background: var(--surface); backdrop-filter: none; }
+
+/* ٣) قراءة التعليمات: التعليمات قابلة للضغط، مع 🔊 صغيرة وخط منقّط */
+.a11y-read :is(.screen-title, .instruction, .question-text, .feedback, .result-text, .result-tip, .speak-guide p, .compare-title,
+  .footnote, .letter-name, .rest-text, .message-from, .mission-card p, .panel-body .guide p, .panel-body .guide li):not(button *):not(.host *) {
+  cursor: pointer; text-decoration: underline dotted 2px color-mix(in srgb, var(--amber-deep) 70%, transparent); text-underline-offset: 6px;
+}
+.a11y-read :is(.instruction, .question-text, .result-text, .speak-guide p, .compare-title, .letter-name):not(button *)::before {
+  content: "🔊"; font-size: .75em; margin-inline-end: 6px; text-decoration: none; display: inline-block;
+}
+.a11y-read .is-reading:not(button) { background: var(--amber-soft); box-shadow: 0 0 0 3px var(--amber); border-radius: 10px; }
+
+/* ٤) إيقاف الحركة: كل الحركات والانتقالات تصير فورية (الشكل النهائي يبقى) */
+.motion-off *, .motion-off *::before, .motion-off *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
+}

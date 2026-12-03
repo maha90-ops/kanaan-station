@@ -182,6 +182,7 @@ Kanaan.Studio = (function () {
       motionBtn.setAttribute('aria-pressed', String(off));
     };
     motionBtn.addEventListener('click', () => { Kanaan.Motion.setPaused(!Kanaan.Motion.paused); paintMotion(); });
+    document.addEventListener('kanaan:a11y', paintMotion);   // تغيّرت الحركة من لوحة إمكانية الوصول
     paintMotion();
 
     let talking = false, needsTap = false;
@@ -281,7 +282,7 @@ Kanaan.Studio = (function () {
     const top = el('div.st-top');
     const bottom = el('div.st-bottom');
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
-    const controls = el('div.st-controls', null, voiceBtn, motionBtn, Kanaan.PWA && Kanaan.PWA.supported ? Kanaan.PWA.studioButton() : null);
+    const controls = el('div.st-controls', null, voiceBtn, motionBtn, Kanaan.A11y ? Kanaan.A11y.studioButton() : null, Kanaan.PWA && Kanaan.PWA.supported ? Kanaan.PWA.studioButton() : null);
     // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
     const src = document.getElementById('site-credit');
     const credit = src ? src.cloneNode(true) : null;
