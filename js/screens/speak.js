@@ -92,8 +92,9 @@ Kanaan.UI.registerScreen({
     }
 
     function showResult(result) {
+      const praise = Kanaan.AudioLib.vary(ep, 'feedback.pronunciation.excellent');
       const look = {
-        excellent: { icon: '🌟', text: fb.excellent },
+        excellent: { icon: '🌟', text: praise.text },
         close: { icon: '👍', text: fb.close },
         retry: { icon: '🔁', text: fb.retry },
         clear: { icon: '👂', text: fb.clear }
@@ -127,7 +128,8 @@ Kanaan.UI.registerScreen({
       const spoken = [heardLine, look.text].filter(Boolean).join(' ');
       Kanaan.UI.announce(tip ? `${spoken} ${tip}` : spoken);
       Kanaan.Sound.sfx(good ? 'success' : 'gentle');
-      Kanaan.Sound.say(spoken, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${result.reason === 'noisy' ? 'close' : result.level}`) });
+      const lvl = result.reason === 'noisy' ? 'close' : result.level;
+      Kanaan.Sound.say(spoken, { who: 'kanaan', cue: lvl === 'excellent' ? praise.cue : Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${lvl}`) });
       if (good) Kanaan.Puppet.express('happy'); else Kanaan.Puppet.express('encourage');
     }
 

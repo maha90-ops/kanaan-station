@@ -83,8 +83,9 @@ Kanaan.UI.registerScreen({
           x.node.setAttribute('aria-label', `الصوت ${digits(j + 1)}: حرف ${x.letter}`);
         }, 250 + j * 180));
         Kanaan.Sound.sfx('success');
-        fbSlot.replaceChildren(feedback('success', ep.feedback.discrimination.correct));
-        await Kanaan.Sound.say(ep.feedback.discrimination.correct, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'feedback.discrimination.correct') });
+        const praise = Kanaan.AudioLib.vary(ep, 'feedback.discrimination.correct');
+        fbSlot.replaceChildren(feedback('success', praise.text));
+        await Kanaan.Sound.say(praise.text, { who: 'kanaan', cue: praise.cue });
         await wait(700);
         if (alive()) next();
       } else {

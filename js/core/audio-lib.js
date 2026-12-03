@@ -39,14 +39,42 @@ Kanaan.AudioLib = (function () {
     return key.split('.').reduce((o, k) => (o == null ? o : o[k]), ep);
   }
 
+  /* صيغ إضافية لجمل المدح المشتركة (التسجيل: common/<المفتاح>.2 و .3 بالصوت نفسه).
+     كل مرة تُختار صيغة غير التي قيلت آخر مرة، والنص المعروض يطابق المسموع دائمًا.
+     صيغة بلا ملف لا تُستخدم. */
+  const VARIANTS = {
+    'feedback.discrimination.correct': ['رائع! أذنُك قويّة، ميّزتَ الصوت.', 'صحيح! هذا هو الصوتُ الذي سمعناه.'],
+    'feedback.pronunciation.excellent': ['ممتاز! نطقتَ الصوتَ بوضوح.', 'أحسنت! صوتُك واضحٌ مثلَ مذيعي المحطة.'],
+    'feedback.writing.excellent': ['رائع! كتبتَ الحرفَ وحدَك.', 'أحسنت! يدُك صارت تعرفُ شكلَ الحرف.'],
+    'feedback.writing.traced': ['ممتاز! تتبّعتَ الحرفَ بدقّة.', 'جميل! سِرتَ على الخطِّ حتى النهاية.']
+  };
+  const lastPick = {};
+  /** جملة مدح بصيغة متجددة: { text, cue } */
+  function vary(ep, key) {
+    const base = { text: lineText(ep, key), cue: lineCue(ep, key) };
+    const opts = [base];
+    if (base.cue === `common/${key}`) {
+      (VARIANTS[key] || []).forEach((text, i) => {
+        const cue = `common/${key}.${i + 2}`;
+        if (byCue.has(fileKey(cue))) opts.push({ text, cue });
+      });
+    }
+    const pool = opts.length > 1 ? opts.filter((o) => o.cue !== lastPick[key]) : opts;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    lastPick[key] = pick.cue;
+    return pick;
+  }
+  const lineCue = (ep, key) => (isCommon(key) ? `common/${key}` : `letters/${ep.id}/${key}`);
+
   return {
+    vary,
     url: (cue) => (cue ? byCue.get(fileKey(cue)) || null : null),
     has: (cue) => byCue.has(fileKey(cue)),
     fileKey,
     plain,
     wordCue: (text) => `words/${plain(text)}`,
     phonemeCue: (letter) => `phonemes/${letter}`,
-    lineCue: (ep, key) => (isCommon(key) ? `common/${key}` : `letters/${ep.id}/${key}`),
+    lineCue,
     lineText,
     count: () => byCue.size
   };

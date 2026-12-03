@@ -272,13 +272,14 @@ Kanaan.UI.registerScreen({
       const L = LEVELS[level];
       results[L.key] = r;
       const pass = r.level === 'pass';
-      const text = !pass ? ep.feedback.writing.retry : level === 2 ? ep.feedback.writing.excellent : ep.feedback.writing.traced;
       const key = !pass ? 'retry' : level === 2 ? 'excellent' : 'traced';
+      const praise = Kanaan.AudioLib.vary(ep, `feedback.writing.${key}`);
+      const text = praise.text;
       fbSlot.replaceChildren(feedback(pass ? 'success' : 'retry', text));
       tipSlot.textContent = r.tip ? `💡 ${r.tip}` : '';
       if (!pass) pad.classList.add('show-model');   // نُظهر الشكل الصحيح خفيفًا للمقارنة
       Kanaan.Sound.sfx(pass ? 'success' : 'gentle');
-      Kanaan.Sound.say(text + (r.tip ? ' ' + r.tip : ''), { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, `feedback.writing.${key}`) });
+      Kanaan.Sound.say(text + (r.tip ? ' ' + r.tip : ''), { who: 'kanaan', cue: praise.cue });
       Kanaan.Progress.patch(ep.id, 'writing', {
         completed: level === 2 || !!Kanaan.Progress.get(ep.id).activities.writing?.completed,
         levels: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, { pass: v.level === 'pass', coverage: v.coverage, precision: v.precision }]))
