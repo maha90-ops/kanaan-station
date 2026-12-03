@@ -16,7 +16,7 @@ Kanaan.UI.registerScreen({
     const caption = el('figcaption.scene-word', null, el('span.word', null, word.text));
     const scene = el('figure.scene.scene--small', null,
       word.image.src
-        ? el(`div.scene-art${word.image.shape === 'square' ? '.scene-art--square' : ''}`, null, el('img', { src: word.image.src, alt: word.image.alt }))
+        ? el(`div.scene-art${word.image.shape ? `.scene-art--${word.image.shape}` : ''}`, null, el('img', { src: word.image.src, alt: word.image.alt }))
         : el('div.scene-art', { role: 'img', 'aria-label': word.image.alt, html: Kanaan.Scenes[word.image.scene] }),
       caption);
 

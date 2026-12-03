@@ -81,7 +81,7 @@ Kanaan.UI.registerScreen({
         if (!alive()) return;
         // صورة الكلمة الآن فقط
         const art = word.image.src
-          ? el(`div.scene-art${word.image.shape === 'square' ? '.scene-art--square' : ''}`, null, el('img', { src: word.image.src, alt: word.image.alt }))
+          ? el(`div.scene-art${word.image.shape ? `.scene-art--${word.image.shape}` : ''}`, null, el('img', { src: word.image.src, alt: word.image.alt }))
           : el('div.scene-art', { role: 'img', 'aria-label': word.image.alt, html: Kanaan.Scenes[word.image.scene] });
         meaning.replaceChildren(el('figure.scene.scene--small.is-revealing', null, art));
         Kanaan.Sound.sfx('reveal');

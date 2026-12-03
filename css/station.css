@@ -606,6 +606,8 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 /* صورة مربعة تُعرض كاملة (دون قصّ)، وبعرض أصغر قليلًا كي لا تطول الشاشة */
 .scene-art--square { width: min(100%, 300px); margin-inline: auto; }
 .scene-art--square img { aspect-ratio: 1 / 1; }
+.scene-art--portrait { width: min(100%, 290px); margin-inline: auto; }
+.scene-art--portrait img { aspect-ratio: 11 / 12; }
 .scene.is-revealing .scene-art { animation: unveil 1s ease-out both; }
 @keyframes unveil { from { opacity: 0; filter: blur(12px); transform: scale(.94); } }
 .scene-word { margin-top: 4px; font-family: var(--font-letter); font-size: 3rem; font-weight: 700; line-height: 1.4; }
