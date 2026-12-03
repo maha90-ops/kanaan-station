@@ -907,7 +907,7 @@ button.prog-row:hover { border-color: var(--amber); }
 .notfound-icon { margin: 0; font-size: 4rem; line-height: 1; }
 .notfound-raw { font-weight: 800; color: var(--clay); }
 
-/* ---------- ٤. شريط الهاتف: الرئيسية · اسم المحطة فوق زر الرسالة/الحرف · إنجازاتي · المؤثرات ---------- */
+/* ---------- ٤. شريط الهاتف: الرئيسية · اسم المحطة فوق زر الرسالة/الحرف · إنجازاتي · أدوات الكبار ---------- */
 @media (max-width: 640px) {
   .station-bar {
     display: grid; grid-template-columns: auto 1fr auto auto; column-gap: 8px; row-gap: 4px;
@@ -919,9 +919,8 @@ button.prog-row:hover { border-color: var(--amber); }
   .station-bar .brand-icon { font-size: 1.1rem; }
   .station-bar #episode-chip { grid-area: chip; justify-self: center; display: inline-flex; padding: 4px 14px; font-size: .95rem; }
   .station-bar #dial-open { grid-area: dial; }
-  .station-bar #sfx-toggle { grid-area: sfx; }
   .station-bar .journey { grid-area: journey; width: 100%; }
-  .station-bar .home-btn, .station-bar #dial-open, .station-bar #sfx-toggle { width: 46px; justify-content: center; padding: 0; }
+  .station-bar .home-btn, .station-bar #dial-open, .station-bar #tools-open { width: 46px; justify-content: center; padding: 0; }
 }
 
 /* ---------- ٥. مناطق اللمس: «على الهواء الآن» ≥ 44px فعليًا مع بقاء شكلها ---------- */
@@ -1057,16 +1056,17 @@ body[data-screen="welcome"] > .site-credit { display: none; }  /* للاستود
 /* زر ♿ في شريط المحطة: علامة ✓ صغيرة حين يكون خيار مفعّلًا (لا يعتمد على اللون وحده) */
 .a11y-open { position: relative; }
 .a11y-icon-bar { font-size: 1.25rem; line-height: 1; }
-.a11y-open.is-on { border-color: var(--studio); color: var(--studio); }
-.a11y-open.is-on::after {
+.tools-icon { font-size: 1.25rem; line-height: 1; }
+#tools-open { position: relative; }
+:is(.a11y-open, #tools-open).is-on { border-color: var(--studio); color: var(--studio); }
+:is(.a11y-open, #tools-open).is-on::after {
   content: "✓"; position: absolute; top: -4px; inset-inline-end: -4px;
   width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
   background: var(--studio); color: #fff; font-size: .7rem; font-weight: 800; line-height: 1;
 }
 @media (max-width: 640px) {
-  .station-bar { grid-template-columns: auto 1fr auto auto auto; grid-template-areas: "home brand a11y dial sfx" "home chip a11y dial sfx" "journey journey journey journey journey"; column-gap: 6px; }
-  .station-bar #a11y-open { grid-area: a11y; width: 44px; justify-content: center; padding: 0; }
-  .station-bar .home-btn, .station-bar #dial-open, .station-bar #sfx-toggle { width: 44px; }
+  /* الهاتف: الرئيسية · المحطة والحرف · إنجازاتي · ⚙️ أدوات الكبار */
+  .station-bar #tools-open { grid-area: sfx; width: 46px; justify-content: center; padding: 0; }
 }
 @media (max-width: 380px) {
   .station-bar { padding-inline: 8px; column-gap: 4px; }
@@ -1154,3 +1154,6 @@ body[data-screen="welcome"] > .site-credit { display: none; }  /* للاستود
   animation-duration: .01ms !important; animation-iteration-count: 1 !important;
   animation-delay: 0s !important; transition-duration: .01ms !important; scroll-behavior: auto !important;
 }
+
+/* أدوات الكبار: عناصر القائمة بشكل خيارات إمكانية الوصول نفسه */
+.tools-item .tools-go { font-size: 1.6rem; font-weight: 800; color: var(--ink-soft); line-height: 1; padding-inline: 6px; }

@@ -5,6 +5,7 @@
  *
  * الصدق التربوي: الجهاز يتحقق فقط من وصول الصوت (Kanaan.Pronunciation)، ولا يحكم
  * على صحة نطق الحرف. الحكم هنا للطفل (مقارنة ذاتية) وللمعلّم (مراجعة التسجيل).
+ * الملاحظة الأكاديمية للكبار في «دليل المعلم» ← تسجيلات النطق، لا على شاشة الطفل.
  *
  * المسار: سجّل ← «تم تسجيل صوتك» ← استمع للنموذج ثم لصوتك ← «هل نطقتَ الصوت مثل النموذج؟»
  *         نعم ← متابعة · سأحاول مرة أخرى ← إرشاد النطق ← تسجيل جديد
@@ -32,8 +33,6 @@ Kanaan.UI.registerScreen({
       el('button.speak-guide-play', { type: 'button', 'aria-label': 'استمع إلى الإرشاد', onclick: () => { Kanaan.Sound.stop(); sayGuide(); } }, '🔊'));
 
     const panel = el('div.mic-panel');
-    const footnote = el('p.footnote', null,
-      'ⓘ يُحلّل الجهاز خصائص التسجيل للتأكد من وصول الصوت ووضوحه، ولا يحكم آليًا على صحة نطق الحرف. ويمكن للمتعلم مقارنة صوته بالنموذج، وللمعلم مراجعة التسجيل.');
 
     /* --- الحالة ١: جاهز للتسجيل --- */
     function ready() {
@@ -204,7 +203,7 @@ Kanaan.UI.registerScreen({
       el('div.model-strip', null,
         el('span.model-letter', { 'aria-hidden': 'true' }, ep.letter),
         el('span.model-sound', null, `صوته: ${ep.sound.label}`)),
-      guide, panel, footnote);
+      guide, panel);
 
     return {
       node,

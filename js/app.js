@@ -172,19 +172,12 @@
     document.title = 'لم نجد هذه الرسالة — محطة كنعان للحروف';
   }
 
-  /* زر المؤثرات */
-  const sfxBtn = document.getElementById('sfx-toggle');
-  function paintSfx() {
-    sfxBtn.setAttribute('aria-pressed', String(Sound.sfxOn));
-    sfxBtn.querySelector('.sfx-icon').textContent = Sound.sfxOn ? '🔔' : '🔕';
-    sfxBtn.querySelector('.sfx-label').textContent = Sound.sfxOn ? 'المؤثرات: تعمل' : 'المؤثرات: متوقفة';
-  }
-  sfxBtn.addEventListener('click', () => { Sound.setSfx(!Sound.sfxOn); paintSfx(); });
+  /* أدوات الكبار: قائمة واحدة (Kanaan.Panels.tools) */
+  document.getElementById('tools-open').addEventListener('click', () => { Sound.sfx('tap'); Kanaan.Panels.tools(); });
   document.getElementById('dial-open').addEventListener('click', () => Kanaan.Panels.achievements());
   document.getElementById('episode-chip').addEventListener('click', () => { Sound.sfx('tap'); Kanaan.Panels.letters(); });
   // العودة إلى الاستوديو: تبقى الحلقة الحالية وتقدّمها كما هو، و«ابدأ الاستماع» يعيد الطفل إليها
   document.getElementById('home-btn').addEventListener('click', () => { Sound.stop(); Sound.sfx('whoosh'); show(0); });
-  paintSfx();
 
   Host.init();
   const params = new URLSearchParams(location.search);

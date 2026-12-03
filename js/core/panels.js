@@ -199,6 +199,64 @@ Kanaan.Panels = (function () {
       status);
   }
 
+  /** أدوات الكبار: ما لا يحتاجه الطفل أثناء التعلّم، في مكان واحد خارج طريقه */
+  function tools() {
+    const item = (icon, label, hint, onClick) => el('button.a11y-toggle.tools-item', { type: 'button', onclick: onClick },
+      el('span.a11y-icon', { 'aria-hidden': 'true' }, icon),
+      el('span.a11y-label', null, el('b', null, label), el('small', null, hint)),
+      el('span.tools-go', { 'aria-hidden': 'true' }, '‹'));
+    const S = Kanaan.Sound;
+    const sfx = el('button.a11y-toggle', { type: 'button' });
+    const paintSfx = () => {
+      sfx.setAttribute('aria-pressed', String(S.sfxOn));
+      sfx.replaceChildren(el('span.a11y-icon', { 'aria-hidden': 'true' }, S.sfxOn ? '🔔' : '🔕'),
+        el('span.a11y-label', null, el('b', null, 'المؤثرات الصوتية'), el('small', null, 'أصوات النقر والنجاح القصيرة (لا تمسّ صوت كنعان)')),
+        el('span.a11y-state', null, S.sfxOn ? '✓ تعمل' : 'متوقفة'));
+    };
+    sfx.onclick = () => { S.setSfx(!S.sfxOn); paintSfx(); };
+    paintSfx();
+    open('tools', '⚙️ أدوات الكبار',
+      el('div.a11y-panel.tools-panel', null,
+        item('♿', 'إمكانية الوصول', 'حجم النص، التباين، التباعد، الحركة', () => Kanaan.A11y.open()),
+        sfx,
+        item('📖', 'دليل المعلم', 'مسار الرسائل، تسجيلات النطق، بيانات الجهاز', () => teacher()),
+        item('ℹ️', 'عن المحطة', 'فكرة المحطة وفريق العمل', () => about())));
+  }
+
+  /** تفاصيل حرف واحد للمعلّم (كانت في شاشة النجاح؛ صارت هنا بعيدًا عن شاشة الطفل) */
+  function letterDetails(ep) {
+    const rec = Kanaan.Progress.get(ep.id).activities;
+    const yesNo = (v) => (v ? 'نعم' : 'لا');
+    const p = rec.pronunciation;
+    const pronNote = () => {
+      if (!p) return '';
+      if (p.mode === 'self-report') return 'نطق أمام الكبير (دون ميكروفون)';
+      const self = (p.self || []).slice(-1)[0];
+      const R = Kanaan.Progress.reviewOf(ep.id);
+      const rv = R?.verdict ? ` · المعلّم: ${R.verdict === 'ok' ? '✓ نطق صحيح' : '🔄 يحتاج إلى تدريب'}` : '';
+      return `سُجّل الصوت${self ? ` · رأي الطفل: ${self === 'yes' ? 'مثل النموذج' : 'أعاد المحاولة'}` : ''}${rv}`;
+    };
+    const row = (label, a, extra = '') => el('tr', null,
+      el('th', { scope: 'row' }, label),
+      el('td', null, a ? yesNo(a.success || a.completed) : '—'),
+      el('td', null, a && a.attempts != null ? digits(a.attempts) : '—'),
+      el('td', null, a && a.firstTry != null ? yesNo(a.firstTry) : '—'),
+      el('td', null, extra));
+    if (!Object.keys(rec).length) return null;
+    return el('details.teacher', null,
+      el('summary', null, `تفاصيل حرف ${ep.letter}`),
+      el('div.table-wrap', null, el('table', null,
+        el('thead', null, el('tr', null, ['النشاط', 'أنجز؟', 'المحاولات', 'من أول مرة؟', 'ملاحظة'].map((h) => el('th', { scope: 'col' }, h)))),
+        el('tbody', null,
+          row('التمييز السمعي', rec.discrimination),
+          row('النطق', p, pronNote()),
+          row('تركيب الكلمة', rec.wordBuilding),
+          row('موضع الصوت', rec.meaning),
+          row('الكتابة', rec.writing, rec.writing?.levels ? Object.entries(rec.writing.levels).map(([k, v]) => `${({ trace: 'أتتبّع', complete: 'أُكمل', free: 'أكتب' })[k]} ${v.pass ? '✔' : '↻'}`).join(' · ') : ''),
+          row('نقل التعلم', rec.transfer, rec.transfer ? `قنوات مسموعة: ${digits(rec.transfer.channelsHeard || 0)}` : ''),
+          rec.review ? row('مراجعة الأرشيف', rec.review, `الحرف ${rec.review.letter}`) : null))));
+  }
+
   function teacher() {
     const eps = Kanaan.Episodes.list();
     const reviewAr = { ok: '✓', practice: '🔄' };
@@ -245,6 +303,7 @@ Kanaan.Panels = (function () {
         el('h3', null, 'بيانات هذا الجهاز'),
         el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),
         el('div.table-wrap', null, table),
+        ...eps.map(letterDetails).filter(Boolean),
         el('p.footnote', null, 'زر «مسح التقدّم» في أسفل هذه النافذة دائمًا.')));
   }
 
@@ -293,6 +352,7 @@ Kanaan.Panels = (function () {
     })();
     return el('div', null,
       el('h3', null, 'تسجيلات النطق'),
+      el('p.footnote', null, 'ⓘ يُحلّل الجهاز خصائص التسجيل للتأكد من وصول الصوت ووضوحه، ولا يحكم آليًا على صحة نطق الحرف. ويمكن للمتعلم مقارنة صوته بالنموذج، وللمعلم مراجعة التسجيل.'),
       el('p.footnote', null, 'آخر تسجيل للطفل في كل حرف. استمع إليه وإلى النموذج، ثم حدّد تقييمك. الجهاز لا يحكم على صحة النطق؛ هذا التقييم لك وحدك. التسجيلات محفوظة على هذا الجهاز فقط وتعمل دون إنترنت.'),
       list);
   }
@@ -317,5 +377,5 @@ Kanaan.Panels = (function () {
     return c;
   }
 
-  return { open, achievements, progress, letters, teacher, about };
+  return { open, achievements, progress, letters, teacher, about, tools };
 })();

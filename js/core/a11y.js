@@ -1,5 +1,5 @@
 /**
- * إمكانية الوصول — أيقونة ♿ في شريط المحطة (وفي الاستوديو) تفتح لوحة صغيرة:
+ * إمكانية الوصول — من «⚙️ أدوات الكبار» في شريط المحطة (ومن الاستوديو) تُفتح لوحة صغيرة:
  *   🔠/🔤 حجم النص      ثلاثة مستويات؛ يكبّر نصوص الواجهة المهمة فقط (لا الحرف التعليمي ولا الصور)
  *   ◐ تباين أوضح         ألوان المحطة نفسها بدرجات أغمق، وحدود أوضح للأزرار
  *   ↕️ تباعد النص         أسطر وكلمات أوسع في نصوص الواجهة (بلا صوت)
@@ -23,7 +23,7 @@ Kanaan.A11y = (function () {
     if (s.text) root.dataset.text = String(s.text); else delete root.dataset.text;
     root.classList.toggle('a11y-contrast', !!s.contrast);
     root.classList.toggle('a11y-spacing', !!s.spacing);
-    document.querySelectorAll('.a11y-open').forEach((b) => b.classList.toggle('is-on', !isDefault()));
+    document.querySelectorAll('.a11y-open, #tools-open').forEach((b) => b.classList.toggle('is-on', !isDefault()));
     document.dispatchEvent(new Event('kanaan:a11y'));
   }
 
