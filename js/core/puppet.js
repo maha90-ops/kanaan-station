@@ -230,5 +230,5 @@ Kanaan.Puppet = (function () {
     expr = { kind, t0: performance.now() };
   }
 
-  return { mount, avatar, express, HEAD };
+  return { mount, avatar, express, HEAD, MOUTH, HAND };
 })();

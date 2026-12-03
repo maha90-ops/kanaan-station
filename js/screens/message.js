@@ -20,12 +20,16 @@ Kanaan.UI.registerScreen({
 
     // بناء الرسالة: الخانة المكتشفة تُظهر حرفها مميّزًا، والمجهولة تُظهر مربعًا
     const pieces = [];
+    let pendingWaw = null;
     const line = el('p.message-text', { lang: 'ar' });
     M.parts.forEach((p) => {
       if (typeof p === 'string') {
         const s = el('span.msg-plain', null, p);
         line.append(s);
-        if (p.trim().replace(/[،.:\s]/g, '')) pieces.push({ node: s, text: p });
+        const t = p.replace(/[،.:]/g, '').trim();
+        // «وَ» تُقرأ ملتصقة بالكلمة التالية بتسجيل واحد
+        if (t === 'وَ' || t === 'و') pendingWaw = s;
+        else if (t) pieces.push({ node: s, text: t, cue: Kanaan.AudioLib.wordCue(t) });
         return;
       }
       const [first, rest] = split(p.word);
@@ -38,7 +42,11 @@ Kanaan.UI.registerScreen({
       if (learned(p)) w.append(el('mark.target', null, first), rest);
       else w.append(el('span.msg-gap', { 'aria-hidden': 'true' }), (NON_JOINING.includes(first[0]) ? '' : 'ـ') + rest);
       line.append(w);
-      pieces.push({ node: w, text: p.word, cue: Kanaan.AudioLib.wordCue(p.word) });
+      if (pendingWaw) {
+        const both = 'وَ' + p.word;
+        pieces.push({ node: w, also: pendingWaw, text: both, cue: Kanaan.AudioLib.wordCue(both) });
+        pendingWaw = null;
+      } else pieces.push({ node: w, text: p.word, cue: Kanaan.AudioLib.wordCue(p.word) });
     });
 
     const missionCard = el('div.mission-card', { hidden: true },
@@ -50,6 +58,7 @@ Kanaan.UI.registerScreen({
     const nextRow = el('div.next-block', { hidden: true },
       el('p.question-text', null, nextEp ? 'هل أنت مستعد للرسالة التالية؟' : 'أنهيتَ كل رسائل المحطة! 🎉'),
       el('div.row.row--center', null,
+        complete && Kanaan.Certificate ? button('شهادتي', { icon: '🎓', onClick: () => Kanaan.Certificate.open(Kanaan.Curriculum.groupOf(ep.id).id) }) : null,
         button('أعد الحلقة', { variant: 'ghost', icon: '↺', onClick: restart })),
       soon);
 
@@ -62,9 +71,9 @@ Kanaan.UI.registerScreen({
       reading = true;
       for (const p of pieces) {
         if (!alive()) return;
-        p.node.classList.add('is-reading');
+        [p.node, p.also].forEach((n) => n && n.classList.add('is-reading'));
         await Kanaan.Sound.say(p.text, { rate: 0.8, cue: p.cue });
-        p.node.classList.remove('is-reading');
+        [p.node, p.also].forEach((n) => n && n.classList.remove('is-reading'));
       }
       reading = false;
     }
@@ -84,8 +93,8 @@ Kanaan.UI.registerScreen({
         Kanaan.Progress.assignMission(ep.id);
         await wait(500);
         Kanaan.Sound.sfx('reveal');
-        await Kanaan.Host.say(complete ? ep.script.messageComplete : ep.script.messageBack,
-          { cue: Kanaan.AudioLib.lineCue(ep, complete ? 'script.messageComplete' : 'script.messageBack') });
+        await Kanaan.Host.say(ep.script.messageBack, { cue: Kanaan.AudioLib.lineCue(ep, 'script.messageBack') });
+        if (complete && alive()) await Kanaan.Host.say('واكتملت الرسالة كلها! استمع إليها.', { cue: 'common/script.messageComplete' });
         if (!alive()) return;
         if (complete) { Kanaan.Host.hide(); await readAll(); }
         if (!alive()) return;

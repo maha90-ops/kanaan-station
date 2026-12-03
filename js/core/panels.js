@@ -66,7 +66,9 @@ Kanaan.Panels = (function () {
     });
     // مقسّمة حسب مجموعات المنهج، داخل منطقة تمرير
     const byGroup = Kanaan.Curriculum.groups.map((g) => el('section.prog-group', null,
-      el('h3.prog-group-title', null, g.title),
+      el('h3.prog-group-title', null, g.title,
+        Kanaan.Certificate && Kanaan.Certificate.isGroupDone(g.id)
+          ? el('button.prog-cert', { type: 'button', onclick: () => Kanaan.Certificate.open(g.id) }, '🎓 الشهادة') : null),
       el('ol.prog-list', null, rows.filter((_, i) => g.letters.includes(eps[i].id)))));
     open('progress', '📊 تقدمي',
       el('p.instruction', null, 'اضغط على أي رسالة للانتقال إليها.'),
@@ -86,7 +88,9 @@ Kanaan.Panels = (function () {
     const eps = Kanaan.Episodes.list();
     const cur = Kanaan.App && Kanaan.App.current();
     const groups = Kanaan.Curriculum.groups.map((g) => el('section.letters-group', null,
-      el('h3.prog-group-title', null, g.title),
+      el('h3.prog-group-title', null, g.title,
+        Kanaan.Certificate && Kanaan.Certificate.isGroupDone(g.id)
+          ? el('button.prog-cert', { type: 'button', onclick: () => Kanaan.Certificate.open(g.id) }, '🎓 الشهادة') : null),
       el('div.letters-grid', { role: 'list' }, eps.filter((ep) => g.letters.includes(ep.id)).map((ep) => {
         const n = eps.indexOf(ep) + 1;
         const done = Kanaan.Progress.isDone(ep.id);
