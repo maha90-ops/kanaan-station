@@ -1,7 +1,13 @@
 /**
  * الشاشة ٤ — الآن دورك (النطق)
  * لماذا يسجّل صوته؟ الإنتاج يثبّت التمثيل الصوتي، والاستماع إلى صوته ومقارنته
- * بالنموذج يبني «المراقبة الذاتية». التقييم الآلي تقريبي ولا يحجز الطفل أبدًا.
+ * بالنموذج يبني «المراقبة الذاتية».
+ *
+ * الصدق التربوي: الجهاز يتحقق فقط من وصول الصوت (Kanaan.Pronunciation)، ولا يحكم
+ * على صحة نطق الحرف. الحكم هنا للطفل (مقارنة ذاتية) وللمعلّم (مراجعة التسجيل).
+ *
+ * المسار: سجّل ← «تم تسجيل صوتك» ← استمع للنموذج ثم لصوتك ← «هل نطقتَ الصوت مثل النموذج؟»
+ *         نعم ← متابعة · سأحاول مرة أخرى ← إرشاد النطق ← تسجيل جديد
  */
 Kanaan.UI.registerScreen({
   id: 'speak',
@@ -10,21 +16,28 @@ Kanaan.UI.registerScreen({
     const { el, button, digits } = Kanaan.UI;
     const act = ep.pronunciationActivity;
     const fb = ep.feedback.pronunciation;
-    let rec = null, playbackUrl = null, attempts = 0, silentTries = 0, heardOnce = false;
+    const cue = (k) => Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${k}`);
+    let rec = null, playbackUrl = null, attempts = 0, silentTries = 0;
 
-    const modelBtn = () => button('استمع للنموذج', {
-      variant: 'secondary', icon: '🔊',
-      onClick: () => Kanaan.Sound.phoneme(ep.sound)
-    });
+    const playModel = () => Kanaan.Sound.phoneme(ep.sound).done;
+    const playMine = () => (playbackUrl ? Kanaan.Sound.playClip(playbackUrl, { who: 'radio' }) : Promise.resolve());
+    const modelBtn = () => button('استمع للنموذج', { variant: 'secondary', icon: '🔊', onClick: () => { Kanaan.Sound.stop(); playModel(); } });
+
+    // إرشاد النطق: ثابت، يصف كيف يُنطق الحرف، ولا يشخّص نطق الطفل
+    const guideCue = Kanaan.AudioLib.lineCue(ep, 'pronunciationActivity.guide');
+    const sayGuide = () => Kanaan.Host.say(act.guide, { cue: guideCue });
+    const guide = el('div.speak-guide', null,
+      el('span.speak-guide-icon', { 'aria-hidden': 'true' }, '💡'),
+      el('p', null, act.guide),
+      el('button.speak-guide-play', { type: 'button', 'aria-label': 'استمع إلى الإرشاد', onclick: () => { Kanaan.Sound.stop(); sayGuide(); } }, '🔊'));
 
     const panel = el('div.mic-panel');
-    const footnote = el('p.footnote', null, act.evaluator === 'clarity'
-      ? 'ⓘ يتحقق الجهاز فقط من وصول صوتك بوضوح؛ قارن نطقك بالنموذج، وأذن المعلّم هي الحكم.'
-      : 'ⓘ تقدير تقريبي يقدّره الجهاز من شكل الصوت (على الجهاز نفسه، دون إرسال)؛ أذن المعلّم هي الحكم الأدق.');
+    const footnote = el('p.footnote', null,
+      'ⓘ يُحلّل الجهاز خصائص التسجيل للتأكد من وصول الصوت ووضوحه، ولا يحكم آليًا على صحة نطق الحرف. ويمكن للمتعلم مقارنة صوته بالنموذج، وللمعلم مراجعة التسجيل.');
 
     /* --- الحالة ١: جاهز للتسجيل --- */
     function ready() {
-      Kanaan.UI.nav.clear();   // كما كان: لا «متابعة» أثناء التسجيل من جديد
+      Kanaan.UI.nav.clear();
       panel.replaceChildren(
         el('button.mic-btn', { type: 'button', onclick: startRec },
           el('span.mic-icon', { 'aria-hidden': 'true' }, '🎙️'),
@@ -49,7 +62,6 @@ Kanaan.UI.registerScreen({
       try {
         rec = await Kanaan.Recorder.start({
           maxMs: act.maxRecordMs,
-          profile: act.profile,
           onLevel(v) {
             bars.forEach((b, i) => {
               const k = 1 - Math.abs(i - 3) / 4;
@@ -66,7 +78,7 @@ Kanaan.UI.registerScreen({
       }
     }
 
-    /* --- الحالة ٣: النتيجة --- */
+    /* --- الحالة ٣: ما بعد التسجيل --- */
     let finishing = false;
     async function finish() {
       if (!rec || finishing) return;
@@ -78,59 +90,93 @@ Kanaan.UI.registerScreen({
       if (playbackUrl) URL.revokeObjectURL(playbackUrl);
       playbackUrl = recording.playbackUrl;
 
-      // تحليل المقطع يحتاج العيّنات نفسها: نفكّ ملف التسجيل (محليًا). إن تعذّر نكتفي بالوضوح.
-      let useAct = act;
-      if (act.evaluator === 'cv') {
-        try { if (recording.blob) recording.pcm = await Kanaan.Phonetics.decode(recording.blob); } catch (e) { /* متصفح لا يفكّ الصيغة */ }
-        if (!recording.pcm) useAct = { ...act, evaluator: 'clarity' };
-        if (!alive()) return;
-      }
-      const result = Kanaan.Pronunciation.evaluate(recording, useAct);
+      const result = Kanaan.Pronunciation.evaluate(recording);
       Kanaan.Progress.pronunciation(ep.id, result);
-      if (result.reason !== 'silent') Kanaan.Archive.save(`voice:${ep.id}`, recording.blob);
-      showResult(result);
+      if (result.level === 'silent') return silent();
+      // التسجيل محفوظ على الجهاز فقط (IndexedDB): يُبثّ «على الهواء» ويراجعه المعلّم
+      Kanaan.Archive.save(`voice:${ep.id}`, recording.blob);
+      compare();
     }
 
-    function showResult(result) {
-      const praise = Kanaan.AudioLib.vary(ep, 'feedback.pronunciation.excellent');
-      const look = {
-        excellent: { icon: '🌟', text: praise.text },
-        close: { icon: '👍', text: fb.close },
-        retry: { icon: '🔁', text: fb.retry },
-        clear: { icon: '👂', text: fb.clear }
-      }[result.reason === 'noisy' ? 'close' : result.level];   // ضجيج: لا نقول «سمعتك بوضوح»
-      const tip = result.level === 'excellent' || (result.level === 'clear' && result.reason !== 'noisy') ? null : act.tips[result.reason];
-      const good = result.level === 'excellent' || (result.level === 'clear' && result.reason !== 'noisy');
-      // لم يصل صوت: لا نقول «استمعتُ إلى نطقك»، ولا نعرض «استمع لصوتك» (لا شيء فيه)
-      const silent = result.reason === 'silent';
-      if (silent) silentTries++; else heardOnce = true;
+    /** لم يصل صوت واضح: لا مقارنة (لا شيء فيها)، ونعيده إلى التسجيل */
+    function silent() {
+      silentTries++;
+      panel.replaceChildren(
+        el('div.result.result--retry', { role: 'status' },
+          el('span.result-icon', { 'aria-hidden': 'true' }, '🎙️'),
+          el('p.result-text', null, fb.silent)),
+        el('div.row.row--center', null,
+          button('سجّل مرة أخرى', { icon: '🎙️', onClick: startRec }), modelBtn()));
+      // ميكروفون معطّل لا يحبس الطفل: بعد محاولتين صامتتين تظهر «متابعة»
+      if (silentTries >= 2) Kanaan.UI.nav.set('متابعة', next); else Kanaan.UI.nav.clear();
+      Kanaan.UI.announce(fb.silent);
+      Kanaan.Sound.sfx('gentle');
+      Kanaan.Puppet.express('encourage');
+      Kanaan.Host.say(fb.silent, { cue: cue('silent') });
+    }
 
-      const mine = playbackUrl && !silent ? button('استمع لصوتك', {
-        variant: 'secondary', icon: '▶',
-        onClick: () => { const a = new Audio(playbackUrl); a.play(); }
-      }) : null;
-      const retry = button('أعد المحاولة', { variant: 'secondary', icon: '🎙️', onClick: startRec });
-      if (!alive()) return;   // غادر الطفل الشاشة أثناء الانتظار: لا نضع زرها على شاشة أخرى
-      // المتابعة لا تتوقف على صحة النطق، لكنها تنتظر محاولة سُمع فيها صوت
-      // (أو محاولتين صامتتين: ميكروفون معطّل لا يحبس الطفل)
-      if (heardOnce || silentTries >= 2) Kanaan.UI.nav.set('متابعة', next); else Kanaan.UI.nav.clear();
-      const heardLine = silent ? null : fb.heard;
+    /** تم التسجيل ← مقارنة ذاتية: النموذج ثم صوته ← سؤال */
+    async function compare() {
+      Kanaan.UI.nav.clear();
+      const step = (n, label, icon, play) => {
+        const b = el('button.compare-step', { type: 'button' },
+          el('span.compare-num', { 'aria-hidden': 'true' }, digits(n)),
+          el('span.compare-icon', { 'aria-hidden': 'true' }, icon),
+          el('span', null, label));
+        b.onclick = async () => { Kanaan.Sound.stop(); b.classList.add('is-reading'); await play(); b.classList.remove('is-reading'); };
+        return b;
+      };
+      const modelStep = step(1, 'نموذج كنعان', '🔊', playModel);
+      const mineStep = step(2, 'صوتي', '▶', playMine);
+      const ask = el('div.compare-ask', { hidden: true },
+        el('p.question-text', null, fb.ask),
+        el('div.row.row--center', null,
+          button('نعم، سأتابع', { icon: '✓', onClick: () => { Kanaan.Sound.stop(); Kanaan.Progress.selfCheck(ep.id, 'yes'); next(); } }),
+          button('سأحاول مرة أخرى', { variant: 'secondary', icon: '🔄', onClick: tryAgain })));
 
       panel.replaceChildren(
-        heardLine ? el('p.heard', null, '👂 ', heardLine) : null,
-        el(`div.result.result--${result.level}`, { role: 'status' },
-          el('span.result-icon', { 'aria-hidden': 'true' }, look.icon),
-          el('div', null,
-            el('p.result-text', null, look.text),
-            tip ? el('p.result-tip', null, '💡 ', tip) : null)),
-        el('div.row.row--center', null, mine, modelBtn(), retry),
-        null);
-      const spoken = [heardLine, look.text].filter(Boolean).join(' ');
-      Kanaan.UI.announce(tip ? `${spoken} ${tip}` : spoken);
-      Kanaan.Sound.sfx(good ? 'success' : 'gentle');
-      const lvl = result.reason === 'noisy' ? 'close' : result.level;
-      Kanaan.Sound.say(spoken, { who: 'kanaan', cue: lvl === 'excellent' ? praise.cue : Kanaan.AudioLib.lineCue(ep, `feedback.pronunciation.${lvl}`) });
-      if (good) Kanaan.Puppet.express('happy'); else Kanaan.Puppet.express('encourage');
+        el('div.result.result--recorded', { role: 'status' },
+          el('span.result-icon', { 'aria-hidden': 'true' }, '✓'),
+          el('p.result-text', null, fb.recorded)),
+        el('div.compare', null,
+          el('p.compare-title', null, fb.compare),
+          el('div.compare-steps', null, modelStep, mineStep)),
+        ask);
+      Kanaan.UI.announce(`${fb.recorded} ${fb.compare}`);
+      Kanaan.Sound.sfx('success');
+      Kanaan.Puppet.express('happy');
+
+      // يسمع الطفل المقارنة كاملة مرة واحدة، ثم يُسأل. الأزرار تبقى ليعيد متى شاء.
+      await Kanaan.Host.say(fb.recorded, { cue: cue('recorded') });
+      if (!alive()) return;
+      await Kanaan.Host.say(fb.compare, { cue: cue('compare') });
+      if (!alive()) return;
+      Kanaan.Host.hide();
+      for (const b of [modelStep, mineStep]) {
+        if (!alive()) return;
+        b.classList.add('is-reading');
+        await (b === modelStep ? playModel() : playMine());
+        b.classList.remove('is-reading');
+        await new Promise((r) => setTimeout(r, 350));
+      }
+      if (!alive()) return;
+      // يسأل كنعان أولًا، ثم تختفي الفقاعة ويظهر زرّا الجواب (لا تغطّيهما على الهاتف)
+      await Kanaan.Host.say(fb.ask, { cue: cue('ask') });
+      if (!alive()) return;
+      Kanaan.Host.hide();
+      ask.hidden = false;
+      ask.classList.add('appear');
+    }
+
+    /** يريد المحاولة مرة أخرى: نذكّره كيف يُنطق الحرف، ثم يسجّل */
+    async function tryAgain() {
+      Kanaan.Sound.stop();
+      Kanaan.Progress.selfCheck(ep.id, 'retry');
+      ready();
+      guide.classList.add('is-reading');
+      await sayGuide();
+      guide.classList.remove('is-reading');
+      if (alive()) Kanaan.Host.hide();
     }
 
     /* --- بديل: لا ميكروفون — لا يعلق الطفل --- */
@@ -148,7 +194,7 @@ Kanaan.UI.registerScreen({
           denied ? button('حاول مرة أخرى', { variant: 'secondary', icon: '🎙️', onClick: startRec }) : null,
           button('نطقتُ الصوت', {
             icon: '✔',
-            onClick: () => { Kanaan.Progress.pronunciation(ep.id, { mode: 'self-report', level: null }); next(); }
+            onClick: () => { Kanaan.Progress.pronunciation(ep.id, { mode: 'self-report', level: 'self-report' }); next(); }
           })));
     }
 
@@ -158,7 +204,7 @@ Kanaan.UI.registerScreen({
       el('div.model-strip', null,
         el('span.model-letter', { 'aria-hidden': 'true' }, ep.letter),
         el('span.model-sound', null, `صوته: ${ep.sound.label}`)),
-      panel, footnote);
+      guide, panel, footnote);
 
     return {
       node,

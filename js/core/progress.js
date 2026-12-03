@@ -4,7 +4,9 @@
  *
  * episodes[id].activities = {
  *   discrimination: { attempts, success, firstTry }
- *   pronunciation:  { attempts, completed, mode: 'mic'|'self-report', levels: [], best }
+ *   pronunciation:  { attempts, completed, mode: 'mic'|'self-report', levels: ['recorded'|'silent'],
+ *                     recordedAt, self: ['yes'|'retry'] }
+ * reviews[id] = { verdict: 'ok'|'practice', note, at }   (مراجعة المعلّم — تبقى بين الجولات)
  *   wordBuilding:   { attempts, success, firstTry }
  *   meaning:        { attempts, success, firstTry }
  *   transfer:       { attempts, success, firstTry, channelsHeard }
@@ -81,19 +83,37 @@ Kanaan.Progress = (function () {
       return a;
     },
 
-    /** تسجيل محاولة نطق */
+    /** محاولة نطق: هل وصل الصوت فقط — لا حكم على صحة النطق */
     pronunciation(epId, result) {
       const a = activity(epId, 'pronunciation');
       a.attempts += 1;
-      a.completed = true;
       a.mode = result.mode;
       a.levels = (a.levels || []).concat(result.level || 'self-report');
-      const rank = { excellent: 3, clear: 2, close: 2, retry: 1 };
-      if (!a.best || (rank[result.level] || 0) > (rank[a.best] || 0)) a.best = result.level || 'self-report';
+      if (result.level !== 'silent') { a.completed = true; a.recordedAt = Date.now(); }
       if (result.metrics) a.lastMetrics = result.metrics;
       save();
       return a;
     },
+
+    /** المقارنة الذاتية: هل نطق الطفل الصوت مثل النموذج؟ ('yes' | 'retry') — رأي الطفل نفسه */
+    selfCheck(epId, answer) {
+      const a = activity(epId, 'pronunciation');
+      a.self = (a.self || []).concat(answer);
+      save();
+      return a;
+    },
+
+    /**
+     * مراجعة المعلّم لتسجيل النطق: { verdict: 'ok' | 'practice' | null, note, at }
+     * تُحفظ خارج «جولة» الحلقة، فلا تُمسح حين يعيد الطفل الحرف.
+     */
+    review(epId, data) {
+      memory.reviews = memory.reviews || {};
+      memory.reviews[epId] = { ...(memory.reviews[epId] || {}), ...data, at: Date.now() };
+      save();
+      return memory.reviews[epId];
+    },
+    reviewOf: (epId) => (memory.reviews || {})[epId] || null,
 
     patch(epId, name, data) { Object.assign(activity(epId, name), data); save(); },
 

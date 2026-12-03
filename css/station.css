@@ -530,6 +530,44 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 .result--excellent { border-color: var(--olive); background: var(--olive-soft); }
 .result--close { border-color: var(--amber); background: var(--amber-soft); }
 .result--retry { border-style: dashed; border-color: var(--amber-deep); }
+.result--recorded { border-color: var(--olive); background: var(--olive-soft); align-items: center; }
+.result--recorded .result-icon { color: var(--olive); font-weight: 800; }
+/* إرشاد النطق الثابت: كيف يُنطق الحرف (لا حكم على نطق الطفل) */
+.speak-guide {
+  display: flex; align-items: center; gap: 10px; max-width: 560px; text-align: start;
+  background: var(--amber-soft); border-radius: 16px; padding: 8px 12px 8px 16px;
+}
+.speak-guide p { margin: 0; font-weight: 700; line-height: 1.6; }
+.speak-guide-icon { font-size: 1.4rem; }
+.speak-guide-play {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--amber); background: var(--surface);
+  font-size: 1.15rem; cursor: pointer;
+}
+/* المقارنة الذاتية: ١ النموذج ← ٢ صوتي */
+.compare { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.compare-title { margin: 0; font-weight: 700; }
+.compare-steps { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.compare-step {
+  display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 8px 18px; cursor: pointer;
+  background: var(--surface); border: 2px solid var(--line); border-radius: 999px; font: inherit; font-weight: 800; font-size: 1.1rem; color: inherit;
+}
+.compare-num {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--studio); color: #fff; font-size: .95rem;
+}
+.compare-icon { font-size: 1.3rem; }
+.compare-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+/* دليل المعلم: تسجيلات النطق */
+.voice-reviews { display: flex; flex-direction: column; gap: 12px; }
+.voice-row { border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.voice-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.voice-letter { font-family: var(--font-letter); font-size: 1.8rem; font-weight: 700; color: var(--studio); line-height: 1; }
+.voice-verdict[aria-pressed="true"].voice-verdict--ok { background: var(--olive-soft); border-color: var(--olive); }
+.voice-verdict[aria-pressed="true"].voice-verdict--practice { background: var(--amber-soft); border-color: var(--amber); }
+.voice-row .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.voice-row .btn { flex: 1 1 130px; min-width: 0; min-height: 44px; padding: 6px 12px; font-size: .95rem; }
+.voice-note { width: 100%; font: inherit; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); }
+.voice-stale { font-size: .85rem; color: var(--clay); font-weight: 700; }
 
 /* ---------- الشاشة ٥: بناء الكلمة ---------- */
 .board { position: relative; padding: 26px 22px 18px; background: var(--surface); border: 2px solid var(--line); border-radius: 28px; min-height: 160px; display: grid; place-items: center; transition: transform .5s; }

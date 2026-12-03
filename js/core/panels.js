@@ -201,17 +201,17 @@ Kanaan.Panels = (function () {
 
   function teacher() {
     const eps = Kanaan.Episodes.list();
-    const levelAr = { excellent: 'واضح', clear: 'مسموع', close: 'قريب', retry: 'إعادة', 'self-report': 'ذاتي' };
+    const reviewAr = { ok: '✓', practice: '🔄' };
     const yes = (a) => (a ? (a.success || a.completed ? '✔' : '…') : '—');
     const tries = (a) => (a ? digits(a.attempts) : '—');
     const table = el('table', null,
-      el('thead', null, el('tr', null, ['الحرف', 'تمييز', 'نطق', 'بناء', 'نقل', 'أفضل نطق'].map((h) => el('th', { scope: 'col' }, h)))),
+      el('thead', null, el('tr', null, ['الحرف', 'تمييز', 'نطق', 'بناء', 'نقل', 'مراجعة النطق'].map((h) => el('th', { scope: 'col' }, h)))),
       el('tbody', null, eps.map((ep) => {
         const a = Kanaan.Progress.get(ep.id).activities;
         const cell = (x) => el('td', null, `${yes(x)} ${x ? `(${tries(x)})` : ''}`);
         return el('tr', null, el('th', { scope: 'row' }, ep.letter),
           cell(a.discrimination), cell(a.pronunciation), cell(a.wordBuilding), cell(a.transfer),
-          el('td', null, a.pronunciation ? levelAr[a.pronunciation.best] || '—' : '—'));
+          el('td', null, Kanaan.Progress.reviewOf(ep.id)?.verdict ? reviewAr[Kanaan.Progress.reviewOf(ep.id).verdict] : '—'));
       })));
 
     const resetBtn = Kanaan.UI.button('مسح تقدّم هذا الجهاز', {
@@ -228,7 +228,7 @@ Kanaan.Panels = (function () {
           el('li', null, el('b', null, 'أستمع: '), 'يسمع الطفل الصوت المختبئ («بَ بَ بَ») قبل أي رمز أو صورة.'),
           el('li', null, el('b', null, 'أميّز: '), 'يستمع إلى أصوات متقاربة (دون حروف) ويختار الصوت الذي سمعه.'),
           el('li', null, el('b', null, 'أكتشف: '), 'يظهر الحرف تدريجيًا من الراديو: الصوت أولًا ثم الرمز.'),
-          el('li', null, el('b', null, 'أنطق: '), 'يسجّل صوته ويسمعه ويقارنه بالنموذج. التقييم تقريبي، ولا يمنع التقدّم أبدًا.'),
+          el('li', null, el('b', null, 'أنطق: '), 'يسجّل صوته، ثم يستمع إلى النموذج وإلى صوته ويقارن بنفسه. الجهاز يتأكد فقط من وصول الصوت ولا يحكم على صحة النطق؛ راجع التسجيلات في «تسجيلات النطق» أدناه.'),
           el('li', null, el('b', null, 'أبني: '), 'يركّب الكلمة من حروفها، ثم تظهر صورتها (الصورة مكافأة معنى، لا تلميح).'),
           el('li', null, el('b', null, 'أكتب: '), 'ثلاثة مستويات: أتتبّع (مسار منقّط ونقطة بداية وسهم) ← أُكمل (نقاط أقل) ← أكتب (دون مسار).'),
           el('li', null, el('b', null, 'أوظّف: '), 'يحدد موضع الصوت في الكلمة، ثم يميّزه في كلمات جديدة تُسمع قبل أن تُرى.')),
@@ -238,6 +238,7 @@ Kanaan.Panels = (function () {
           el('li', null, 'إن لم يعمل الميكروفون، يستطيع الطفل النطق أمامك ثم الضغط على «نطقتُ الصوت».'),
           el('li', null, 'زر «أوقف الحركة» في الصفحة الرئيسية يوقف الحركة المستمرة للأطفال سريعي التشتت.'),
           el('li', null, 'البيانات والتسجيلات محفوظة على هذا الجهاز فقط ولا تُرسل إلى أي مكان.')),
+        voiceSection(),
         restSection(),
         appSection(),
         offlineSection(),
@@ -247,13 +248,62 @@ Kanaan.Panels = (function () {
         el('p.footnote', null, 'زر «مسح التقدّم» في أسفل هذه النافذة دائمًا.')));
   }
 
+  /**
+   * «تسجيلات النطق»: يسمع المعلّم آخر تسجيل للطفل في كل حرف ويقيّمه بأذنه.
+   * التسجيلات على هذا الجهاز فقط (IndexedDB)، والمراجعة في سجل التقدّم المحلي.
+   */
+  function voiceSection() {
+    const list = el('div.voice-reviews', null, el('p.footnote', null, '…'));
+    const date = (t) => (t ? digits(new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'numeric', year: 'numeric' })) : '');
+    (async () => {
+      const rows = [];
+      for (const ep of Kanaan.Episodes.list()) {
+        const r = await Kanaan.Archive.get(`voice:${ep.id}`);
+        if (!r) continue;
+        const p = Kanaan.Progress.get(ep.id).activities.pronunciation || {};
+        const rv = Kanaan.Progress.reviewOf(ep.id) || {};
+        const self = (p.self || []).slice(-1)[0];
+        const stale = rv.verdict && rv.at && r.at > rv.at;
+        const verdictBtn = (v, label) => {
+          const b = el(`button.btn.btn--ghost.voice-verdict.voice-verdict--${v}`, { type: 'button', 'aria-pressed': String(rv.verdict === v) }, label);
+          b.onclick = () => {
+            const on = b.getAttribute('aria-pressed') !== 'true';
+            Kanaan.Progress.review(ep.id, { verdict: on ? v : null });
+            b.parentNode.querySelectorAll('.voice-verdict').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
+            staleTag.hidden = true;
+          };
+          return b;
+        };
+        const note = el('input.voice-note', { type: 'text', value: rv.note || '', placeholder: 'ملاحظة (اختياري)', 'aria-label': `ملاحظة المعلّم على نطق ${ep.letter}` });
+        note.onchange = () => Kanaan.Progress.review(ep.id, { note: note.value.trim() });
+        const staleTag = el('span.voice-stale', { hidden: !stale }, 'تسجيل أحدث من مراجعتك');
+        rows.push(el('div.voice-row', null,
+          el('div.voice-head', null,
+            el('span.voice-letter', null, ep.letter),
+            el('span.footnote', null, date(r.at)),
+            self ? el('span.footnote', null, `رأي الطفل: ${self === 'yes' ? 'مثل النموذج' : 'أراد المحاولة مجددًا'}`) : null,
+            staleTag),
+          el('div.row', null,
+            Kanaan.UI.button('التسجيل', { variant: 'secondary', icon: '▶', onClick: () => { Kanaan.Sound.stop(); Kanaan.Archive.play(`voice:${ep.id}`); } }),
+            Kanaan.UI.button('النموذج', { variant: 'ghost', icon: '🔊', onClick: () => { Kanaan.Sound.stop(); Kanaan.Sound.phoneme(ep.sound); } })),
+          el('div.row', null, verdictBtn('ok', '✓ نطق صحيح'), verdictBtn('practice', '🔄 يحتاج إلى تدريب')),
+          note));
+      }
+      list.replaceChildren(...(rows.length ? rows : [el('p.footnote', null, 'لا توجد تسجيلات بعد. تظهر هنا بعد أن يسجّل الطفل صوته في مرحلة «أنطق».')]));
+    })();
+    return el('div', null,
+      el('h3', null, 'تسجيلات النطق'),
+      el('p.footnote', null, 'آخر تسجيل للطفل في كل حرف. استمع إليه وإلى النموذج، ثم حدّد تقييمك. الجهاز لا يحكم على صحة النطق؛ هذا التقييم لك وحدك. التسجيلات محفوظة على هذا الجهاز فقط وتعمل دون إنترنت.'),
+      list);
+  }
+
   function about() {
     open('about', 'ℹ️ عن المحطة',
       el('div.guide', null,
         el('p', null, 'محطة كنعان للحروف بيئة تعلّم سمعية للمرحلة الأساسية المبكرة. يقودها كنعان، طفل فلسطيني يعمل مذيعًا في محطة إذاعية صغيرة.'),
         el('p', null, 'في كل حلقة تصل «رسالة غامضة» ينقصها حرف. يكتشفه الطفل بأذنه أولًا، ثم يراه، ثم ينطقه، ثم يبني به كلمة، ثم يستخدمه في كلمات جديدة. وكل حرف يكتشفه يعود إلى مكانه في الرسالة.'),
         el('p', null, 'الكلمات والمشاهد مستوحاة من البيت والقرية الفلسطينية: البيت والتين والثوب المطرّز والخبز والرمّان والزيت.'),
-        el('p.footnote', null, 'تقييم النطق في المحطة تقديري يساعد الطفل على المحاولة، ولا يغني عن أذن المعلم.')),
+        el('p.footnote', null, 'لا تحكم المحطة آليًا على صحة النطق: يتأكد الجهاز من وصول الصوت فقط، ويقارن الطفل صوته بالنموذج، ويراجع المعلم التسجيل بأذنه.')),
       credit());
   }
 

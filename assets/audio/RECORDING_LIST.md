@@ -1,15 +1,14 @@
 # قائمة التسجيلات — محطة كنعان للحروف
 
-يُولَّد تلقائيًا: `node tools/recording_list.js` — 403 تسجيلًا.
+يُولَّد تلقائيًا: `node tools/recording_list.js` — 336 تسجيلًا.
 
 ضع كل ملف في `assets/audio/` بالمسار المكتوب هنا مع الامتداد (`.mp3` مثلًا)، ثم شغّل `python3 tools/build_audio_manifest.py`.
 أي ملف غير موجود يُنطق بالصوت الآلي — يمكن التسجيل تدريجيًا.
 
-## أصوات الحروف (phonemes/) — 21
+## أصوات الحروف (phonemes/) — 19
 
 | اسم الملف | النص |
 |---|---|
-| `phonemes/a2` | أَ |
 | `phonemes/b` | بَ |
 | `phonemes/t` | تَ |
 | `phonemes/th` | ثَ |
@@ -23,15 +22,14 @@
 | `phonemes/s` | سسس |
 | `phonemes/sh` | ششش |
 | `phonemes/t6` | طَ |
-| `phonemes/e3` | عَ |
 | `phonemes/gh` | غَ |
 | `phonemes/f` | فففف |
 | `phonemes/k` | كَ |
+| `phonemes/l` | لَ |
 | `phonemes/m` | ممم |
-| `phonemes/n` | نَ |
 | `phonemes/h` | هَ |
 
-## نماذج الاستماع (listen/) — 12
+## نماذج الاستماع (listen/) — 10
 
 | اسم الملف | النص |
 |---|---|
@@ -43,16 +41,13 @@
 | `listen/kh` | خَ خَ خَ |
 | `listen/d` | دَ دَ دَ |
 | `listen/dh` | ذَ ذَ ذَ |
+| `listen/r` | رَ رَ رَ |
 | `listen/z` | زززز زززز زززز |
-| `listen/sh` | ششش ششش ششش |
-| `listen/e3` | عَ عَ عَ |
-| `listen/m` | ممم ممم ممم |
 
-## الكلمات (words/) — 33
+## الكلمات (words/) — 31
 
 | اسم الملف | النص |
 |---|---|
-| `words/a2rnb` | أَرْنَب |
 | `words/bab` | بَاب |
 | `words/byt` | بَيْت |
 | `words/tfah7` | تُفَّاح |
@@ -70,23 +65,22 @@
 | `words/dyk` | دِيك |
 | `words/dhrh0` | ذُرَة |
 | `words/dhhb` | ذَهَب |
+| `words/rman` | رُمَّان |
+| `words/ryshh0` | رِيشَة |
 | `words/zhrh0` | زَهْرَة |
 | `words/zyt` | زَيْت |
 | `words/smk` | سَمَك |
-| `words/shay` | شَاي |
 | `words/shms` | شَمْس |
 | `words/t6yr` | طَيْر |
-| `words/e3nb` | عِنَب |
-| `words/e3yn` | عَيْن |
 | `words/ghymh0` | غَيْمَة |
 | `words/qmr` | قَمَر |
 | `words/ke3k` | كَعْك |
+| `words/lymwn` | لَيْمُون |
 | `words/mae2` | مَاء |
-| `words/mwz` | مَوْز |
 | `words/nar` | نَار |
 | `words/hlal` | هِلَال |
 
-## جمل كنعان المشتركة (common/) — 37
+## جمل كنعان المشتركة (common/) — 36
 
 | اسم الملف | النص |
 |---|---|
@@ -96,11 +90,10 @@
 | `common/feedback.forms.middle` | صحيح! هذا شكله في وسط الكلمة. |
 | `common/feedback.forms.retry` | انظر جيدًا: هل يتصل الحرف الملوّن بما قبله؟ وهل يتصل بما بعده؟ |
 | `common/feedback.forms.start` | صحيح! هذا شكله في أول الكلمة. |
-| `common/feedback.pronunciation.clear` | سمعتُ صوتك بوضوح! استمع لصوتك وقارنه بالنموذج. |
-| `common/feedback.pronunciation.close` | محاولة جميلة! استمع إلى النموذج وحاول مرة أخرى. |
-| `common/feedback.pronunciation.excellent` | رائع! نطقك واضح. |
-| `common/feedback.pronunciation.heard` | استمعتُ إلى نطقك. |
-| `common/feedback.pronunciation.retry` | لنحاول معًا. استمع جيدًا ثم أعد النطق. |
+| `common/feedback.pronunciation.ask` | هل نطقتَ الصوت مثل النموذج؟ |
+| `common/feedback.pronunciation.compare` | استمع إلى نموذج كنعان، ثم استمع إلى صوتك. |
+| `common/feedback.pronunciation.recorded` | تم تسجيل صوتك بنجاح. |
+| `common/feedback.pronunciation.silent` | لم يصلني صوت واضح. حاول الاقتراب من الميكروفون والتحدث مرة أخرى. |
 | `common/feedback.transfer.retry` | هذه كلمة تبدأ بصوت آخر. استمع للقنوات مرة أخرى. |
 | `common/feedback.writing.excellent` | ممتاز! لقد كتبت الحرف بنفسك. |
 | `common/feedback.writing.retry` | محاولة جميلة، لنحاول مرة أخرى. |
@@ -128,35 +121,10 @@
 | `common/script.write2` | الآن أكمل الحرف. النقاط أقل هذه المرة. |
 | `common/script.write3` | والآن اكتب الحرف بنفسك. |
 
-## جمل خاصة بكل حرف (letters/) — 300
+## جمل خاصة بكل حرف (letters/) — 240
 
 | اسم الملف | النص |
 |---|---|
-| `letters/ain/feedback.build.correct` | رائع! لقد بنيت كلمة عِنَب. |
-| `letters/ain/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته عَ. |
-| `letters/ain/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «أ»… وهذا الصوت الذي سمعته. |
-| `letters/ain/feedback.meaning.correct` | نعم! نسمع صوت ع في بداية كلمة عِنَب. |
-| `letters/ain/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ع؟ |
-| `letters/ain/feedback.transfer.correct` | أحسنت! «عَيْن» تبدأ بصوت ع. |
-| `letters/ain/meaningActivity.prompt` | أين تسمع صوت ع في كلمة عِنَب؟ |
-| `letters/ain/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ع. |
-| `letters/ain/script.built` | رائع! لقد بنيت كلمة عِنَب. |
-| `letters/ain/script.messageBack` | عاد الحرف ع إلى مكانه في الرسالة! |
-| `letters/ain/script.messageComplete` | عاد الحرف ع إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
-| `letters/ain/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ع. |
-| `letters/ain/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ع. هل وجدتَ شيئًا؟ قل اسمه! |
-| `letters/ain/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ع؟ استمع وتأكّد. |
-| `letters/ain/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ع: |
-| `letters/ain/script.onairNoVoice` | نطق مذيعنا الصغير صوت ع بصوت واضح! |
-| `letters/ain/script.onairWord` | وهذه كلمة اليوم: عِنَب |
-| `letters/ain/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ع ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
-| `letters/ain/script.revealHint` | انظر: رأس الحرف ع مفتوح مثل فم صغير. |
-| `letters/ain/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ع. |
-| `letters/ain/script.reviewRetry` | هذه إشارة الحرف ع. استمع إليها مرة أخرى. |
-| `letters/ain/script.speak` | الآن دورك! انطق صوت الحرف ع. |
-| `letters/ain/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة الثانية عشرة. |
-| `letters/ain/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت ع. |
-| `letters/ain/script.write` | لنكتب حرف ع! ابدأ من النقطة الخضراء واتبع السهم. |
 | `letters/baa/feedback.build.correct` | رائع! لقد بنيت كلمة بَيْت. |
 | `letters/baa/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته بَ. |
 | `letters/baa/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «م»… وهذا الصوت الذي سمعته. |
@@ -167,7 +135,6 @@
 | `letters/baa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ب. |
 | `letters/baa/script.built` | رائع! لقد بنيت كلمة بَيْت. |
 | `letters/baa/script.messageBack` | عاد الحرف ب إلى مكانه في الرسالة! |
-| `letters/baa/script.messageComplete` | عاد الحرف ب إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/baa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ب. |
 | `letters/baa/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ب. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/baa/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ب؟ استمع وتأكّد. |
@@ -192,7 +159,6 @@
 | `letters/daal/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت د. |
 | `letters/daal/script.built` | رائع! لقد بنيت كلمة دِيك. |
 | `letters/daal/script.messageBack` | عاد الحرف د إلى مكانه في الرسالة! |
-| `letters/daal/script.messageComplete` | عاد الحرف د إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/daal/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت د. |
 | `letters/daal/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت د. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/daal/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت د؟ استمع وتأكّد. |
@@ -217,7 +183,6 @@
 | `letters/haa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ح. |
 | `letters/haa/script.built` | رائع! لقد بنيت كلمة حِصَان. |
 | `letters/haa/script.messageBack` | عاد الحرف ح إلى مكانه في الرسالة! |
-| `letters/haa/script.messageComplete` | عاد الحرف ح إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/haa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ح. |
 | `letters/haa/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ح. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/haa/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ح؟ استمع وتأكّد. |
@@ -242,7 +207,6 @@
 | `letters/jeem/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ج. |
 | `letters/jeem/script.built` | رائع! لقد بنيت كلمة جَمَل. |
 | `letters/jeem/script.messageBack` | عاد الحرف ج إلى مكانه في الرسالة! |
-| `letters/jeem/script.messageComplete` | عاد الحرف ج إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/jeem/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ج. |
 | `letters/jeem/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ج. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/jeem/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ج؟ استمع وتأكّد. |
@@ -267,7 +231,6 @@
 | `letters/khaa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت خ. |
 | `letters/khaa/script.built` | رائع! لقد بنيت كلمة خُبْز. |
 | `letters/khaa/script.messageBack` | عاد الحرف خ إلى مكانه في الرسالة! |
-| `letters/khaa/script.messageComplete` | عاد الحرف خ إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/khaa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت خ. |
 | `letters/khaa/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت خ. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/khaa/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت خ؟ استمع وتأكّد. |
@@ -282,56 +245,30 @@
 | `letters/khaa/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة السادسة. |
 | `letters/khaa/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت خ. |
 | `letters/khaa/script.write` | لنكتب حرف خ! ابدأ من النقطة الخضراء واتبع السهم. |
-| `letters/meem/feedback.build.correct` | رائع! لقد بنيت كلمة مَوْز. |
-| `letters/meem/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته ممم. |
-| `letters/meem/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «ن»… وهذا الصوت الذي سمعته. |
-| `letters/meem/feedback.meaning.correct` | نعم! نسمع صوت م في بداية كلمة مَوْز. |
-| `letters/meem/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت م؟ |
-| `letters/meem/feedback.transfer.correct` | أحسنت! «مَاء» تبدأ بصوت م. |
-| `letters/meem/meaningActivity.prompt` | أين تسمع صوت م في كلمة مَوْز؟ |
-| `letters/meem/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت م. |
-| `letters/meem/script.built` | رائع! لقد بنيت كلمة مَوْز. |
-| `letters/meem/script.messageBack` | عاد الحرف م إلى مكانه في الرسالة! |
-| `letters/meem/script.messageComplete` | عاد الحرف م إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
-| `letters/meem/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت م. |
-| `letters/meem/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت م. هل وجدتَ شيئًا؟ قل اسمه! |
-| `letters/meem/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت م؟ استمع وتأكّد. |
-| `letters/meem/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف م: |
-| `letters/meem/script.onairNoVoice` | نطق مذيعنا الصغير صوت م بصوت واضح! |
-| `letters/meem/script.onairWord` | وهذه كلمة اليوم: مَوْز |
-| `letters/meem/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف م ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
-| `letters/meem/script.revealHint` | انظر: رأس الحرف م دائرة صغيرة، مثل فمك وهو مغلق. |
-| `letters/meem/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت م. |
-| `letters/meem/script.reviewRetry` | هذه إشارة الحرف م. استمع إليها مرة أخرى. |
-| `letters/meem/script.speak` | الآن دورك! انطق صوت الحرف م. |
-| `letters/meem/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة العاشرة. |
-| `letters/meem/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت م. |
-| `letters/meem/script.write` | لنكتب حرف م! ابدأ من النقطة الخضراء واتبع السهم. |
-| `letters/sheen/feedback.build.correct` | رائع! لقد بنيت كلمة شَمْس. |
-| `letters/sheen/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته ششش. |
-| `letters/sheen/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «س»… وهذا الصوت الذي سمعته. |
-| `letters/sheen/feedback.meaning.correct` | نعم! نسمع صوت ش في بداية كلمة شَمْس. |
-| `letters/sheen/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ش؟ |
-| `letters/sheen/feedback.transfer.correct` | أحسنت! «شَاي» تبدأ بصوت ش. |
-| `letters/sheen/meaningActivity.prompt` | أين تسمع صوت ش في كلمة شَمْس؟ |
-| `letters/sheen/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ش. |
-| `letters/sheen/script.built` | رائع! لقد بنيت كلمة شَمْس. |
-| `letters/sheen/script.messageBack` | عاد الحرف ش إلى مكانه في الرسالة! |
-| `letters/sheen/script.messageComplete` | عاد الحرف ش إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
-| `letters/sheen/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ش. |
-| `letters/sheen/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ش. هل وجدتَ شيئًا؟ قل اسمه! |
-| `letters/sheen/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ش؟ استمع وتأكّد. |
-| `letters/sheen/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ش: |
-| `letters/sheen/script.onairNoVoice` | نطق مذيعنا الصغير صوت ش بصوت واضح! |
-| `letters/sheen/script.onairWord` | وهذه كلمة اليوم: شَمْس |
-| `letters/sheen/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ش ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
-| `letters/sheen/script.revealHint` | انظر: فوق الحرف ش ثلاث نقاط. |
-| `letters/sheen/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ش. |
-| `letters/sheen/script.reviewRetry` | هذه إشارة الحرف ش. استمع إليها مرة أخرى. |
-| `letters/sheen/script.speak` | الآن دورك! انطق صوت الحرف ش. |
-| `letters/sheen/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة التاسعة. |
-| `letters/sheen/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت ش. |
-| `letters/sheen/script.write` | لنكتب حرف ش! ابدأ من النقطة الخضراء واتبع السهم. |
+| `letters/raa/feedback.build.correct` | رائع! لقد بنيت كلمة رُمَّان. |
+| `letters/raa/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته رَ. |
+| `letters/raa/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «ل»… وهذا الصوت الذي سمعته. |
+| `letters/raa/feedback.meaning.correct` | نعم! نسمع صوت ر في بداية كلمة رُمَّان. |
+| `letters/raa/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ر؟ |
+| `letters/raa/feedback.transfer.correct` | أحسنت! «رِيشَة» تبدأ بصوت ر. |
+| `letters/raa/meaningActivity.prompt` | أين تسمع صوت ر في كلمة رُمَّان؟ |
+| `letters/raa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ر. |
+| `letters/raa/script.built` | رائع! لقد بنيت كلمة رُمَّان. |
+| `letters/raa/script.messageBack` | عاد الحرف ر إلى مكانه في الرسالة! |
+| `letters/raa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ر. |
+| `letters/raa/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ر. هل وجدتَ شيئًا؟ قل اسمه! |
+| `letters/raa/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ر؟ استمع وتأكّد. |
+| `letters/raa/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ر: |
+| `letters/raa/script.onairNoVoice` | نطق مذيعنا الصغير صوت ر بصوت واضح! |
+| `letters/raa/script.onairWord` | وهذه كلمة اليوم: رُمَّان |
+| `letters/raa/script.paperWrite` | خذ ورقة وقلمًا، واكتب الحرف ر ثلاث مرات، ثم أرِ ورقتك لمعلّمك. |
+| `letters/raa/script.revealHint` | انظر: الحرف ر بلا نقاط. إذا وضعنا فوقه نقطة يصبح ز. |
+| `letters/raa/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ر. |
+| `letters/raa/script.reviewRetry` | هذه إشارة الحرف ر. استمع إليها مرة أخرى. |
+| `letters/raa/script.speak` | الآن دورك! انطق صوت الحرف ر. |
+| `letters/raa/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة التاسعة. |
+| `letters/raa/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت ر. |
+| `letters/raa/script.write` | لنكتب حرف ر! ابدأ من النقطة الخضراء واتبع السهم. |
 | `letters/taa/feedback.build.correct` | رائع! لقد بنيت كلمة تِين. |
 | `letters/taa/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته تَ. |
 | `letters/taa/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «د»… وهذا الصوت الذي سمعته. |
@@ -342,7 +279,6 @@
 | `letters/taa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ت. |
 | `letters/taa/script.built` | رائع! لقد بنيت كلمة تِين. |
 | `letters/taa/script.messageBack` | عاد الحرف ت إلى مكانه في الرسالة! |
-| `letters/taa/script.messageComplete` | عاد الحرف ت إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/taa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ت. |
 | `letters/taa/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ت. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/taa/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ت؟ استمع وتأكّد. |
@@ -367,7 +303,6 @@
 | `letters/thaa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ث. |
 | `letters/thaa/script.built` | رائع! لقد بنيت كلمة ثَوْب. |
 | `letters/thaa/script.messageBack` | عاد الحرف ث إلى مكانه في الرسالة! |
-| `letters/thaa/script.messageComplete` | عاد الحرف ث إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/thaa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ث. |
 | `letters/thaa/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ث. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/thaa/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ث؟ استمع وتأكّد. |
@@ -392,7 +327,6 @@
 | `letters/thaal/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ذ. |
 | `letters/thaal/script.built` | رائع! لقد بنيت كلمة ذُرَة. |
 | `letters/thaal/script.messageBack` | عاد الحرف ذ إلى مكانه في الرسالة! |
-| `letters/thaal/script.messageComplete` | عاد الحرف ذ إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/thaal/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ذ. |
 | `letters/thaal/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ذ. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/thaal/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ذ؟ استمع وتأكّد. |
@@ -417,7 +351,6 @@
 | `letters/zay/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ز. |
 | `letters/zay/script.built` | رائع! لقد بنيت كلمة زَيْت. |
 | `letters/zay/script.messageBack` | عاد الحرف ز إلى مكانه في الرسالة! |
-| `letters/zay/script.messageComplete` | عاد الحرف ز إلى الرسالة… واكتملت الرسالة كلها! استمع إليها: |
 | `letters/zay/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ز. |
 | `letters/zay/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ز. هل وجدتَ شيئًا؟ قل اسمه! |
 | `letters/zay/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ز؟ استمع وتأكّد. |
@@ -429,7 +362,7 @@
 | `letters/zay/script.reviewCorrect` | أحسنت! ما زلتَ تتذكّر صوت ز. |
 | `letters/zay/script.reviewRetry` | هذه إشارة الحرف ز. استمع إليها مرة أخرى. |
 | `letters/zay/script.speak` | الآن دورك! انطق صوت الحرف ز. |
-| `letters/zay/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة الحادية عشرة. |
+| `letters/zay/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة العاشرة. |
 | `letters/zay/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت ز. |
 | `letters/zay/script.write` | لنكتب حرف ز! ابدأ من النقطة الخضراء واتبع السهم. |
 

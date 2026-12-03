@@ -6,7 +6,7 @@
  *   أستمع → أميّز → أكتشف → أنطق → أبني → أكتب → أوظّف
  *
  * ما لا يحدده ملف الحرف يُؤخذ من فهرس الحروف (alphabet.js) أو يُولَّد هنا:
- * الاسم، الصوت، أصوات الخيارات، طريقة تقييم النطق، ترتيب البطاقات المبعثرة،
+ * الاسم، الصوت، أصوات الخيارات، إرشاد النطق، ترتيب البطاقات المبعثرة،
  * الحرف الأول من كلمات النقل، وكل عبارات كنعان والتغذية الراجعة.
  * ترتيب الحروف ومجموعاتها في js/data/curriculum.js (يُعدَّل دون لمس الحروف).
  *
@@ -99,12 +99,12 @@ Kanaan.Episodes = (function () {
         discrimination: { correct: 'أحسنت! لقد ميّزت الصوت.', retry: 'استمع مرة أخرى وحاول.' },
         discriminationScaffold: ep.phonemeActivity.contrast
           ? `استمع إلى الفرق: هذا صوت «${ep.phonemeActivity.contrast.letter}»… وهذا الصوت الذي سمعته.` : '',
+        // «أنطق»: ما يقيسه الجهاز فعلًا (وصول الصوت) + مقارنة ذاتية؛ لا حكم آلي على صحة النطق
         pronunciation: {
-          heard: 'استمعتُ إلى نطقك.',
-          excellent: 'رائع! نطقك واضح.',
-          close: 'محاولة جميلة! استمع إلى النموذج وحاول مرة أخرى.',
-          retry: 'لنحاول معًا. استمع جيدًا ثم أعد النطق.',
-          clear: 'سمعتُ صوتك بوضوح! استمع لصوتك وقارنه بالنموذج.'
+          recorded: 'تم تسجيل صوتك بنجاح.',
+          silent: 'لم يصلني صوت واضح. حاول الاقتراب من الميكروفون والتحدث مرة أخرى.',
+          compare: 'استمع إلى نموذج كنعان، ثم استمع إلى صوتك.',
+          ask: 'هل نطقتَ الصوت مثل النموذج؟'
         },
         build: { correct: `رائع! لقد بنيت كلمة ${W.text}.`, retry: `اقتربت! ابدأ بالحرف الذي صوته ${S}.` },
         writing: { excellent: 'ممتاز! لقد كتبت الحرف بنفسك.', traced: 'أحسنت! تتبّعت الحرف جيدًا.', retry: 'محاولة جميلة، لنحاول مرة أخرى.' },
@@ -177,15 +177,8 @@ Kanaan.Episodes = (function () {
       discoverActivity: { options: src.discover || [src.letter, ...Kanaan.Alphabet.lookalikes(src.letter)] },
       pronunciationActivity: {
         maxRecordMs: 4000,
-        evaluator: src.evaluator || Kanaan.Alphabet.evaluatorOf(wordLetter),
-        profile: src.profile || Kanaan.Alphabet.profileOf(wordLetter),
-        letter: wordLetter,
-        tips: {
-          silent: `لم يصلني صوتك. اقترب من الميكروفون وانطق: ${sound.label}`,
-          noVowel: `انطق الصوت مع فتحة واضحة: ${sound.label}`,
-          noisy: 'المكان فيه ضجيج، فلم أتأكد من نطقك. استمع لصوتك وقارنه بالنموذج.',
-          ...Kanaan.Alphabet.tipsOf(wordLetter), ...(src.tips || {})
-        }
+        guide: src.guide || Kanaan.Alphabet.guideOf(wordLetter),
+        letter: wordLetter
       },
       wordBuildingActivity: { target: W.letters, tiles: src.tiles || scramble(W.letters) },
       writingActivity: { ...(src.writing || {}) },

@@ -25,7 +25,7 @@ const seq = [
     ...ep.phonemeActivity.options.filter((l) => !ep.phonemeActivity.sounds[l].synth).map((l) => ({ cue: `phonemes/${l}`, text: ep.phonemeActivity.sounds[l].label, note: `صوت الحرف ${l} مرة واحدة قصيرة — ${human}` })),
     line('feedback.discrimination.retry'), line('feedback.discrimination.correct'), line('feedback.discriminationScaffold', 'تظهر بعد محاولتين خاطئتين')]],
   ['٣ أكتشف', [line('script.reveal'), line('script.revealHint')]],
-  ['٤ أنطق', [line('script.speak'), ...['clear', 'excellent', 'close', 'retry'].map((k) => line(`feedback.pronunciation.${k}`))]],
+  ['٤ أنطق', [line('script.speak'), line('pronunciationActivity.guide'), ...['recorded', 'silent', 'compare', 'ask'].map((k) => line(`feedback.pronunciation.${k}`))]],
   ['٥ أبني', [line('script.build'), word(ep.exampleWord.text), line('feedback.build.correct'), line('feedback.build.retry')]],
   ['٦ أكتب', [line('script.write'), line('script.write2'), line('script.write3'), line('feedback.writing.traced'), line('feedback.writing.excellent'), line('feedback.writing.retry')]],
   ['٦ب الحرف في الكلمة', [line('script.formsIntro'), line('feedback.forms.retry'), line('feedback.forms.start'), line('feedback.forms.middle'), line('feedback.forms.end'), line('script.formsDone'),
