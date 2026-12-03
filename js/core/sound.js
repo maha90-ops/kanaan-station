@@ -119,7 +119,12 @@ Kanaan.Sound = (function () {
       const handle = { stop: () => { stopped = true; try { src0 && src0.stop(); } catch (e) { /* انتهى */ } end('stopped'); } };
       current.push(handle);
       loading++;
-      const ready = loadBuffer(c, src).finally(() => { loading--; });
+      // تسجيل بطيء التحميل (اتصال ضعيف): إشارة انتظار هادئة على كنعان بعد لحظة، لا فراغ صامت
+      const waitTimer = setTimeout(() => document.body.classList.add('audio-wait'), 700);
+      const ready = loadBuffer(c, src).finally(() => {
+        loading--; clearTimeout(waitTimer);
+        if (!loading) document.body.classList.remove('audio-wait');
+      });
       ready.then(async (buf) => {
         if (stopped) return;
         if (c.state === 'suspended') {

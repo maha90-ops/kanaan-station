@@ -718,6 +718,14 @@ mark.target { background: transparent; color: var(--amber-deep); text-decoration
 @keyframes hostOut { to { opacity: 0; transform: translateY(20px); } }
 .host-avatar { width: 88px; height: 88px; border-radius: 50%; border: 4px solid var(--surface); box-shadow: 0 0 0 3px var(--amber); flex: none; overflow: hidden; background: #E9D9BF; box-sizing: content-box; }
 .host.is-speaking .host-avatar { animation: talk 1.1s ease-in-out infinite; }
+/* ينتظر كنعان وصول التسجيل (اتصال بطيء): نبض هادئ بدل صمت يبدو عطلًا */
+body.audio-wait .host:not(.is-speaking) .host-avatar { animation: waitPulse 1.4s ease-in-out infinite; }
+body.audio-wait .host-replay { cursor: progress; }
+body.audio-wait .host-replay::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 3px solid transparent; border-top-color: var(--amber); animation: spin 1s linear infinite; }
+.host-replay { position: relative; }
+@keyframes waitPulse { 50% { box-shadow: 0 0 0 3px var(--amber), 0 0 0 10px color-mix(in srgb, var(--amber) 25%, transparent); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { body.audio-wait .host-replay::after { animation-duration: 3s; } }
 @keyframes talk { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--amber) 40%, transparent); } }
 .host-bubble {
   position: relative; display: flex; align-items: center; gap: 8px;
