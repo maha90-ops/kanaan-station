@@ -199,6 +199,36 @@ Kanaan.Panels = (function () {
       status);
   }
 
+  /* ---------- شارك المحطة: رمز QR ورابط (للعرض على شاشة كبيرة؛ على الهاتف: الرابط فقط) ---------- */
+  const SHARE_URL = 'https://maha90-ops.github.io/kanaan-station/';
+  // الرمز مرسوم داخل الشيفرة (لا ملف ولا خدمة خارجية): يعمل دون إنترنت
+  const QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37"><path fill="#fffbf2" d="M0 0h37v37h-37z"/><path stroke="#1f3b2c" d="M2 2.5h7m1 0h1m2 0h3m5 0h1m3 0h2m1 0h7m-33 1h1m5 0h1m1 0h2m7 0h1m1 0h2m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m2 0h2m2 0h1m4 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h5m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m2 0h4m1 0h8m1 0h2m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h2m4 0h2m2 0h2m1 0h2m-24 1h2m1 0h1m1 0h2m3 0h3m3 0h1m1 0h5m2 0h1m1 0h5m-33 1h1m2 0h3m1 0h3m3 0h4m3 0h2m3 0h3m3 0h2m-31 1h2m1 0h4m2 0h1m2 0h1m2 0h1m8 0h2m2 0h1m1 0h1m-33 1h4m4 0h8m4 0h2m1 0h1m4 0h1m2 0h2m-33 1h1m2 0h1m1 0h3m1 0h3m2 0h1m1 0h1m3 0h2m2 0h3m2 0h1m2 0h1m-33 1h1m2 0h1m1 0h1m2 0h2m4 0h1m10 0h2m3 0h1m1 0h1m-33 1h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h2m1 0h1m3 0h2m-33 1h1m2 0h3m1 0h1m3 0h4m1 0h1m3 0h3m1 0h1m1 0h3m2 0h1m-31 1h1m1 0h1m2 0h5m1 0h1m1 0h1m1 0h6m1 0h4m-27 1h1m1 0h4m2 0h2m3 0h3m1 0h1m2 0h2m2 0h4m3 0h2m-27 1h1m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h2m4 0h3m-33 1h3m1 0h2m1 0h1m2 0h1m3 0h3m3 0h4m1 0h4m-27 1h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h4m1 0h4m2 0h1m1 0h2m-30 1h2m3 0h3m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m1 0h3m2 0h4m-33 1h1m1 0h1m3 0h5m2 0h2m2 0h2m2 0h1m3 0h1m1 0h1m1 0h4m-32 1h1m1 0h3m2 0h1m1 0h2m2 0h5m1 0h4m4 0h1m2 0h1m-32 1h1m2 0h2m1 0h1m1 0h7m2 0h5m2 0h5m2 0h1m-24 1h2m1 0h1m1 0h4m4 0h4m3 0h2m2 0h1m-33 1h7m1 0h5m1 0h5m4 0h2m1 0h1m1 0h1m1 0h3m-33 1h1m5 0h1m4 0h3m2 0h3m2 0h1m2 0h1m3 0h1m2 0h1m-32 1h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m1 0h1m2 0h2m2 0h6m-30 1h1m1 0h3m1 0h1m2 0h2m1 0h3m3 0h1m1 0h2m6 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h3m1 0h3m2 0h1m4 0h1m1 0h1m3 0h2m2 0h1m-33 1h1m5 0h1m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m1 0h3m2 0h2m1 0h1m-32 1h7m3 0h1m2 0h4m1 0h2m1 0h1m1 0h4m1 0h1m2 0h2"/></svg>';
+
+  function shareBlock() {
+    const qr = el('div.share-qr', { role: 'img', 'aria-label': 'رمز QR لفتح محطة كنعان على الهاتف' });
+    qr.innerHTML = QR_SVG;
+    const status = el('span.share-status', { 'aria-live': 'polite' });
+    const copy = Kanaan.UI.button('انسخ الرابط', { variant: 'secondary', icon: '📋', onClick: async () => {
+      let ok = false;
+      try { await navigator.clipboard.writeText(SHARE_URL); ok = true; } catch (e) {
+        const t = el('textarea', { readonly: true, style: 'position:fixed;opacity:0' }, SHARE_URL);
+        document.body.append(t); t.select();
+        try { ok = document.execCommand('copy'); } catch (e2) { /* تجاهل */ }
+        t.remove();
+      }
+      status.textContent = ok ? '✓ نُسخ الرابط' : 'انسخ الرابط يدويًا من الأعلى';
+    } });
+    return el('div.share', null,
+      qr,
+      el('p.share-hint', null, 'امسح الرمز بكاميرا الهاتف لتفتح المحطة.'),
+      el('p.share-url', { dir: 'ltr' }, SHARE_URL.replace(/^https:\/\//, '').replace(/\/$/, '')),
+      el('div.row.row--center', null, copy, status));
+  }
+
+  function share() {
+    open('share', '📲 شارك المحطة', shareBlock());
+  }
+
   /** أدوات الكبار: ما لا يحتاجه الطفل أثناء التعلّم، في مكان واحد خارج طريقه */
   function tools() {
     const item = (icon, label, hint, onClick) => el('button.a11y-toggle.tools-item', { type: 'button', onclick: onClick },
@@ -220,7 +250,8 @@ Kanaan.Panels = (function () {
         item('♿', 'إمكانية الوصول', 'حجم النص، التباين، التباعد، الحركة', () => Kanaan.A11y.open()),
         sfx,
         item('📖', 'دليل المعلم', 'مسار الرسائل، تسجيلات النطق، بيانات الجهاز', () => teacher()),
-        item('ℹ️', 'عن المحطة', 'فكرة المحطة وفريق العمل', () => about())));
+        item('ℹ️', 'عن المحطة', 'فكرة المحطة وفريق العمل', () => about()),
+        item('📲', 'شارك المحطة', 'رمز QR ورابط لفتحها على هاتف آخر', () => share())));
   }
 
   /** تفاصيل حرف واحد للمعلّم (كانت في شاشة النجاح؛ صارت هنا بعيدًا عن شاشة الطفل) */
@@ -364,7 +395,8 @@ Kanaan.Panels = (function () {
         el('p', null, 'في كل حلقة تصل «رسالة غامضة» ينقصها حرف. يكتشفه الطفل بأذنه أولًا، ثم يراه، ثم ينطقه، ثم يبني به كلمة، ثم يستخدمه في كلمات جديدة. وكل حرف يكتشفه يعود إلى مكانه في الرسالة.'),
         el('p', null, 'الكلمات والمشاهد مستوحاة من البيت والقرية الفلسطينية: البيت والتين والثوب المطرّز والخبز والرمّان والزيت.'),
         el('p.footnote', null, 'لا تحكم المحطة آليًا على صحة النطق: يتأكد الجهاز من وصول الصوت فقط، ويقارن الطفل صوته بالنموذج، ويراجع المعلم التسجيل بأذنه.')),
-      credit());
+      credit(),
+      shareBlock());
   }
 
   /** الاعتماد الأكاديمي: من ذيل الصفحة نفسه (مصدر واحد) */
@@ -378,5 +410,5 @@ Kanaan.Panels = (function () {
     return c;
   }
 
-  return { open, achievements, progress, letters, teacher, about, tools };
+  return { open, achievements, progress, letters, teacher, about, tools, share };
 })();
