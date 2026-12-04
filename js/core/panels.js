@@ -639,46 +639,60 @@ Kanaan.Panels = (function () {
   function voiceSection() {
     const list = el('div.voice-reviews', null, el('p.footnote', null, '…'));
     const date = (t) => (t ? digits(new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'numeric', year: 'numeric' })) : '');
+    const verdictAr = { ok: '✓ نطق صحيح', practice: '🔄 يحتاج إلى تدريب' };
     (async () => {
+      await Kanaan.Archive.migrate();
       const rows = [];
       for (const ep of Kanaan.Episodes.list()) {
-        const r = await Kanaan.Archive.get(`voice:${ep.id}`);
-        if (!r) continue;
-        const p = Kanaan.Progress.get(ep.id).activities.pronunciation || {};
-        const rv = Kanaan.Progress.reviewOf(ep.id) || {};
-        const self = (p.self || []).slice(-1)[0];
-        const stale = rv.verdict && rv.at && r.at > rv.at;
-        const verdictBtn = (v, label) => {
-          const b = el(`button.btn.btn--ghost.voice-verdict.voice-verdict--${v}`, { type: 'button', 'aria-pressed': String(rv.verdict === v) }, label);
-          b.onclick = () => {
-            const on = b.getAttribute('aria-pressed') !== 'true';
-            Kanaan.Progress.review(ep.id, { verdict: on ? v : null });
-            b.parentNode.querySelectorAll('.voice-verdict').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
-            staleTag.hidden = true;
+        const recs = Kanaan.Progress.recordings(ep.id);
+        if (!recs.length) continue;
+        const cards = [];
+        for (const r of recs.slice().reverse()) {
+          const rv = r.review || {};
+          const blob = r.audio === 'here' && r.key ? await Kanaan.Archive.get(r.key) : null;
+          const where = r.audio === 'removed' ? (r.key ? 'حُذف صوته (يُحفظ صوت آخر تسجيلين فقط)' : 'مراجعة لتسجيل سابق لم يعد محفوظًا')
+            : r.audio === 'none' ? 'تعذّر حفظ صوته على هذا الجهاز'
+            : !blob ? 'صوته على جهاز آخر (التسجيلات لا تنتقل)' : '';
+          const meta = [
+            r.run ? `الجولة ${digits(r.run)}` : null,
+            r.attempt ? `المحاولة ${digits(r.attempt)}` : null,
+            r.at ? date(r.at) : null,
+            r.self ? `رأي الطفل: ${r.self === 'yes' ? 'مثل النموذج' : 'أعاد المحاولة'}` : null
+          ].filter(Boolean).join(' · ');
+          const label = `${ep.letter}${r.run ? `، الجولة ${digits(r.run)}` : ''}${r.at ? `، ${date(r.at)}` : ''}`;
+          const verdictBtn = (v) => {
+            const b = el(`button.btn.btn--ghost.voice-verdict.voice-verdict--${v}`, { type: 'button', 'aria-pressed': String(rv.verdict === v), 'aria-label': `${verdictAr[v]}: تسجيل ${label}` }, verdictAr[v]);
+            b.onclick = () => {
+              const on = b.getAttribute('aria-pressed') !== 'true';
+              Kanaan.Progress.review(ep.id, { verdict: on ? v : null }, r.id);
+              b.parentNode.querySelectorAll('.voice-verdict').forEach((x) => x.setAttribute('aria-pressed', String(x === b && on)));
+            };
+            return b;
           };
-          return b;
-        };
-        const note = el('input.voice-note', { type: 'text', value: rv.note || '', placeholder: 'ملاحظة (اختياري)', 'aria-label': `ملاحظة المعلّم على نطق ${ep.letter}` });
-        note.onchange = () => Kanaan.Progress.review(ep.id, { note: note.value.trim() });
-        const staleTag = el('span.voice-stale', { hidden: !stale }, 'تسجيل أحدث من مراجعتك');
-        rows.push(el('div.voice-row', null,
-          el('div.voice-head', null,
-            el('span.voice-letter', null, ep.letter),
-            el('span.footnote', null, date(r.at)),
-            self ? el('span.footnote', null, `رأي الطفل: ${self === 'yes' ? 'مثل النموذج' : 'أراد المحاولة مجددًا'}`) : null,
-            staleTag),
-          el('div.row', null,
-            Kanaan.UI.button('التسجيل', { variant: 'secondary', icon: '▶', onClick: () => { Kanaan.Sound.stop(); Kanaan.Archive.play(`voice:${ep.id}`); } }),
-            Kanaan.UI.button('النموذج', { variant: 'ghost', icon: '🔊', onClick: () => { Kanaan.Sound.stop(); Kanaan.Sound.phoneme(ep.sound); } })),
-          el('div.row', null, verdictBtn('ok', '✓ نطق صحيح'), verdictBtn('practice', '🔄 يحتاج إلى تدريب')),
-          note));
+          const live = !!blob;
+          let note = null;
+          if (live) {
+            note = el('input.voice-note', { type: 'text', value: rv.note || '', placeholder: 'ملاحظة (اختياري)', 'aria-label': `ملاحظة المعلّم على تسجيل ${label}` });
+            note.onchange = () => Kanaan.Progress.review(ep.id, { note: note.value.trim() }, r.id);
+          }
+          cards.push(el(`div.voice-rec${live ? '' : '.is-gone'}`, null,
+            el('p.footnote', null, meta || 'تسجيل سابق'),
+            where ? el('p.footnote.voice-gone', null, where) : null,
+            live ? el('div.row', null,
+              Kanaan.UI.button('التسجيل', { variant: 'secondary', icon: '▶', ariaLabel: `شغّل تسجيل ${label}`, onClick: () => { Kanaan.Sound.stop(); Kanaan.Archive.play(r.key); } }),
+              Kanaan.UI.button('النموذج', { variant: 'ghost', icon: '🔊', onClick: () => { Kanaan.Sound.stop(); Kanaan.Sound.phoneme(ep.sound); } })) : null,
+            live ? el('div.row', null, verdictBtn('ok'), verdictBtn('practice'))
+              : el('p', null, `حكم المعلّم: ${rv.verdict ? verdictAr[rv.verdict] : 'لم يُراجَع'}${rv.note ? ` · ${rv.note}` : ''}`),
+            note));
+        }
+        rows.push(el('div.voice-row', null, el('div.voice-head', null, el('span.voice-letter', null, ep.letter)), ...cards));
       }
       list.replaceChildren(...(rows.length ? rows : [el('p.footnote', null, 'لا توجد تسجيلات بعد. تظهر هنا بعد أن يسجّل الطفل صوته في مرحلة «أنطق».')]));
     })();
     return el('div', null,
       el('h3', null, 'تسجيلات النطق'),
-      el('p.footnote', null, 'ⓘ يُحلّل الجهاز خصائص التسجيل للتأكد من وصول الصوت ووضوحه، ولا يحكم آليًا على صحة نطق الحرف. ويمكن للمتعلم مقارنة صوته بالنموذج، وللمعلم مراجعة التسجيل.'),
-      el('p.footnote', null, 'آخر تسجيل للطفل في كل حرف. استمع إليه وإلى النموذج، ثم حدّد تقييمك. الجهاز لا يحكم على صحة النطق؛ هذا التقييم لك وحدك. التسجيلات محفوظة على هذا الجهاز فقط وتعمل دون إنترنت.'),
+      el('p.footnote', null, 'ⓘ يتأكد الجهاز من وصول الصوت فقط، ولا يحكم آليًا على صحة نطق الحرف. يقارن المتعلم صوته بالنموذج، ويراجع المعلم التسجيل بأذنه.'),
+      el('p.footnote', null, 'يُحفظ صوت آخر تسجيلين لكل حرف، مع الجولة والمحاولة والتاريخ ورأي الطفل. حكمك مرتبط بالتسجيل نفسه، ويبقى ظاهرًا حتى بعد حذف صوت التسجيل الأقدم. التسجيلات على هذا الجهاز فقط وتعمل دون إنترنت.'),
       list);
   }
 

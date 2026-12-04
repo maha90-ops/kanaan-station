@@ -119,7 +119,7 @@ Kanaan.ProgressFile = (function () {
     if (!isObj(data.episodes)) throw new Invalid('shape', 'الملف لا يحتوي على سجل الحروف.');
     const ids = knownIds();
     const checkId = (id) => { if (!ids.has(id)) throw new Invalid('unknown-letter', 'الملف يحتوي على حرف غير موجود في هذه النسخة من المحطة.'); };
-    const out = { episodes: {}, resume: {}, missions: {}, reviewedAt: {}, reviews: {} };
+    const out = { episodes: {}, resume: {}, missions: {}, reviewedAt: {}, reviews: {}, recordings: {} };
 
     const sanActs = (acts, where) => {
       if (acts === undefined) return {};
@@ -159,6 +159,23 @@ Kanaan.ProgressFile = (function () {
     section('reviewedAt', (x, id) => { if (!T.t(x)) throw new Invalid('type', `تاريخ مراجعة غير صالح في ${id}`); return x; });
     // مراجعة المعلّمة: الحكم وتاريخه فقط؛ الملاحظة النصية لا تُنقل في هذا الإصدار
     section('reviews', (x, id) => pick(x, { verdict: T.oneOf('ok', 'practice', null), at: T.t }, `reviews.${id}`, { n: 0 }));
+    // الإصدار ٢: بيانات تسجيلات النطق وأحكام المعلّم عليها (الصوت نفسه لا يُنقل)
+    const recordings = data.recordings === undefined ? {} : data.recordings;
+    if (!isObj(recordings)) throw new Invalid('shape', 'بيانات غير سليمة في recordings');
+    for (const [id, list] of Object.entries(recordings)) {
+      checkId(id);
+      if (!Array.isArray(list) || list.length > 5000) throw new Invalid('shape', `بيانات تسجيلات غير سليمة في ${id}`);
+      out.recordings[id] = list.map((r, i) => {
+        const x = pick(r, {
+          id: T.s40, key: (v) => v === null || (typeof v === 'string' && v.length <= 80 && v.startsWith(`voice:${id}`)),
+          run: (v) => v === null || T.n(v), attempt: (v) => v === null || T.n(v), at: T.tn, removedAt: T.tn,
+          self: T.oneOf('yes', 'retry', null), audio: T.oneOf('here', 'removed', 'none'), legacy: T.b, review: () => true
+        }, `recordings.${id}.${i}`, ignored);
+        x.review = r.review == null ? null : pick(r.review, { verdict: T.oneOf('ok', 'practice', null), at: T.t, note: () => true }, `recordings.${id}.${i}.review`, { n: 0 });
+        if (x.review) delete x.review.note;   // الملاحظة النصية لا تُنقل
+        return x;
+      });
+    }
     for (const id of Object.keys(out.missions)) if (out.missions[id].assignedAt === undefined) throw new Invalid('type', `مهمة بلا تاريخ في ${id}`);
     for (const k of Object.keys(data)) if (!(k in out)) ignored.n++;
     return out;
@@ -199,6 +216,7 @@ Kanaan.ProgressFile = (function () {
     Object.values(d.missions || {}).forEach((m) => { num(m.assignedAt); num(m.reportedAt); });
     Object.values(d.reviewedAt || {}).forEach(num);
     Object.values(d.reviews || {}).forEach((r) => num(r.at));
+    Object.values(d.recordings || {}).forEach((l) => (l || []).forEach((r) => { num(r.at); num(r.review && r.review.at); }));
     return t || null;
   }
 

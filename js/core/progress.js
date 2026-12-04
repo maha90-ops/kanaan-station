@@ -6,7 +6,9 @@
  *   discrimination: { attempts, success, firstTry }
  *   pronunciation:  { attempts, completed, mode: 'mic'|'self-report', levels: ['recorded'|'silent'],
  *                     recordedAt, self: ['yes'|'retry'] }
- * reviews[id] = { verdict: 'ok'|'practice', note, at }   (مراجعة المعلّم — تبقى بين الجولات)
+ * reviews[id] = { verdict: 'ok'|'practice', note, at }   (قديم: مراجعة على مستوى الحرف؛ صارت داخل كل تسجيل)
+ * recordings[id] = [ { id, key, run, attempt, at, self, review: {verdict, note, at}|null, audio: 'here'|'removed'|'none', removedAt } ]
+ *   بيانات كل تسجيل نطق. يُحفظ صوت آخر تسجيلين فقط؛ الأقدم يُحذف صوته وتبقى بياناته وحكم المعلّم عليه.
  *   wordBuilding:   { attempts, success, firstTry }
  *   meaning:        { attempts, success, firstTry }
  *   transfer:       { attempts, success, firstTry, channelsHeard }
@@ -103,6 +105,7 @@ Kanaan.Progress = (function () {
     return e;
   }
 
+  const KEEP_VOICES = 2;   // عدد التسجيلات التي يُحفظ صوتها لكل حرف
   const hasContent = (e) => !!(e.completedAt || Object.keys(e.activities || {}).length);
 
   /**
@@ -205,21 +208,87 @@ Kanaan.Progress = (function () {
     selfCheck(epId, answer) {
       const a = activity(epId, 'pronunciation');
       a.self = (a.self || []).concat(answer);
+      // رأي الطفل يخصّ آخر تسجيل في هذه الجولة
+      const e = episode(epId);
+      const last = (memory.recordings || {})[epId]?.slice().reverse().find((r) => r.run === e.run);
+      if (last && last.self == null) last.self = answer;
       save();
       return a;
+    },
+
+    /**
+     * تسجيل نطق جديد (غير صامت). يعيد { rec, evict }: rec مفتاح حفظ صوته،
+     * وevict مفاتيح أصوات أقدم تُحذف (يُبقى صوت آخر KEEP تسجيلات فقط). البيانات والأحكام لا تُحذف أبدًا.
+     */
+    addRecording(epId, at = Date.now()) {
+      const e = ensureRun(epId);
+      memory.recordings = memory.recordings || {};
+      const list = memory.recordings[epId] = memory.recordings[epId] || [];
+      const id = 'r' + at;
+      const rec = { id, key: `voice:${epId}:${id}`, run: e.run, attempt: (e.activities.pronunciation || {}).attempts || null, at, self: null, review: null, audio: 'here' };
+      list.push(rec);
+      const kept = list.filter((r) => r.audio === 'here');
+      const evict = kept.slice(0, Math.max(0, kept.length - KEEP_VOICES)).map((r) => {
+        r.audio = 'removed'; r.removedAt = Date.now(); return r.key;
+      });
+      save();
+      return { rec: clone(rec), evict };
+    },
+    /** تعذّر حفظ صوت التسجيل (التخزين غير متاح): تبقى بياناته دون صوت */
+    recordingFailed(epId, id) {
+      const r = ((memory.recordings || {})[epId] || []).find((x) => x.id === id);
+      if (r && r.audio === 'here') { r.audio = 'none'; save(); }
+    },
+    recordings: (epId) => clone((memory.recordings || {})[epId] || []),
+    /** آخر تسجيل بصوت محفوظ: في الجولة الحالية فقط (currentRun) أو في أي جولة */
+    latestRecording(epId, { currentRun = false } = {}) {
+      const e = memory.episodes[epId];
+      const list = ((memory.recordings || {})[epId] || []).filter((r) => r.audio === 'here' && (!currentRun || (e && r.run === e.run && !e.opened)));
+      return list.length ? clone(list[list.length - 1]) : null;
     },
 
     /**
      * مراجعة المعلّم لتسجيل النطق: { verdict: 'ok' | 'practice' | null, note, at }
      * تُحفظ خارج «جولة» الحلقة، فلا تُمسح حين يعيد الطفل الحرف.
      */
-    review(epId, data) {
+    review(epId, data, recId) {
+      const r = recId && ((memory.recordings || {})[epId] || []).find((x) => x.id === recId);
+      if (r) {
+        // الحكم داخل التسجيل نفسه: لا ينفصل عنه أبدًا
+        r.review = { ...(r.review || {}), ...data, at: Date.now() };
+        save();
+        return r.review;
+      }
       memory.reviews = memory.reviews || {};
       memory.reviews[epId] = { ...(memory.reviews[epId] || {}), ...data, at: Date.now() };
       save();
       return memory.reviews[epId];
     },
-    reviewOf: (epId) => (memory.reviews || {})[epId] || null,
+    /** حكم المعلّم على آخر تسجيل محفوظ (أو المراجعة القديمة على مستوى الحرف إن لم توجد تسجيلات بالنظام الجديد) */
+    reviewOf(epId) {
+      const list = (memory.recordings || {})[epId] || [];
+      if (list.length) { const last = list.filter((r) => r.audio === 'here').slice(-1)[0] || list[list.length - 1]; return last.review || null; }
+      return (memory.reviews || {})[epId] || null;
+    },
+    /**
+     * ترحيل التسجيل القديم (مفتاح voice:<ep>) إلى سجل التسجيلات، مرة واحدة، دون نسخ الصوت أو حذفه.
+     * المراجعة القديمة: إن كانت بعد التسجيل ارتبطت به؛ وإلا فهي لتسجيل لم يعد موجودًا فتُحفظ سجلًا تاريخيًا.
+     */
+    adoptLegacyVoice(epId, at) {
+      memory.recordings = memory.recordings || {};
+      if ((memory.recordings[epId] || []).length) return false;
+      const e = episode(epId);
+      const p = (e.activities || {}).pronunciation || {};
+      const rv = (memory.reviews || {})[epId];
+      const list = [];
+      if (rv && rv.at && at && rv.at < at) list.push({ id: 'legacy-review', key: null, run: null, attempt: null, at: null, self: null, review: clone(rv), audio: 'removed', removedAt: null, legacy: true });
+      const near = p.recordedAt && at && Math.abs(p.recordedAt - at) < 120000;
+      list.push({ id: 'legacy', key: `voice:${epId}`, run: near ? e.run : null, attempt: near ? p.attempts || null : null, at: at || null,
+        self: near ? (p.self || []).slice(-1)[0] || null : null, review: rv && (!at || !rv.at || rv.at >= at) ? clone(rv) : null, audio: 'here', legacy: true });
+      memory.recordings[epId] = list;
+      save();
+      return true;
+    },
 
     /**
      * passive: استماع فقط (لا يبدأ جولة جديدة). إن كان الحرف مفتوحًا ولم تبدأ جولته بعد،
@@ -301,7 +370,12 @@ Kanaan.Progress = (function () {
       });
       const reviews = {};
       Object.entries(m.reviews || {}).forEach(([id, r]) => { reviews[id] = { verdict: r.verdict ?? null, at: r.at }; });
-      return { episodes: m.episodes || {}, resume: m.resume || {}, missions: m.missions || {}, reviewedAt: m.reviewedAt || {}, reviews };
+      // بيانات التسجيلات دون صوت ودون الملاحظة النصية (كما المراجعات)
+      const recordings = {};
+      Object.entries(m.recordings || {}).forEach(([id, list]) => {
+        recordings[id] = list.map((r) => ({ ...r, review: r.review ? { verdict: r.review.verdict ?? null, at: r.review.at } : null }));
+      });
+      return { episodes: m.episodes || {}, resume: m.resume || {}, missions: m.missions || {}, reviewedAt: m.reviewedAt || {}, reviews, recordings };
     },
 
     /**
@@ -316,7 +390,7 @@ Kanaan.Progress = (function () {
       const next = {
         version: 2,
         episodes: clone(clean.episodes || {}), resume: clone(clean.resume || {}), missions: clone(clean.missions || {}),
-        reviewedAt: clone(clean.reviewedAt || {}), reviews: clone(clean.reviews || {})
+        reviewedAt: clone(clean.reviewedAt || {}), reviews: clone(clean.reviews || {}), recordings: clone(clean.recordings || {})
       };
       const rest = memory.settings && memory.settings.rest;
       if (rest != null) next.settings = { rest };

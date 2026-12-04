@@ -1,6 +1,7 @@
 /**
  * أرشيف المحطة — تسجيلات الطفل محفوظة على جهازه فقط (IndexedDB).
- *   voice:<ep>    آخر تسجيل لنطق صوت الحرف (يُبثّ في «على الهواء» ولوحة الترددات)
+ *   voice:<ep>:<id> تسجيلات نطق صوت الحرف (آخر تسجيلين؛ بياناتها في Kanaan.Progress.recordings)
+ *   voice:<ep>    التسجيل الوحيد في النسخ السابقة (يُرحَّل إلى سجل التسجيلات دون نسخ أو حذف)
  *   mission:<ep>  اسم الشيء الذي وجده الطفل في مهمة خارج الشاشة
  * إن تعذّر التخزين (تصفّح خاص مثلًا) تعمل التجربة كاملة دون أرشيف.
  */
@@ -48,6 +49,34 @@ Kanaan.Archive = (function () {
       return true;
     },
     clear: () => tx('readwrite', (s) => s.clear()),
+    remove: (key) => tx('readwrite', (s) => s.delete(key)),
+    /** يحفظ تسجيل نطق جديد ويحذف صوت الأقدم (بعد نجاح الحفظ فقط) */
+    async saveVoice(epId, blob) {
+      await this.migrate();
+      const { rec, evict } = Kanaan.Progress.addRecording(epId);
+      const ok = await this.save(rec.key, blob);
+      if (!ok) { Kanaan.Progress.recordingFailed(epId, rec.id); return null; }
+      for (const k of evict) await this.remove(k);
+      return rec;
+    },
+    /** تشغيل آخر تسجيل نطق للحرف (currentRun: من الجولة الحالية فقط) */
+    async playVoice(epId, opts) {
+      await this.migrate();
+      const r = Kanaan.Progress.latestRecording(epId, opts);
+      return r ? this.play(r.key) : false;
+    },
+    /** ترحيل التسجيلات القديمة voice:<ep> (مرة واحدة لكل حرف) */
+    migrate() {
+      if (!this._mig) {
+        this._mig = (async () => {
+          for (const ep of Kanaan.Episodes.list()) {
+            const r = await this.get(`voice:${ep.id}`);
+            if (r) Kanaan.Progress.adoptLegacyVoice(ep.id, r.at);
+          }
+        })();
+      }
+      return this._mig;
+    },
     /** عدد التسجيلات المحفوظة على هذا الجهاز (لا تنتقل مع ملف التقدّم) — null إن تعذّر الوصول */
     count: () => tx('readonly', (s) => s.count())
   };

@@ -26,7 +26,7 @@ Kanaan.UI.registerScreen({
       await wait(600);
       await Kanaan.Host.say(ep.script.onairIntro, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairIntro') });
       if (!alive()) return;
-      const had = await Kanaan.Archive.play(`voice:${ep.id}`);
+      const had = await Kanaan.Archive.playVoice(ep.id, { currentRun: true });
       if (!alive()) return;
       if (!had) await Kanaan.Host.say(ep.script.onairNoVoice, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairNoVoice') });
       await Kanaan.Host.say(ep.script.onairWord, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairWord') });
