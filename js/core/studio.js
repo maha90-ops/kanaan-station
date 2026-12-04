@@ -277,8 +277,8 @@ Kanaan.Studio = (function () {
       } else {
         words.forEach((w) => { w.s.classList.remove('is-now'); w.s.classList.add('is-said'); });
         startWrap.classList.add('call-attention'); // الآن فقط نوجّه الانتباه إلى الزر
-        // الزيارة الأولى: كنعان يقرأ بطاقة الترحيب بصوته (التسجيل يطابق النص المعروض)
-        if (hint && !starting && root.isConnected) {
+        // بعد الترحيب مباشرة: كنعان يدعو الطفل إلى زر البدء (في كل زيارة؛ النص يطابق بطاقة الزيارة الأولى)
+        if (!starting && root.isConnected) {
           talking = true; paintVoice();
           await Kanaan.Sound.say('أهلًا يا صديقي! اضغط «ابدأ الاستماع» لنبدأ.', { who: 'kanaan', cue: 'common/ui.onboard' });
           talking = false;

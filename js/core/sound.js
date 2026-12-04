@@ -178,7 +178,13 @@ Kanaan.Sound = (function () {
    *  يعيد: 'file' | 'tts' | 'blocked' (يحتاج لمسة من المستخدم) | 'none' */
   async function say(text, { audio, cue, rate, pitch, who, onWord } = {}) {
     audio = audio || (Kanaan.AudioLib && Kanaan.AudioLib.url(cue));
-    if (!gestured() && location.protocol !== 'file:') return 'blocked';
+    if (!gestured() && location.protocol !== 'file:') {
+      // قبل أول لمسة: نجرّب التشغيل فعلًا (تسمح به بعض المتصفحات والتطبيق المثبّت)،
+      // دون إنشاء AudioContext. إن رفض المتصفح نعيد 'blocked' فيعرض الاستوديو دعوته للمس.
+      if (!audio) return 'blocked';
+      const r0 = await playElement(audio, { who, onWord, text });
+      return r0 === true ? 'file' : r0 === 'stopped' ? 'stopped' : 'blocked';
+    }
     if (audio) {
       const r = await playFile(audio, { who, onWord, text });
       if (r === true) return 'file';
