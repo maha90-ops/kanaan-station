@@ -105,6 +105,7 @@ Kanaan.Progress = (function () {
     return e;
   }
 
+  const recordingKey = (epId, at) => `voice:${epId}:r${at}`;
   const KEEP_VOICES = 2;   // عدد التسجيلات التي يُحفظ صوتها لكل حرف
   const hasContent = (e) => !!(e.completedAt || Object.keys(e.activities || {}).length);
 
@@ -220,25 +221,26 @@ Kanaan.Progress = (function () {
      * تسجيل نطق جديد (غير صامت). يعيد { rec, evict }: rec مفتاح حفظ صوته،
      * وevict مفاتيح أصوات أقدم تُحذف (يُبقى صوت آخر KEEP تسجيلات فقط). البيانات والأحكام لا تُحذف أبدًا.
      */
-    addRecording(epId, at = Date.now()) {
+    addRecording(epId, at = Date.now(), { audio = 'here' } = {}) {
       const e = ensureRun(epId);
       memory.recordings = memory.recordings || {};
       const list = memory.recordings[epId] = memory.recordings[epId] || [];
       const id = 'r' + at;
-      const rec = { id, key: `voice:${epId}:${id}`, run: e.run, attempt: (e.activities.pronunciation || {}).attempts || null, at, self: null, review: null, audio: 'here' };
+      const rec = { id, key: recordingKey(epId, at), run: e.run, attempt: (e.activities.pronunciation || {}).attempts || null, at, self: null, review: null, audio };
       list.push(rec);
-      const kept = list.filter((r) => r.audio === 'here');
-      const evict = kept.slice(0, Math.max(0, kept.length - KEEP_VOICES)).map((r) => {
-        r.audio = 'removed'; r.removedAt = Date.now(); return r.key;
-      });
+      // لا يُحذف صوت قديم إلا إن وصل صوت هذا التسجيل فعلًا
+      const kept = audio === 'here' ? list.filter((r) => r.audio === 'here') : [];
+      const gone = kept.slice(0, Math.max(0, kept.length - KEEP_VOICES));
+      gone.forEach((r) => { r.audio = 'removed'; r.removedAt = Date.now(); });
       save();
-      return { rec: clone(rec), evict };
+      if (storageError) {
+        // لم يُحفظ السجل الجديد على الجهاز: تبقى الأصوات القديمة كما هي ولا يُحذف شيء
+        gone.forEach((r) => { r.audio = 'here'; delete r.removedAt; });
+        return { rec: clone(rec), evict: [], saved: false };
+      }
+      return { rec: clone(rec), evict: gone.map((r) => r.key), saved: true };
     },
-    /** تعذّر حفظ صوت التسجيل (التخزين غير متاح): تبقى بياناته دون صوت */
-    recordingFailed(epId, id) {
-      const r = ((memory.recordings || {})[epId] || []).find((x) => x.id === id);
-      if (r && r.audio === 'here') { r.audio = 'none'; save(); }
-    },
+    recordingKey,
     recordings: (epId) => clone((memory.recordings || {})[epId] || []),
     /** آخر تسجيل بصوت محفوظ: في الجولة الحالية فقط (currentRun) أو في أي جولة */
     latestRecording(epId, { currentRun = false } = {}) {

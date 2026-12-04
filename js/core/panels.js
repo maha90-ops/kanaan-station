@@ -650,9 +650,10 @@ Kanaan.Panels = (function () {
         for (const r of recs.slice().reverse()) {
           const rv = r.review || {};
           const blob = r.audio === 'here' && r.key ? await Kanaan.Archive.get(r.key) : null;
-          const where = r.audio === 'removed' ? (r.key ? 'حُذف صوته (يُحفظ صوت آخر تسجيلين فقط)' : 'مراجعة لتسجيل سابق لم يعد محفوظًا')
-            : r.audio === 'none' ? 'تعذّر حفظ صوته على هذا الجهاز'
-            : !blob ? 'صوته على جهاز آخر (التسجيلات لا تنتقل)' : '';
+          const kept = 'بيانات التسجيل وحكم المعلّم محفوظة.';
+          const where = r.audio === 'removed' ? (r.key ? `🔇 الصوت لم يعد متاحًا للاستماع: حُذف تلقائيًا لأن الجهاز يحفظ صوت آخر تسجيلين فقط. ${kept}` : `🔇 مراجعة لتسجيل سابق لم يعد صوته محفوظًا. ${kept}`)
+            : r.audio === 'none' ? `🔇 الصوت غير متاح: تعذّر حفظه على هذا الجهاز. ${kept}`
+            : !blob ? `🔇 الصوت غير متاح هنا: هو على جهاز آخر (التسجيلات لا تنتقل مع الملف). ${kept}` : '';
           const meta = [
             r.run ? `الجولة ${digits(r.run)}` : null,
             r.attempt ? `المحاولة ${digits(r.attempt)}` : null,
