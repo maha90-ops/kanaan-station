@@ -28,6 +28,13 @@ Kanaan.Progress = (function () {
     } catch (e) { /* تخزين غير متاح: نعمل من الذاكرة */ }
     return memory;
   }
+  // استعادة أو تراجع في نافذة أخرى من المحطة (تكتبان النسخة الاحتياطية): تُقفل هذه النافذة عن الحفظ
+  // حتى يُعاد تحميلها، وإلا كتبت تقدّمها القديم فوق التقدّم الجديد
+  window.addEventListener('storage', (e) => {
+    if (e.key !== BACKUP_KEY || locked) return;
+    locked = true;
+    document.dispatchEvent(new CustomEvent('kanaan:progress-replaced'));
+  });
   function save() {
     if (locked) return;
     try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) { /* تجاهل */ }

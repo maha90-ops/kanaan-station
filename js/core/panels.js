@@ -250,9 +250,226 @@ Kanaan.Panels = (function () {
         item('♿', 'إمكانية الوصول', 'كبّروا النص ووضّحوا الألوان وأوقفوا الحركة لراحة عين الطفل.', () => Kanaan.A11y.open()),
         sfx,
         item('📖', 'دليل المعلم', 'تابعوا تقدّم الطفل، واستمعوا إلى تسجيلات نطقه، واعرفوا خطوات كل حرف.', () => teacher()),
+        item('💾', 'نقل التقدّم بين الأجهزة', 'احفظوا تقدّم الطفل في ملف، واستعيدوه على هاتف أو حاسوب آخر. التسجيلات لا تنتقل.', () => transfer()),
         item('ℹ️', 'عن محطة كنعان', 'رسالة المشروع، وكيف يتعلّم الطفل فيه، وفريقه العلمي.', () => about()),
         item('📲', 'شارك المحطة', 'رمز QR ورابط لفتح المحطة على هاتف آخر أو عرضها على زملائكم.', () => share())));
   }
+
+  /* ---------- نقل التقدّم بين الأجهزة (ملف منقّى؛ التسجيلات لا تنتقل) ---------- */
+  const TRANSFER_FLAG = 'kanaan:transfer-result';
+  const countWord = (n, one, two, few, many) => (n === 1 ? one : n === 2 ? two : `${digits(n)} ${n >= 3 && n <= 10 ? few : many}`);
+  const lettersN = (n) => countWord(n, 'حرف واحد', 'حرفان', 'حروف', 'حرفًا');
+  const recsN = (n) => countWord(n, 'تسجيل واحد', 'تسجيلان', 'تسجيلات', 'تسجيلًا');
+  const dateAr = (t) => (t ? digits(new Date(t).toLocaleDateString('ar', { day: 'numeric', month: 'long', year: 'numeric' })) : '—');
+  const timeAr = (t) => (t ? `${dateAr(t)}، ${digits(new Date(t).toLocaleTimeString('ar', { hour: 'numeric', minute: '2-digit' }))}` : '—');
+
+  /** وصف مختصر لتقدّم (من ProgressFile.summarize) */
+  function describe(s) {
+    const n = s.letters.length;
+    const adj = n === 1 ? 'مكتمل' : n === 2 ? 'مكتملان' : n <= 10 ? 'مكتملة' : 'مكتملًا';
+    const done = n ? `${lettersN(n)} ${adj}: ${s.letters.join('، ')}` : 'لا حروف مكتملة';
+    const learning = s.learning.length ? s.learning.map((x) => `${x.letter} (${digits(x.stages)} من ٧ مراحل)`).join('، ') : 'لا شيء';
+    return { done, learning };
+  }
+
+  function transferNote() {
+    return el('div.transfer-note', { role: 'note' },
+      el('p', null, el('span', { 'aria-hidden': 'true' }, '🎙️ '), el('b', null, 'التسجيلات الصوتية لا تنتقل مع الملف.')),
+      el('p', null, 'تبقى تسجيلات كل جهاز عليه كما هي، ولا يُحذف أي تسجيل تلقائيًا.'),
+      el('p.footnote', null, 'ولا يحتوي الملف على اسم الطفل ولا ملاحظات المعلّم المكتوبة.'));
+  }
+
+  function transfer({ result } = {}) {
+    const PF = Kanaan.ProgressFile, P = Kanaan.Progress;
+    const { button } = Kanaan.UI;
+    const curSum = PF.summarize(P.export());
+    const cur = describe(curSum);
+    const status = (kind, ...msg) => el(`div.transfer-msg.is-${kind}`, { role: kind === 'error' ? 'alert' : 'status' }, ...msg);
+
+    /* ١) الحفظ */
+    const saveStatus = el('div', { 'aria-live': 'polite' });
+    const saveFile = () => {
+      try {
+        const text = PF.build(), name = PF.fileName();
+        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        const a = el('a', { href: url, download: name, hidden: true });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        saveStatus.replaceChildren(status('ok', '✔ حُفظ الملف ', el('bdi', null, `«${name}»`), ' في مجلد التنزيلات. انقله إلى الجهاز الآخر (بالبريد أو تطبيق رسائل أو ذاكرة USB)، ثم افتح هذه النافذة هناك واختر «اختر ملف التقدّم».'));
+      } catch (e) {
+        saveStatus.replaceChildren(status('error', '⚠ تعذّر حفظ الملف على هذا الجهاز. حاول مرة أخرى.'));
+      }
+    };
+
+    /* ٢) الاستعادة: اختيار ملف ← تحقق ← مقارنة ← تأكيد */
+    const input = el('input.transfer-file', { type: 'file', accept: '.json,application/json', tabindex: '-1', 'aria-hidden': 'true' });
+    const chooseBtn = button('اختر ملف التقدّم', { variant: 'secondary', icon: '📂', onClick: () => { input.value = ''; input.click(); } });
+    const preview = el('div.transfer-preview-wrap', { 'aria-live': 'polite' });
+    const cancel = () => {
+      input.value = '';
+      preview.replaceChildren(status('info', 'أُلغيت الاستعادة. لم يتغيّر شيء على هذا الجهاز.'));
+      chooseBtn.focus();
+    };
+    input.onchange = async () => {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      preview.replaceChildren(el('p.footnote', null, 'جارٍ فحص الملف…'));
+      let v;
+      if (f.size > 262144) v = { ok: false, message: 'الملف أكبر من أن يكون ملف تقدّم لمحطة كنعان.' };
+      else {
+        let text = '';
+        try { text = await f.text(); } catch (e) { text = ''; }
+        v = PF.validate(text);
+      }
+      if (!v.ok) {
+        preview.replaceChildren(status('error', el('b', null, '⚠ لا يمكن استعادة هذا الملف: '), v.message, el('br'), 'لم يتغيّر شيء على هذا الجهاز.'));
+        chooseBtn.focus();
+        return;
+      }
+      const c = PF.compare(P.export(), v.data);
+      const inc = describe(c.incoming);
+      const recs = await Kanaan.Archive.count();
+      const doneEither = new Set([...c.current.letters, ...c.incoming.letters]);
+      const stageRows = c.stageChanges.filter((x) => !doneEither.has(x.letter));
+      const changes = [
+        ...(c.gained.length ? [el('li.is-gain', null, el('span', { 'aria-hidden': 'true' }, '➕ '), el('b', null, 'سيُضاف: '), `${c.gained.join('، ')}`)] : []),
+        ...(c.lost.length ? [el('li.is-loss', null, el('span', { 'aria-hidden': 'true' }, '➖ '), el('b', null, 'سيُفقد من هذا الجهاز: '), `${c.lost.join('، ')}`)] : []),
+        ...stageRows.map((x) => el(`li.${x.to < x.from ? 'is-loss' : 'is-gain'}`, null, el('span', { 'aria-hidden': 'true' }, x.to < x.from ? '➖ ' : '➕ '),
+          el('b', null, `حرف ${x.letter}: `), `المراحل المنجزة من ${digits(x.from)} إلى ${digits(x.to)} (من أصل ٧)`))
+      ];
+      if (!changes.length) {
+        changes.push(el('li', null, c.relation === 'same'
+          ? 'التقدّم في الملف مطابق لما على هذا الجهاز؛ لا حاجة إلى الاستبدال.'
+          : 'لا فرق في الحروف المكتملة ولا في المراحل؛ تختلف تفاصيل المحاولات فقط.'));
+      }
+      const hadName = !!(P.export().settings || {}).childName;
+      const replaceBtn = button('استبدل التقدّم', {
+        icon: '✔',
+        onClick() {
+          const r = P.restore(v.data, { exportedAt: v.exportedAt });
+          if (!r.ok) {
+            preview.replaceChildren(status('error', r.reason === 'locked'
+              ? '⚠ تغيّر التقدّم في هذه الصفحة. أعد تحميلها ثم حاول مرة أخرى. لم يتغيّر شيء.'
+              : '⚠ تعذّر الحفظ على هذا الجهاز (قد تكون مساحة التخزين ممتلئة أو التصفّح خاصًا). لم يتغيّر شيء.'));
+            return;
+          }
+          try { sessionStorage.setItem(TRANSFER_FLAG, 'restored'); } catch (e) { /* تجاهل */ }
+          location.reload();
+        }
+      });
+      preview.replaceChildren(el('section.transfer-preview', { 'aria-labelledby': 'transfer-preview-title' },
+        el('h4', { id: 'transfer-preview-title', tabindex: '-1' }, 'راجِع الفرق قبل الاستبدال'),
+        el('div.table-wrap', null, el('table.transfer-compare', null,
+          el('thead', null, el('tr', null, el('td'), el('th', { scope: 'col' }, 'على هذا الجهاز الآن'), el('th', { scope: 'col' }, 'في الملف'))),
+          el('tbody', null,
+            el('tr', null, el('th', { scope: 'row' }, 'الحروف المكتملة'), el('td', null, cur.done), el('td', null, inc.done)),
+            el('tr', null, el('th', { scope: 'row' }, 'قيد التعلّم'), el('td', null, cur.learning), el('td', null, inc.learning)),
+            el('tr', null, el('th', { scope: 'row' }, 'آخر نشاط'), el('td', null, timeAr(c.current.last)), el('td', null, timeAr(c.incoming.last)))))),
+        el('p.footnote', null, `حُفظ الملف في: ${timeAr(Date.parse(v.exportedAt))}`),
+        el('h5', null, 'ماذا سيتغيّر؟'),
+        el('ul.transfer-changes', null, changes),
+        c.older ? el('p.transfer-warn', null, '⚠ هذا الملف أقدم من آخر نشاط على هذا الجهاز.') : null,
+        el('p.transfer-warn', null, el('span', { 'aria-hidden': 'true' }, '🎙️ '),
+          recs > 0 ? `على هذا الجهاز ${recsN(recs)} بصوت طفل. التسجيلات تبقى كما هي بعد الاستبدال، وقد تكون لطفل آخر. يمكنك حذفها منفصلةً من قسم «تسجيلات هذا الجهاز» أدناه.`
+            : 'التسجيلات الصوتية لا تنتقل مع الملف؛ سيسجّل الطفل صوته من جديد على هذا الجهاز.'),
+        hadName ? el('p.footnote', null, 'سيُمسح اسم الطفل المحفوظ للشهادة على هذا الجهاز، ويُكتب من جديد عند طباعتها.') : null,
+        el('p', null, 'سيُستبدل تقدّم هذا الجهاز كاملًا بما في الملف (لا دمج). تُحفظ نسخة من التقدّم الحالي، ويمكنك التراجع بعد الاستبدال.'),
+        el('div.row.transfer-actions', null, replaceBtn, button('إلغاء', { variant: 'secondary', onClick: cancel }))));
+      preview.querySelector('#transfer-preview-title').focus();
+    };
+
+    /* ٣) التراجع عن آخر استعادة (مرة واحدة) */
+    const info = P.backupInfo();
+    let undoSection = null;
+    if (info) {
+      const prev = info.doneIds.map((id) => Kanaan.Episodes.get(id)?.letter).filter(Boolean);
+      const confirmBox = el('div.transfer-confirm', { hidden: true, role: 'group', 'aria-labelledby': 'undo-q' },
+        el('p', { id: 'undo-q' }, el('b', null, 'هل تريد إعادة تقدّم هذا الجهاز كما كان قبل الاستعادة؟'), ' ما أنجزه الطفل بعد الاستعادة سيُلغى.'),
+        el('div.row', null,
+          button('نعم، تراجع', { onClick() {
+            const r = P.undoRestore();
+            if (!r.ok) {
+              confirmBox.replaceChildren(status('error', r.reason === 'no-backup' ? '⚠ لا توجد نسخة سابقة للتراجع إليها.' : '⚠ تعذّر التراجع. أعد تحميل الصفحة ثم حاول مرة أخرى. لم يتغيّر شيء.'));
+              return;
+            }
+            try { sessionStorage.setItem(TRANSFER_FLAG, 'undone'); } catch (e) { /* تجاهل */ }
+            location.reload();
+          } }),
+          button('إلغاء', { variant: 'secondary', onClick: () => { confirmBox.hidden = true; undoBtn.hidden = false; undoBtn.focus(); } })));
+      const undoBtn = button('تراجع عن الاستعادة', { variant: 'secondary', icon: '↩', onClick: () => {
+        undoBtn.hidden = true; confirmBox.hidden = false; confirmBox.querySelector('.btn').focus();
+      } });
+      undoSection = el('section.transfer-step', null,
+        el('h3', null, 'التراجع عن آخر استعادة'),
+        el('p', null, `استُعيد التقدّم من ملف في ${timeAr(info.savedAt)}. التقدّم الذي كان على هذا الجهاز قبلها محفوظ (${prev.length ? `${lettersN(prev.length)}: ${prev.join('، ')}` : 'لم يكن فيه حروف مكتملة'}).`),
+        el('p.footnote', null, 'التراجع يعيد كل شيء كما كان قبل الاستعادة (المراحل والمحاولات والمهام والمراجعات والملاحظات). يمكن التراجع مرة واحدة فقط.'),
+        el('div.row', null, undoBtn), confirmBox);
+    }
+
+    /* ٤) تسجيلات هذا الجهاز: حذف منفصل بتأكيد صريح */
+    const recBox = el('div.transfer-recs', null, el('p.footnote', null, '…'));
+    const paintRecs = async (msg) => {
+      const n = await Kanaan.Archive.count();
+      const parts = [msg || null];
+      if (n == null) parts.push(el('p', null, 'تعذّر الوصول إلى التسجيلات على هذا الجهاز.'));
+      else if (n === 0) parts.push(el('p', null, 'لا توجد تسجيلات صوتية على هذا الجهاز.'));
+      else {
+        const confirmBox = el('div.transfer-confirm.is-danger', { hidden: true, role: 'group', 'aria-labelledby': 'rec-q' },
+          el('p', { id: 'rec-q' }, el('b', null, `⚠ سيُحذف ${recsN(n)} نهائيًا من هذا الجهاز. لا يمكن استرجاع التسجيلات بعد حذفها.`), ' لن يتغيّر تقدّم الطفل.'),
+          el('div.row', null,
+            button('نعم، احذف التسجيلات نهائيًا', { variant: 'danger', icon: '🗑', async onClick() {
+              await Kanaan.Archive.clear();
+              const left = await Kanaan.Archive.count();
+              await paintRecs(left === 0 ? status('ok', '✔ حُذفت التسجيلات من هذا الجهاز.') : status('error', '⚠ تعذّر حذف التسجيلات. حاول مرة أخرى.'));
+              recBox.querySelector('.transfer-msg')?.setAttribute('tabindex', '-1');
+              recBox.querySelector('.transfer-msg')?.focus();
+            } }),
+            button('إلغاء', { variant: 'secondary', onClick: () => { confirmBox.hidden = true; delBtn.hidden = false; delBtn.focus(); } })));
+        const delBtn = button('حذف تسجيلات هذا الجهاز…', { variant: 'ghost', icon: '🗑', onClick: () => {
+          delBtn.hidden = true; confirmBox.hidden = false; confirmBox.querySelector('.btn--secondary').focus();
+        } });
+        parts.push(el('p', null, `على هذا الجهاز ${recsN(n)} بصوت الطفل (نطق الحروف والمهام). التسجيلات محفوظة هنا فقط، ولا تنتقل مع ملف التقدّم، ولا تُحذف عند الاستعادة.`),
+          el('div.row', null, delBtn), confirmBox);
+      }
+      recBox.replaceChildren(...parts.filter(Boolean));
+    };
+    paintRecs();
+
+    const top = result === 'restored' ? status('ok', '✔ استُعيد التقدّم من الملف. يستطيع الطفل المتابعة الآن من حيث توقّف.')
+      : result === 'undone' ? status('ok', '✔ عاد تقدّم هذا الجهاز كما كان قبل الاستعادة.') : null;
+
+    const d = open('transfer', '💾 نقل التقدّم بين الأجهزة',
+      el('div.guide.transfer', null,
+        top,
+        el('p', null, 'احفظ تقدّم الطفل في ملف صغير، ثم افتحه على جهاز آخر (هاتف أو حاسوب) ليكمل الطفل من حيث توقّف.'),
+        transferNote(),
+        el('section.transfer-step', null,
+          el('h3', null, '١. احفظ تقدّم هذا الجهاز'),
+          el('p', null, el('b', null, 'على هذا الجهاز: '), `${cur.done}. قيد التعلّم: ${cur.learning}.`),
+          el('div.row', null, button('حفظ ملف التقدّم', { icon: '💾', onClick: saveFile })),
+          saveStatus),
+        el('section.transfer-step', null,
+          el('h3', null, '٢. استعد التقدّم من ملف'),
+          el('p', null, 'على الجهاز الذي سيكمل عليه الطفل: اختر ملف التقدّم. ستظهر مقارنة واضحة قبل أي تغيير.'),
+          el('div.row', null, chooseBtn), input, preview),
+        undoSection,
+        el('section.transfer-step', null, el('h3', null, 'تسجيلات هذا الجهاز'), recBox)));
+    return d;
+  }
+
+  // بعد الاستعادة أو التراجع تُعاد الصفحة: نفتح النافذة نفسها بنتيجة العملية وزر التراجع
+  window.addEventListener('load', () => {
+    let r = null;
+    try { r = sessionStorage.getItem(TRANSFER_FLAG); sessionStorage.removeItem(TRANSFER_FLAG); } catch (e) { /* تجاهل */ }
+    if (r === 'restored' || r === 'undone') setTimeout(() => transfer({ result: r }), 300);
+  });
+  // استعادة أو تراجع من نافذة أخرى: هذه الصفحة قديمة ومقفلة عن الحفظ — نطلب إعادة تحميلها
+  document.addEventListener('kanaan:progress-replaced', () => {
+    open('stale', '🔄 تغيّر تقدّم الطفل', { actions: [Kanaan.UI.button('أعد تحميل الصفحة', { icon: '🔄', onClick: () => location.reload() })] },
+      el('div.guide', null,
+        el('p', null, 'استُعيد تقدّم الطفل (أو أُعيد كما كان) في نافذة أخرى من المحطة على هذا الجهاز.'),
+        el('p', null, 'أعد تحميل هذه الصفحة حتى يظهر التقدّم الجديد. لن يُحفظ شيء من هذه الصفحة قبل إعادة تحميلها.')));
+  });
 
   /** تفاصيل حرف واحد للمعلّم (كانت في شاشة النجاح؛ صارت هنا بعيدًا عن شاشة الطفل) */
   function letterDetails(ep) {
@@ -332,6 +549,7 @@ Kanaan.Panels = (function () {
         appSection(),
         offlineSection(),
         el('h3', null, 'بيانات هذا الجهاز'),
+        el('div.row', null, Kanaan.UI.button('نقل التقدّم إلى جهاز آخر', { variant: 'secondary', icon: '💾', onClick: () => transfer() })),
         el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),
         el('div.table-wrap', null, table),
         ...eps.map(letterDetails).filter(Boolean),
@@ -414,5 +632,5 @@ Kanaan.Panels = (function () {
     return c;
   }
 
-  return { open, achievements, progress, letters, teacher, about, tools, share };
+  return { open, achievements, progress, letters, teacher, about, tools, share, transfer };
 })();
