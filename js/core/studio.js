@@ -136,6 +136,7 @@ Kanaan.Studio = (function () {
     async function begin() {
       if (starting) return;
       starting = true;
+      dismissHint();
       dropWaiter();
       Kanaan.Sound.unlock();
       Kanaan.Sound.stop();
@@ -160,6 +161,34 @@ Kanaan.Studio = (function () {
     const rays = el('div.st-rays', { 'aria-hidden': 'true', html:
       '<svg viewBox="0 0 150 75"><g stroke="#FFC94A" stroke-width="9" stroke-linecap="round"><line x1="75" y1="8" x2="75" y2="34"/><line x1="40" y1="16" x2="51" y2="40"/><line x1="110" y1="16" x2="99" y2="40"/><line x1="8" y1="44" x2="28" y2="54"/><line x1="142" y1="44" x2="122" y2="54"/></g></svg>' });
     const startWrap = el('div.st-start-wrap', null, rays, start);
+
+    /* ---------- ترحيب الزيارة الأولى (مرة واحدة على هذا الجهاز) ----------
+       بطاقة صغيرة بجانب زر البدء لا فوقه، وحلقة ضوء هادئة حول الزر.
+       لا صوت إضافي: ترحيب كنعان المسجَّل يكفي. تُغلق بـ ✕ أو بالضغط على «ابدأ الاستماع». */
+    const ONBOARD_KEY = 'kanaan:onboarded';
+    let firstVisit = false;
+    try {
+      firstVisit = !localStorage.getItem(ONBOARD_KEY);
+      if (firstVisit) localStorage.setItem(ONBOARD_KEY, '1');
+    } catch (e) { /* تخزين غير متاح: لا ترحيب أول */ }
+    let hint = null, hintFace = null;
+    const hintArrow = el('span.st-hint-arrow', { 'aria-hidden': 'true' });
+    function dismissHint() {
+      if (!hint) return;
+      hint.remove();
+      hint = null;
+      if (hintFace && hintFace._puppet) hintFace._puppet.destroy();
+      startWrap.classList.remove('is-onboarding');
+    }
+    if (firstVisit) {
+      hintFace = Kanaan.Puppet.avatar(64);
+      hint = el('div.st-hint', { role: 'note', 'aria-label': 'ترحيب من كنعان' },
+        el('span.st-hint-face', { 'aria-hidden': 'true' }, hintFace),
+        el('p.st-hint-text', null, el('b', null, 'أهلًا يا صديقي! 👋'), el('br'), 'اضغط ', el('b', null, '«ابدأ الاستماع»'), ' لنبدأ.'),
+        hintArrow,
+        el('button.st-hint-close', { type: 'button', 'aria-label': 'إغلاق ترحيب كنعان', title: 'إغلاق', onclick: () => { Kanaan.Sound.sfx('tap'); dismissHint(); } }, '✕'));
+      startWrap.classList.add('is-onboarding');
+    }
 
     /* ---------- أزرار المكتب ---------- */
     // أزرار ثانوية هادئة وأصغر: لا تنافس «ابدأ الاستماع»
@@ -298,11 +327,12 @@ Kanaan.Studio = (function () {
         root.classList.toggle('is-mobile', m);
         if (m) {
           top.append(sign, clockWrap);
-          bottom.append(bubbleText, startWrap, nav, controls);
+          if (hint) { hintArrow.textContent = '👇'; bottom.append(bubbleText, hint, startWrap, nav, controls); } else bottom.append(bubbleText, startWrap, nav, controls);
           if (credit) bottom.append(credit);
           navBtns.forEach((b) => b.removeAttribute('style'));
         } else {
           canvas.append(sign, clockWrap, startWrap, nav);
+          if (hint) { hintArrow.textContent = '☝️'; hint.setAttribute('style', `left:940px;top:694px;width:600px`); canvas.append(hint); }
           bubble.prepend(bubbleText);
           navBtns.forEach((b) => b.setAttribute('style', pos(+b.dataset.x, 806, +b.dataset.w, 76)));
           top.replaceChildren();
@@ -332,6 +362,7 @@ Kanaan.Studio = (function () {
       mounted() { layout(); puppet.enter(); },
       greet,
       destroy() {
+        dismissHint();
         dropWaiter();
         cancelAnimationFrame(raf);
         clearInterval(clockTimer);

@@ -266,6 +266,49 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 @keyframes startNudge { 40% { transform: scale(1.035); } }
 .st-start-wrap.is-pressed .st-start { transform: translateY(5px); box-shadow: 0 4px 0 #B86E06; }
 
+/* ترحيب الزيارة الأولى: بطاقة بجانب زر البدء (لا تغطيه) + حلقة ضوء حوله */
+.st-hint {
+  position: absolute; z-index: 2; direction: rtl; box-sizing: border-box;
+  display: flex; align-items: center; gap: 14px; padding: 8px 18px 8px 10px;
+  background: #FFF8EC; color: #2B1A0A; border: 4px solid #F7B32B; border-radius: 26px;
+  box-shadow: 0 8px 18px rgba(0,0,0,.28); font-family: var(--font-ui); font-size: 27px; line-height: 1.35;
+  animation: hintIn .5s ease-out both;
+}
+.st-hint-face .kp-avatar { border-radius: 50%; overflow: hidden; background: #E9D9BF; box-shadow: 0 0 0 3px #F7B32B; }
+.st-hint-face { flex: none; }
+.st-hint-text { margin: 0; flex: 1; }
+.st-hint-text b { color: #1F4E35; }
+.st-hint-arrow { flex: none; font-size: 1.3em; animation: hintPoint 1.4s ease-in-out infinite; }
+.st-hint-close {
+  flex: none; width: max(58px, calc(44px / var(--k, 1))); height: max(58px, calc(44px / var(--k, 1)));
+  border-radius: 50%; border: 3px solid #E2D2B4; background: #fff; color: #4A2A12;
+  font: 800 26px/1 var(--font-ui); cursor: pointer; display: grid; place-items: center;
+}
+.st-hint-close:hover { background: #FFF0CC; }
+.st-hint-close:focus-visible { outline: 6px solid #1F4E35; outline-offset: 3px; }
+.st-start-wrap.is-onboarding .st-start::before {
+  content: ""; position: absolute; inset: -16px; border-radius: 999px; pointer-events: none;
+  border: 7px solid rgba(255,214,99,.85); animation: onboardRing 1.8s ease-out infinite;
+}
+@keyframes onboardRing { 0% { opacity: .9; transform: scale(.97); } 100% { opacity: 0; transform: scale(1.1); } }
+@keyframes hintIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes hintPoint { 50% { transform: translateY(-6px); } }
+.studio.is-mobile .st-hint { position: relative; left: auto !important; top: auto !important; width: auto !important; height: auto !important; margin: 4px 16px 2px; font-size: 1.02rem; gap: 10px; padding: 8px 12px 8px 8px; border-width: 3px; border-radius: 20px; }
+.studio.is-mobile .st-hint-face .kp-avatar { width: 48px !important; height: 48px !important; }
+.studio.is-mobile .st-hint-face .kp-avatar-inner { transform: scale(calc(48 / 310)) !important; }
+.studio.is-mobile .st-hint-close { width: 44px; height: 44px; font-size: 1.1rem; }
+@keyframes hintPointDown { 50% { transform: translateY(5px); } }
+.studio.is-mobile .st-hint-arrow { animation-name: hintPointDown; }
+.studio.is-mobile .st-start-wrap.is-onboarding .st-start { position: relative; left: 0; top: 0; }
+.studio.is-mobile .st-start-wrap.is-onboarding .st-start::before { inset: -10px; border-width: 5px; }
+/* إيقاف الحركة: الحلقة والسهم ثابتان (الإشارة باقية دون حركة) */
+.motion-off .st-hint, .motion-off .st-hint-arrow, .motion-off .studio.is-mobile .st-hint-arrow, .motion-off .st-start-wrap.is-onboarding .st-start::before { animation: none; }
+.motion-off .st-start-wrap.is-onboarding .st-start::before { opacity: .9; }
+@media (prefers-reduced-motion: reduce) {
+  .st-hint, .st-hint-arrow, .studio.is-mobile .st-hint-arrow, .st-start-wrap.is-onboarding .st-start::before { animation: none; }
+  .st-start-wrap.is-onboarding .st-start::before { opacity: .9; }
+}
+
 /* أزرار المكتب الأربعة */
 .st-navbar { position: static; }
 .st-nav {
