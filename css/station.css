@@ -1270,3 +1270,19 @@ body > #site-credit { display: none; }
   .transfer-compare th, .transfer-compare td { padding: 5px 6px; }
 }
 .a11y-contrast .transfer-note, .a11y-contrast .transfer-preview, .a11y-contrast .transfer-msg, .a11y-contrast .transfer-confirm { border-width: 3px; border-color: var(--ink); }
+
+/* ---------- دليل المساندة التربوية ---------- */
+.sg .sg-principles li, .sg .sg-ladder li { margin: 6px 0; }
+.sg .sg-ladder { background: var(--olive-soft); border-radius: 14px; padding: 10px 14px 10px 10px; padding-inline-start: 2em; }
+.sg-item { border: 2px solid var(--line); border-radius: 14px; margin: 8px 0; background: var(--surface); }
+.sg-item[open] { border-color: var(--studio); }
+.sg-item > summary { cursor: pointer; padding: 10px 14px; min-height: 48px; display: flex; align-items: center; gap: 6px; font-weight: 800; color: var(--studio); font-size: 1.08rem; list-style-position: inside; }
+.sg-item > summary::marker { color: var(--ink-soft); }
+.sg-num { white-space: nowrap; }
+.sg-body { padding: 0 14px 10px; border-top: 1px dashed var(--line); }
+.sg-where { background: var(--bg); border-radius: 10px; padding: 8px 10px; margin: 10px 0 4px; }
+.sg-block h5 { margin: 12px 0 4px; font-size: 1rem; color: var(--ink); }
+.sg-block p { margin: 0; }
+.sg-avoid { background: var(--amber-soft); border-inline-start: 5px solid var(--amber-deep); border-radius: 10px; padding: 8px 12px; margin: 12px 0 2px; }
+.sg-closing { margin-top: 16px; font-weight: 700; color: var(--studio); }
+.a11y-contrast .sg-item, .a11y-contrast .sg-item[open] { border-width: 3px; border-color: var(--ink); }

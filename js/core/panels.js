@@ -250,9 +250,47 @@ Kanaan.Panels = (function () {
         item('♿', 'إمكانية الوصول', 'كبّروا النص ووضّحوا الألوان وأوقفوا الحركة لراحة عين الطفل.', () => Kanaan.A11y.open()),
         sfx,
         item('📖', 'دليل المعلم', 'تابعوا تقدّم الطفل، واستمعوا إلى تسجيلات نطقه، واعرفوا خطوات كل حرف.', () => teacher()),
+        item('🤝', 'دليل المساندة التربوية', 'كيف تساندون الطفل في كل مرحلة دون أن تأخذوا مكانه، ومتى تسحبون المساعدة.', () => support()),
         item('💾', 'نقل التقدّم بين الأجهزة', 'احفظوا تقدّم الطفل في ملف، واستعيدوه على هاتف أو حاسوب آخر. التسجيلات لا تنتقل.', () => transfer()),
         item('ℹ️', 'عن محطة كنعان', 'رسالة المشروع، وكيف يتعلّم الطفل فيه، وفريقه العلمي.', () => about()),
         item('📲', 'شارك المحطة', 'رمز QR ورابط لفتح المحطة على هاتف آخر أو عرضها على زملائكم.', () => share())));
+  }
+
+
+  /* ---------- دليل المساندة التربوية (محتواه في js/data/support-guide.js) ---------- */
+  function support() {
+    const G = Kanaan.SupportGuide;
+    const { button } = Kanaan.UI;
+    const block = (title, items, tag = 'ul') => el('div.sg-block', null, el('h5', null, title), el(tag, null, items.map((t) => el('li', null, t))));
+    const stage = (s) => el('details.sg-item', { id: `sg-stage-${s.key}` },
+      el('summary', null, el('span.sg-num', { 'aria-hidden': 'true' }, `${s.icon} ${digits(s.n)}`), el('span.sr-only', null, `المرحلة ${digits(s.n)}: `), ` ${s.label}`),
+      el('div.sg-body', null,
+        el('p.sg-where', null, el('b', null, '📍 في الشاشة: '), s.where),
+        el('div.sg-block', null, el('h5', null, 'المهارة المستهدفة'), el('p', null, s.skill)),
+        block('ما قد تلاحظه', s.observe),
+        block('أسباب تعليمية محتملة', s.causes),
+        block('المساندة المتدرجة (ابدأ بالأولى)', s.support, 'ol'),
+        block('سحب المساعدة تدريجيًا', s.fade)));
+    const situation = (x) => el('details.sg-item', { id: `sg-case-${x.id}` },
+      el('summary', null, el('span.sg-num', { 'aria-hidden': 'true' }, x.icon), ` ${x.title}`),
+      el('div.sg-body', null,
+        el('div.sg-block', null, el('h5', null, 'ما قد تلاحظه'), el('p', null, x.observe)),
+        block('ماذا تفعل', x.do, 'ol'),
+        el('p.sg-avoid', null, el('b', null, 'تجنّب: '), x.avoid)));
+    open('support', '🤝 دليل المساندة التربوية', { actions: [button('دليل المعلم', { variant: 'secondary', icon: '📖', onClick: () => teacher() })] },
+      el('div.guide.sg', null,
+        ...G.intro.map((t) => el('p', null, t)),
+        el('h3', null, 'قبل أن تساعد'),
+        el('ul.sg-principles', null, G.principles.map((x) => el('li', null, el('b', null, `${x.title}: `), x.text))),
+        el('h3', null, 'درجات المساندة'),
+        el('p', null, 'ابدأ من الدرجة الأولى، ولا تنتقل إلى التالية إلا إذا احتاج الطفل. وعند سحب المساعدة ارجع بالترتيب العكسي.'),
+        el('ol.sg-ladder', null, G.ladder.map((t) => el('li', null, t))),
+        el('h3', null, 'المراحل السبع'),
+        el('p.footnote', null, 'اضغط على المرحلة لفتحها. الأسماء كما يراها الطفل في شريط «رحلتي».'),
+        ...G.stages.map(stage),
+        el('h3', null, 'حالات خاصة'),
+        ...G.situations.map(situation),
+        el('p.sg-closing', null, '🌱 ', G.closing)));
   }
 
   /* ---------- نقل التقدّم بين الأجهزة (ملف منقّى؛ التسجيلات لا تنتقل) ---------- */
@@ -538,6 +576,8 @@ Kanaan.Panels = (function () {
           el('li', null, el('b', null, 'أبني: '), 'يركّب الكلمة من حروفها، ثم تظهر صورتها (الصورة مكافأة معنى، لا تلميح).'),
           el('li', null, el('b', null, 'أكتب: '), 'ثلاثة مستويات: أتتبّع (مسار منقّط ونقطة بداية وسهم) ← أُكمل (نقاط أقل) ← أكتب (دون مسار).'),
           el('li', null, el('b', null, 'أوظّف: '), 'يحدد موضع الصوت في الكلمة، ثم يميّزه في كلمات جديدة تُسمع قبل أن تُرى.')),
+        el('div.row', null, Kanaan.UI.button('دليل المساندة التربوية', { variant: 'secondary', icon: '🤝', onClick: () => support() })),
+        el('p.footnote', null, 'كيف تساند الطفل في كل مرحلة دون أن تأخذ مكانه: ما قد تلاحظه، وخطوات المساندة، ومتى تسحبها.'),
         el('h3', null, 'نصائح للاستخدام'),
         el('ul', null,
           el('li', null, 'استخدم سماعات أو مكانًا هادئًا: التمييز السمعي يتأثر بالضجيج.'),
@@ -632,5 +672,5 @@ Kanaan.Panels = (function () {
     return c;
   }
 
-  return { open, achievements, progress, letters, teacher, about, tools, share, transfer };
+  return { open, achievements, progress, letters, teacher, about, tools, share, transfer, support };
 })();
