@@ -190,7 +190,7 @@ Kanaan.UI.registerScreen({
             el('p.result-tip', null, `انطق «${ep.sound.label}» بصوت عالٍ أمام معلّمك أو أحد أفراد أسرتك، ثم اضغط الزر.`))),
         el('div.row.row--center', null,
           modelBtn(),
-          denied ? button('حاول مرة أخرى', { variant: 'secondary', icon: '🎙️', onClick: startRec }) : null,
+          denied ? button('جرّب الميكروفون مرة أخرى', { variant: 'secondary', icon: '🎙️', onClick: startRec }) : null,
           button('نطقتُ الصوت', {
             icon: '✔',
             onClick: () => { Kanaan.Progress.pronunciation(ep.id, { mode: 'self-report', level: 'self-report' }); next(); }

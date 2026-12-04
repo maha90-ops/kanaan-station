@@ -286,7 +286,7 @@ Kanaan.UI.registerScreen({
       });
       paintTabs();
       after.replaceChildren(
-        button('حاول مرة أخرى', { variant: 'secondary', icon: '↻', onClick: () => { clearInk(); fbSlot.replaceChildren(); tipSlot.textContent = ''; after.replaceChildren(); } }),
+        button('اكتب مرة أخرى', { variant: 'secondary', icon: '↻', onClick: () => { clearInk(); fbSlot.replaceChildren(); tipSlot.textContent = ''; after.replaceChildren(); } }),
         level < 2
           ? button(`المستوى التالي: ${LEVELS[level + 1].label}`, { icon: '←', onClick: () => goLevel(level + 1) })
           : null);
