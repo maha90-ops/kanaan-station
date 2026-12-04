@@ -11,8 +11,9 @@
  */
 Kanaan.ProgressFile = (function () {
   const FORMAT = 'kanaan-station-progress';
-  const VERSION = 1;
-  const MAX_BYTES = 200 * 1024;
+  // الإصدار ٢: يضيف أرشيف الجولات (history) ورقم الجولة. ملفات الإصدار ١ تُقبل كما هي (بلا أرشيف).
+  const VERSION = 2;
+  const MAX_BYTES = 1024 * 1024;   // الحدّ نفسه في الواجهة (panels.js تقرأه من هنا)
   const MIN_T = Date.UTC(2024, 0, 1), MAX_T = Date.UTC(2100, 0, 1);
 
   /* ---------- أنواع الحقول ---------- */
@@ -47,7 +48,12 @@ Kanaan.ProgressFile = (function () {
     transfer: { ...BASE, channelsHeard: T.n },
     review: { ...BASE, letter: T.s4 }
   };
-  const EPISODE = { startedAt: T.iso, completedAt: T.iso, runs: T.n, everCompleted: T.b };
+  const EPISODE = { startedAt: T.iso, completedAt: T.iso, runs: T.n, everCompleted: T.b, run: T.n, opened: T.b };
+  const STAGES = T.oneOf('listen', 'discriminate', 'discover', 'speak', 'build', 'write', 'apply');
+  const RUN = {
+    run: T.n, startedAt: T.iso, endedAt: T.iso, completedAt: T.iso,
+    status: T.oneOf('completed', 'incomplete'), stages: T.listOf(STAGES, 7)
+  };
 
   class Invalid extends Error { constructor(reason, message) { super(message); this.reason = reason; } }
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -115,18 +121,31 @@ Kanaan.ProgressFile = (function () {
     const checkId = (id) => { if (!ids.has(id)) throw new Invalid('unknown-letter', 'الملف يحتوي على حرف غير موجود في هذه النسخة من المحطة.'); };
     const out = { episodes: {}, resume: {}, missions: {}, reviewedAt: {}, reviews: {} };
 
-    for (const [id, ep] of Object.entries(data.episodes)) {
-      checkId(id);
-      const e = pick(ep, { ...EPISODE, activities: () => true }, `episodes.${id}`, ignored);
-      const acts = ep.activities === undefined ? {} : ep.activities;
-      if (!isObj(acts)) throw new Invalid('shape', `بيانات غير سليمة في أنشطة ${id}`);
-      e.activities = {};
+    const sanActs = (acts, where) => {
+      if (acts === undefined) return {};
+      if (!isObj(acts)) throw new Invalid('shape', `بيانات غير سليمة في أنشطة ${where}`);
+      const res = {};
       for (const [name, a] of Object.entries(acts)) {
         if (!ACTIVITIES[name]) { ignored.n++; continue; }
         // نفس الشكل الذي ينشئه التطبيق لأي نشاط (attempts/success/firstTry موجودة دائمًا)
-        e.activities[name] = { attempts: 0, success: false, firstTry: null, ...pick(a, ACTIVITIES[name], `${id}.${name}`, ignored) };
+        res[name] = { attempts: 0, success: false, firstTry: null, ...pick(a, ACTIVITIES[name], `${where}.${name}`, ignored) };
       }
+      return res;
+    };
+    for (const [id, ep] of Object.entries(data.episodes)) {
+      checkId(id);
+      const e = pick(ep, { ...EPISODE, activities: () => true, pending: () => true, history: () => true }, `episodes.${id}`, ignored);
+      e.activities = sanActs(ep.activities, id);
+      if (ep.pending !== undefined) e.pending = sanActs(ep.pending, `${id}.pending`);
+      const hist = ep.history === undefined ? [] : ep.history;
+      if (!Array.isArray(hist) || hist.length > 5000) throw new Invalid('shape', `أرشيف جولات غير سليم في ${id}`);
+      e.history = hist.map((h, i) => {
+        const r = pick(h, { ...RUN, activities: () => true }, `${id}.history.${i}`, ignored);
+        r.activities = sanActs(h.activities, `${id}.history.${i}`);
+        return r;
+      });
       out.episodes[id] = { startedAt: null, completedAt: null, runs: 0, ...e };
+      if (!Number.isInteger(out.episodes[id].run)) out.episodes[id].run = out.episodes[id].runs;
     }
     const screens = knownScreens();
     const section = (name, fn) => {
@@ -186,6 +205,8 @@ Kanaan.ProgressFile = (function () {
   function summarize(d) {
     const eps = Kanaan.Episodes.list();
     const done = [], learning = [];
+    let archived = 0;
+    Object.values(d.episodes || {}).forEach((e) => { archived += (e.history || []).length; });
     eps.forEach((ep) => {
       const e = (d.episodes || {})[ep.id];
       if (!e) return;
@@ -194,7 +215,7 @@ Kanaan.ProgressFile = (function () {
       if (!e.completedAt && (stages > 0 || (d.resume || {})[ep.id])) learning.push({ id: ep.id, letter: ep.letter, stages });
     });
     const groups = Kanaan.Curriculum.groups.filter((g) => g.letters.length && g.letters.every((id) => done.includes(id))).map((g) => g.id);
-    return { done, letters: done.map((id) => Kanaan.Episodes.get(id).letter), learning, groups, last: lastActivity(d) };
+    return { done, letters: done.map((id) => Kanaan.Episodes.get(id).letter), learning, groups, last: lastActivity(d), archived };
   }
 
   function compare(cur, inc) {
@@ -217,5 +238,5 @@ Kanaan.ProgressFile = (function () {
     return { current: a, incoming: b, gained, lost, stageChanges, relation, older };
   }
 
-  return { FORMAT, VERSION, build, fileName, validate, summarize, compare, fnv1a };
+  return { FORMAT, VERSION, MAX_BYTES, build, fileName, validate, summarize, compare, fnv1a };
 })();

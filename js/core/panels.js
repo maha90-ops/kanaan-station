@@ -312,7 +312,7 @@ Kanaan.Panels = (function () {
 
   function transferNote() {
     return el('div.transfer-note', { role: 'note' },
-      el('p', null, el('span', { 'aria-hidden': 'true' }, '🎙️ '), el('b', null, 'التسجيلات الصوتية لا تنتقل مع الملف.')),
+      el('p', null, el('span', { 'aria-hidden': 'true' }, '🎙️ '), el('b', null, 'التسجيلات الصوتية لا تنتقل مع الملف؛ تبقى على الجهاز الأصلي.')),
       el('p', null, 'تبقى تسجيلات كل جهاز عليه كما هي، ولا يُحذف أي تسجيل تلقائيًا.'),
       el('p.footnote', null, 'ولا يحتوي الملف على اسم الطفل ولا ملاحظات المعلّم المكتوبة.'));
   }
@@ -353,7 +353,7 @@ Kanaan.Panels = (function () {
       if (!f) return;
       preview.replaceChildren(el('p.footnote', null, 'جارٍ فحص الملف…'));
       let v;
-      if (f.size > 262144) v = { ok: false, message: 'الملف أكبر من أن يكون ملف تقدّم لمحطة كنعان.' };
+      if (f.size > PF.MAX_BYTES) v = { ok: false, message: 'الملف أكبر من أن يكون ملف تقدّم لمحطة كنعان.' };
       else {
         let text = '';
         try { text = await f.text(); } catch (e) { text = ''; }
@@ -402,11 +402,13 @@ Kanaan.Panels = (function () {
           el('tbody', null,
             el('tr', null, el('th', { scope: 'row' }, 'الحروف المكتملة'), el('td', null, cur.done), el('td', null, inc.done)),
             el('tr', null, el('th', { scope: 'row' }, 'قيد التعلّم'), el('td', null, cur.learning), el('td', null, inc.learning)),
+            el('tr', null, el('th', { scope: 'row' }, 'جولات سابقة مؤرشفة'), el('td', null, digits(c.current.archived)), el('td', null, digits(c.incoming.archived))),
             el('tr', null, el('th', { scope: 'row' }, 'آخر نشاط'), el('td', null, timeAr(c.current.last)), el('td', null, timeAr(c.incoming.last)))))),
         el('p.footnote', null, `حُفظ الملف في: ${timeAr(Date.parse(v.exportedAt))}`),
         el('h5', null, 'ماذا سيتغيّر؟'),
         el('ul.transfer-changes', null, changes),
         c.older ? el('p.transfer-warn', null, '⚠ هذا الملف أقدم من آخر نشاط على هذا الجهاز.') : null,
+        c.current.archived > c.incoming.archived ? el('p.transfer-warn', null, `⚠ على هذا الجهاز ${digits(c.current.archived)} جولة سابقة مؤرشفة، وفي الملف ${digits(c.incoming.archived)}. ما ليس في الملف يبقى في النسخة الاحتياطية، ويمكنك التراجع بعد الاستبدال.`) : null,
         el('p.transfer-warn', null, el('span', { 'aria-hidden': 'true' }, '🎙️ '),
           recs > 0 ? `على هذا الجهاز ${recsN(recs)} بصوت طفل. التسجيلات تبقى كما هي بعد الاستبدال، وقد تكون لطفل آخر. يمكنك حذفها منفصلةً من قسم «تسجيلات هذا الجهاز» أدناه.`
             : 'التسجيلات الصوتية لا تنتقل مع الملف؛ سيسجّل الطفل صوته من جديد على هذا الجهاز.'),
@@ -510,17 +512,20 @@ Kanaan.Panels = (function () {
   });
 
   /** تفاصيل حرف واحد للمعلّم (كانت في شاشة النجاح؛ صارت هنا بعيدًا عن شاشة الطفل) */
-  function letterDetails(ep) {
-    const rec = Kanaan.Progress.get(ep.id).activities;
+  const STAGE_AR = { listen: 'أستمع', discriminate: 'أميّز', discover: 'أكتشف', speak: 'أنطق', build: 'أبني', write: 'أكتب', apply: 'أوظّف' };
+
+  /** جدول جولة واحدة (الحالية أو مؤرشفة). withReview: حكم المعلّم يخصّ التسجيل الحالي فقط */
+  function runTable(rec, epId, withReview) {
     const yesNo = (v) => (v ? 'نعم' : 'لا');
     const p = rec.pronunciation;
     const pronNote = () => {
       if (!p) return '';
       if (p.mode === 'self-report') return 'نطق أمام الكبير (دون ميكروفون)';
-      const self = (p.self || []).slice(-1)[0];
-      const R = Kanaan.Progress.reviewOf(ep.id);
+      const selfs = (p.self || []).map((x) => (x === 'yes' ? 'مثل النموذج' : 'أعاد')).join('، ');
+      const R = withReview ? Kanaan.Progress.reviewOf(epId) : null;
       const rv = R?.verdict ? ` · المعلّم: ${R.verdict === 'ok' ? '✓ نطق صحيح' : '🔄 يحتاج إلى تدريب'}` : '';
-      return `سُجّل الصوت${self ? ` · رأي الطفل: ${self === 'yes' ? 'مثل النموذج' : 'أعاد المحاولة'}` : ''}${rv}`;
+      const silent = (p.levels || []).filter((l) => l === 'silent').length;
+      return `${p.completed ? 'سُجّل الصوت' : 'لم يصل صوت'}${silent ? ` · صامت ${digits(silent)}` : ''}${selfs ? ` · رأي الطفل: ${selfs}` : ''}${rv}`;
     };
     const row = (label, a, extra = '') => el('tr', null,
       el('th', { scope: 'row' }, label),
@@ -528,21 +533,51 @@ Kanaan.Panels = (function () {
       el('td', null, a && a.attempts != null ? digits(a.attempts) : '—'),
       el('td', null, a && a.firstTry != null ? yesNo(a.firstTry) : '—'),
       el('td', null, extra));
-    if (!Object.keys(rec).length) return null;
-    return el('details.teacher', null,
-      el('summary', null, `تفاصيل حرف ${ep.letter}`),
-      el('div.table-wrap', null, el('table', null,
-        el('thead', null, el('tr', null, ['النشاط', 'أنجز؟', 'المحاولات', 'من أول مرة؟', 'ملاحظة'].map((h) => el('th', { scope: 'col' }, h)))),
-        el('tbody', null,
-          row('التمييز السمعي', rec.discrimination),
-          row('النطق', p, pronNote()),
-          row('تركيب الكلمة', rec.wordBuilding),
-          row('موضع الصوت', rec.meaning),
-          row('الكتابة', rec.writing, rec.writing?.levels ? Object.entries(rec.writing.levels).map(([k, v]) => `${({ trace: 'أتتبّع', complete: 'أُكمل', free: 'أكتب' })[k]} ${v.pass ? '✔' : '↻'}`).join(' · ') : ''),
-          row('نقل التعلم', rec.transfer, rec.transfer ? `قنوات مسموعة: ${digits(rec.transfer.channelsHeard || 0)}` : ''),
-          rec.review ? row('مراجعة الأرشيف', rec.review, `الحرف ${rec.review.letter}`) : null))));
+    const w = rec.writing;
+    const writeNote = [
+      w?.levels ? Object.entries(w.levels).map(([k, v]) => `${({ trace: 'أتتبّع', complete: 'أُكمل', free: 'أكتب' })[k]} ${v.pass ? '✔' : '↻'}`).join(' · ') : '',
+      w?.mode === 'paper' ? 'على الورقة' : ''
+    ].filter(Boolean).join(' · ');
+    return el('div.table-wrap', null, el('table', null,
+      el('thead', null, el('tr', null, ['النشاط', 'أنجز؟', 'المحاولات', 'من أول مرة؟', 'ملاحظة'].map((h) => el('th', { scope: 'col' }, h)))),
+      el('tbody', null,
+        row('الاستماع', rec.listened, rec.listened ? `مرات الاستماع: ${digits(rec.listened.times || 0)}` : ''),
+        row('التمييز السمعي', rec.discrimination),
+        row('اكتشاف الحرف', rec.revealed),
+        row('النطق', p, pronNote()),
+        row('تركيب الكلمة', rec.wordBuilding),
+        row('الكتابة', w, writeNote),
+        row('أشكال الحرف', rec.forms),
+        row('موضع الصوت', rec.meaning),
+        row('نقل التعلم', rec.transfer, rec.transfer ? `قنوات مسموعة: ${digits(rec.transfer.channelsHeard || 0)}` : ''),
+        rec.review ? row('مراجعة الأرشيف', rec.review, `الحرف ${rec.review.letter}`) : null)));
   }
+  const stagesLine = (stages) => `المراحل: ${digits(stages.length)} من ٧${stages.length ? ` (${stages.map((s) => STAGE_AR[s]).join('، ')})` : ''}`;
 
+  function letterDetails(ep) {
+    const P = Kanaan.Progress;
+    const e = P.get(ep.id);
+    const rec = e.activities || {};
+    const hist = P.history(ep.id);
+    if (!Object.keys(rec).length && !hist.length) return null;
+    const opened = P.isOpened(ep.id);
+    const runNo = e.run || e.runs || 1;
+    const head = opened
+      ? `آخر جولة (رقم ${digits(runNo)}${e.completedAt ? '، مكتملة' : ''}). فُتح الحرف من جديد ولم تبدأ جولة جديدة بعد.`
+      : `الجولة الحالية (رقم ${digits(runNo)})${e.completedAt ? '، مكتملة' : ''}`;
+    const past = hist.slice().reverse().map((h) => el('details.teacher-run', null,
+      el('summary', null, `الجولة ${digits(h.run)} · ${h.status === 'completed' ? 'مكتملة' : 'لم تكتمل'} · ${dateAr(h.startedAt)}${h.endedAt ? ` ← ${dateAr(h.endedAt)}` : ''}`),
+      el('p.footnote', null, stagesLine(h.stages || [])),
+      runTable(h.activities || {}, ep.id, false)));
+    return el('details.teacher', null,
+      el('summary', null, `تفاصيل حرف ${ep.letter}${hist.length ? ` · ${digits(hist.length + 1)} جولات` : ''}`),
+      el('h4', null, head),
+      el('p.footnote', null, `${e.startedAt ? `بدأت: ${dateAr(e.startedAt)} · ` : ''}${stagesLine(P.stagesDone(ep.id))}`),
+      Object.keys(rec).length ? runTable(rec, ep.id, true) : el('p', null, 'لا محاولات في هذه الجولة.'),
+      hist.length ? el('details.teacher-past', null,
+        el('summary', null, `الجولات السابقة (${digits(hist.length)})`),
+        ...past) : null);
+  }
   function teacher() {
     const eps = Kanaan.Episodes.list();
     const reviewAr = { ok: '✓', practice: '🔄' };
@@ -590,7 +625,8 @@ Kanaan.Panels = (function () {
         offlineSection(),
         el('h3', null, 'بيانات هذا الجهاز'),
         el('div.row', null, Kanaan.UI.button('نقل التقدّم إلى جهاز آخر', { variant: 'secondary', icon: '💾', onClick: () => transfer() })),
-        el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات'),
+        Kanaan.Progress.storageError() ? el('p.transfer-warn', { role: 'alert' }, '⚠ تعذّر حفظ آخر تقدّم على هذا الجهاز (قد تكون مساحة التخزين ممتلئة أو التصفّح خاصًا). احفظوا نسخة بزر «نقل التقدّم» ثم حرّروا مساحة في المتصفح.') : null,
+        el('p.footnote', null, '✔ أُنجز · … بدأ ولم ينجح بعد · الرقم = عدد المحاولات · الجدول لآخر جولة؛ الجولات السابقة في تفاصيل كل حرف'),
         el('div.table-wrap', null, table),
         ...eps.map(letterDetails).filter(Boolean),
         el('p.footnote', null, 'زر «مسح التقدّم» في أسفل هذه النافذة دائمًا.')));

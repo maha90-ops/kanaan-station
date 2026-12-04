@@ -13,18 +13,49 @@
  *   listened:       { success, times }        (المرحلة ١)
  *   writing:        { completed, levels: {trace, complete, free}, best }  (المرحلة ٦)
  * }
+ *
+ * الجولات (الإصدار ٢ من التخزين):
+ *   activities هي الجولة الحالية، أو آخر جولة إن لم تبدأ جولة جديدة بعد.
+ *   فتح الحرف لا يمحو شيئًا: يضع opened فقط. أول تفاعل فعلي (محاولة، تسجيل، بدء الكتابة)
+ *   ينقل الجولة السابقة كاملة إلى history ثم يبدأ جولة جديدة رقمها run.
+ *   الاستماع وحده لا يبدأ جولة: يُحفظ في pending ويُضمّ إلى الجولة الجديدة حين تبدأ.
+ *   history لا يُحذف منه شيء أبدًا.
  */
 Kanaan.Progress = (function () {
   const KEY = 'kanaan-station:v1';
   const BACKUP_KEY = 'kanaan-station:backup';   // نسخة التقدّم قبل آخر استعادة من ملف (للتراجع مرة واحدة)
-  let memory = { version: 1, episodes: {} }; // نسخة في الذاكرة إن تعذر التخزين
+  let memory = { version: 2, episodes: {} }; // نسخة في الذاكرة إن تعذر التخزين
   // بعد الاستعادة أو التراجع: لا حفظ من هذه النسخة القديمة من الصفحة حتى يُعاد تحميلها
   let locked = false;
+
+  const MIGRATE_BACKUP_KEY = 'kanaan-station:pre-v2';  // نسخة التقدّم كما كان قبل ترحيله إلى الإصدار ٢ (لا تُحذف)
+  let storageError = null;                               // آخر فشل في الحفظ (امتلاء المساحة مثلًا): يُعرض للمعلّم
+
+  /** ترحيل إلى الإصدار ٢: يضيف رقم الجولة وأرشيفًا فارغًا، دون حذف أو تغيير أي بيانات قائمة */
+  function migrate(m) {
+    if (!m || typeof m !== 'object') return m;
+    m.episodes = m.episodes || {};
+    Object.values(m.episodes).forEach((e) => {
+      if (!e || typeof e !== 'object') return;
+      if (!Array.isArray(e.history)) e.history = [];
+      if (!Number.isInteger(e.run)) e.run = e.runs || 0;
+    });
+    m.version = 2;
+    return m;
+  }
 
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) memory = JSON.parse(raw);
+      if (raw) {
+        memory = JSON.parse(raw);
+        if (memory.version !== 2) {
+          // نسخة احتياطية مرة واحدة قبل الترحيل، ثم الترحيل
+          try { if (localStorage.getItem(MIGRATE_BACKUP_KEY) === null) localStorage.setItem(MIGRATE_BACKUP_KEY, raw); } catch (e) { /* تجاهل */ }
+          migrate(memory);
+          save();
+        }
+      } else memory = { version: 2, episodes: {} };
     } catch (e) { /* تخزين غير متاح: نعمل من الذاكرة */ }
     return memory;
   }
@@ -37,7 +68,14 @@ Kanaan.Progress = (function () {
   });
   function save() {
     if (locked) return;
-    try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) { /* تجاهل */ }
+    try {
+      localStorage.setItem(KEY, JSON.stringify(memory));
+      if (storageError) { storageError = null; document.dispatchEvent(new CustomEvent('kanaan:storage', { detail: { ok: true } })); }
+    } catch (e) {
+      // لا نتجاهل الفشل بصمت: يُبلَّغ المعلّم (لوحة التقدّم ودليل المعلّم)
+      storageError = { at: Date.now(), name: e && e.name };
+      document.dispatchEvent(new CustomEvent('kanaan:storage', { detail: { ok: false, name: e && e.name } }));
+    }
   }
   const clone = (x) => JSON.parse(JSON.stringify(x));
 
@@ -58,13 +96,46 @@ Kanaan.Progress = (function () {
 
   function episode(id) {
     if (!memory.episodes[id]) {
-      memory.episodes[id] = { startedAt: null, completedAt: null, runs: 0, activities: {} };
+      memory.episodes[id] = { startedAt: null, completedAt: null, runs: 0, run: 0, activities: {}, history: [] };
     }
-    return memory.episodes[id];
+    const e = memory.episodes[id];
+    if (!Array.isArray(e.history)) e.history = [];
+    return e;
+  }
+
+  const hasContent = (e) => !!(e.completedAt || Object.keys(e.activities || {}).length);
+
+  /**
+   * أول تفاعل فعلي بعد فتح الحرف: تُؤرشف الجولة السابقة كاملة، ثم تبدأ جولة جديدة.
+   * لا يفعل شيئًا إن لم يُفتح الحرف من جديد (الجولة جارية أو استئناف).
+   */
+  function ensureRun(epId) {
+    const e = episode(epId);
+    if (!e.opened && e.runs > 0) return e;
+    if (e.runs > 0 && hasContent(e)) {
+      const now = new Date().toISOString();
+      e.history.push({
+        run: e.run || e.runs,
+        startedAt: e.startedAt || null,
+        endedAt: e.completedAt || now,
+        completedAt: e.completedAt || null,
+        status: e.completedAt ? 'completed' : 'incomplete',
+        activities: clone(e.activities || {}),
+        stages: stagesFrom(e.activities)
+      });
+    }
+    e.runs = (e.runs || 0) + 1;
+    e.run = e.runs;
+    e.startedAt = new Date().toISOString();
+    e.completedAt = null;
+    e.activities = e.pending ? clone(e.pending) : {};
+    delete e.pending;
+    delete e.opened;
+    return e;
   }
 
   function activity(epId, name) {
-    const ep = episode(epId);
+    const ep = ensureRun(epId);
     if (!ep.activities[name]) ep.activities[name] = { attempts: 0, success: false, firstTry: null };
     return ep.activities[name];
   }
@@ -88,15 +159,24 @@ Kanaan.Progress = (function () {
       delete memory.resume[epId]; save();
     },
 
-    /** بداية جولة جديدة في الحلقة (تصفير المحاولات مع الإبقاء على عدد الجولات) */
+    /**
+     * فُتح الحرف من البداية (لا استئناف). لا يُمحى شيء: تبقى الجولة السابقة كما هي
+     * حتى أول تفاعل فعلي، وعندها تُؤرشف وتبدأ جولة جديدة (ensureRun).
+     */
     start(epId) {
       const ep = episode(epId);
-      ep.runs += 1;
-      ep.startedAt = new Date().toISOString();
-      ep.completedAt = null;
-      ep.activities = {};
+      if (ep.opened) return;
+      ep.opened = true;
       save();
     },
+    /** بدء تفاعل فعلي دون تسجيل محاولة (مثل أول خط في الكتابة) */
+    touch(epId) {
+      const e = episode(epId);
+      if (!e.opened && e.runs > 0) return;
+      ensureRun(epId); save();
+    },
+    /** هل فُتح الحرف ولم تبدأ جولته الجديدة بعد؟ */
+    isOpened: (epId) => !!(memory.episodes[epId] && memory.episodes[epId].opened),
 
     /** تسجيل محاولة في نشاط اختيار/تركيب */
     attempt(epId, name, success, extra) {
@@ -141,7 +221,20 @@ Kanaan.Progress = (function () {
     },
     reviewOf: (epId) => (memory.reviews || {})[epId] || null,
 
-    patch(epId, name, data) { Object.assign(activity(epId, name), data); save(); },
+    /**
+     * passive: استماع فقط (لا يبدأ جولة جديدة). إن كان الحرف مفتوحًا ولم تبدأ جولته بعد،
+     * يُحفظ في pending ويُضمّ إلى الجولة الجديدة حين تبدأ؛ ولا يلمس الجولة السابقة.
+     */
+    patch(epId, name, data, opts) {
+      const e = episode(epId);
+      if (opts && opts.passive && (e.opened || !e.runs)) {
+        e.pending = e.pending || {};
+        e.pending[name] = Object.assign(e.pending[name] || { attempts: 0, success: false, firstTry: null }, data);
+        save();
+        return;
+      }
+      Object.assign(activity(epId, name), data); save();
+    },
 
     complete(epId) {
       const ep = episode(epId);
@@ -184,8 +277,16 @@ Kanaan.Progress = (function () {
 
     get(epId) { return episode(epId); },
 
-    /** مراحل رحلة التعلم المكتملة (٧ مراحل) */
+    /** مراحل رحلة التعلم المكتملة (٧ مراحل) في آخر جولة (الحالية، أو السابقة إن لم تبدأ جديدة) */
     stagesDone(epId) { return stagesFrom(episode(epId).activities); },
+    /** مراحل الجولة التي يعيشها الطفل الآن: بعد فتح حرف مكتمل تبدأ من الصفر (لا تُعرض مراحل الجولة السابقة) */
+    currentStages(epId) {
+      const e = episode(epId);
+      return stagesFrom(e.opened ? (e.pending || {}) : e.activities);
+    },
+    /** الجولات السابقة (الأقدم أولًا)، نسخة للقراءة */
+    history: (epId) => clone(episode(epId).history || []),
+    storageError: () => storageError,
     stagesFrom,
 
     /* ---------- نقل التقدّم بين الأجهزة ----------
@@ -193,8 +294,10 @@ Kanaan.Progress = (function () {
      * وقياسات الصوت (lastMetrics)، والتسجيلات (ليست هنا أصلًا: في IndexedDB). */
     snapshot() {
       const m = clone(memory);
+      const strip = (acts) => { if (acts && acts.pronunciation) delete acts.pronunciation.lastMetrics; };
       Object.values(m.episodes || {}).forEach((e) => {
-        if (e.activities && e.activities.pronunciation) delete e.activities.pronunciation.lastMetrics;
+        strip(e.activities); strip(e.pending);
+        (e.history || []).forEach((h) => strip(h.activities));
       });
       const reviews = {};
       Object.entries(m.reviews || {}).forEach(([id, r]) => { reviews[id] = { verdict: r.verdict ?? null, at: r.at }; });
@@ -211,7 +314,7 @@ Kanaan.Progress = (function () {
       if (locked) return { ok: false, reason: 'locked' };
       const backup = { format: 'kanaan-station-backup', savedAt: Date.now(), fileExportedAt: info.exportedAt || null, data: clone(memory) };
       const next = {
-        version: 1,
+        version: 2,
         episodes: clone(clean.episodes || {}), resume: clone(clean.resume || {}), missions: clone(clean.missions || {}),
         reviewedAt: clone(clean.reviewedAt || {}), reviews: clone(clean.reviews || {})
       };
@@ -222,7 +325,7 @@ Kanaan.Progress = (function () {
       try {
         localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
         if (localStorage.getItem(BACKUP_KEY) !== JSON.stringify(backup)) throw new Error('backup');
-        localStorage.setItem(KEY, JSON.stringify(next));
+        localStorage.setItem(KEY, JSON.stringify(migrate(next)));
       } catch (e) {
         // تعذّر الحفظ: التقدّم لم يُلمس (setItem ذرّية)، ونعيد النسخة الاحتياطية السابقة كما كانت
         try {
@@ -231,7 +334,7 @@ Kanaan.Progress = (function () {
         } catch (e2) { /* تجاهل */ }
         return { ok: false, reason: 'storage' };
       }
-      memory = next;
+      memory = migrate(next);
       locked = true;
       return { ok: true };
     },
@@ -259,13 +362,13 @@ Kanaan.Progress = (function () {
         localStorage.setItem(KEY, JSON.stringify(b.data));
         localStorage.removeItem(BACKUP_KEY);
       } catch (e) { return { ok: false, reason: 'storage' }; }
-      memory = b.data;
+      memory = migrate(b.data);
       locked = true;
       return { ok: true };
     },
     isLocked: () => locked,
 
     export: () => JSON.parse(JSON.stringify(memory)),
-    reset() { memory = { version: 1, episodes: {} }; save(); if (Kanaan.Archive) Kanaan.Archive.clear(); }
+    reset() { memory = { version: 2, episodes: {} }; save(); if (Kanaan.Archive) Kanaan.Archive.clear(); }
   };
 })();

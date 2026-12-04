@@ -700,6 +700,10 @@ mark.target { background: transparent; color: var(--amber-deep); text-decoration
 .teacher summary { cursor: pointer; font-weight: 700; }
 .teacher table { width: 100%; border-collapse: collapse; margin: 10px 0; }
 .teacher th, .teacher td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: start; }
+.teacher h4 { margin: 10px 0 2px; font-size: 1rem; color: var(--ink); }
+.teacher-past { margin-top: 8px; }
+.teacher-past > summary, .teacher-run > summary { font-weight: 600; padding: 4px 0; }
+.teacher-run { border-inline-start: 3px solid var(--line); padding-inline-start: 10px; margin: 6px 0; }
 
 /* ---------- على الهواء ---------- */
 .onair-sign {

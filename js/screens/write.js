@@ -148,6 +148,7 @@ Kanaan.UI.registerScreen({
 
     canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      Kanaan.Progress.touch(ep.id);   // بدء الكتابة تفاعل فعلي: يبدأ جولة جديدة إن فُتح حرف مكتمل
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* بعض المتصفحات/الأحداث لا تدعم الالتقاط */ }
       if (checked) { clearInk(); fbSlot.replaceChildren(); tipSlot.textContent = ''; }
       drawing = [toLocal(e)];
