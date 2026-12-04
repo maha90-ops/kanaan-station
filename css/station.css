@@ -1029,13 +1029,15 @@ body.kanaan-talking #stage [data-answers] { opacity: .5; pointer-events: none; c
 .credit-mark { color: var(--pal-red); font-size: .7em; margin-inline-end: 6px; vertical-align: .15em; }
 .credit-role { font-weight: 600; margin-inline-end: 4px; }
 .credit-name { font-weight: 800; color: var(--studio); }
-/* لا يظهر في شاشات التعلّم: فقط في الاستوديو ونافذة «عن المحطة» (نسخ منه) */
+/* لا يظهر في شاشات التعلّم: فقط في الاستوديو ونافذة «عن محطة كنعان» (نسخ منه) */
 body > #site-credit { display: none; }
 /* الاستوديو: على الخلفية الداكنة أسفل المشهد */
 .site-credit--studio { border-top-color: rgba(255,240,210,.25); color: rgba(255,244,222,.8); margin-top: 0; padding: 10px 16px 4px; font-size: .92rem; }
 .site-credit--studio .credit-name { color: #FFF4DE; }
 .site-credit--studio .credit-mark { color: var(--wave); }
-/* نافذة «عن المحطة» */
+/* بطاقة «عن محطة كنعان» */
+.about-mission { background: rgba(242,178,51,.14); border-inline-start: 5px solid var(--amber, #F2B233); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+.about-card .site-credit--about { margin-top: 4px; border-top: 0; padding-top: 0 !important; }
 .site-credit--about { border-top: 2px solid var(--line); margin-top: 14px; padding: 12px 0 0 !important; justify-content: flex-start; flex-direction: column; align-items: flex-start; font-size: 1rem; }
 @media (max-width: 640px) {
   .site-credit { flex-direction: column; gap: 0; font-size: .82rem; }
