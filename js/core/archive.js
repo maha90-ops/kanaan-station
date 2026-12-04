@@ -47,6 +47,8 @@ Kanaan.Archive = (function () {
       URL.revokeObjectURL(url);
       return true;
     },
-    clear: () => tx('readwrite', (s) => s.clear())
+    clear: () => tx('readwrite', (s) => s.clear()),
+    /** عدد التسجيلات المحفوظة على هذا الجهاز (لا تنتقل مع ملف التقدّم) — null إن تعذّر الوصول */
+    count: () => tx('readonly', (s) => s.count())
   };
 })();

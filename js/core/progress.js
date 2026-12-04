@@ -16,7 +16,10 @@
  */
 Kanaan.Progress = (function () {
   const KEY = 'kanaan-station:v1';
+  const BACKUP_KEY = 'kanaan-station:backup';   // نسخة التقدّم قبل آخر استعادة من ملف (للتراجع مرة واحدة)
   let memory = { version: 1, episodes: {} }; // نسخة في الذاكرة إن تعذر التخزين
+  // بعد الاستعادة أو التراجع: لا حفظ من هذه النسخة القديمة من الصفحة حتى يُعاد تحميلها
+  let locked = false;
 
   function load() {
     try {
@@ -26,7 +29,23 @@ Kanaan.Progress = (function () {
     return memory;
   }
   function save() {
+    if (locked) return;
     try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (e) { /* تجاهل */ }
+  }
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+
+  /** المراحل السبع المكتملة من سجل أنشطة حلقة (دالة صرفة: تستعملها أيضًا معاينة ملف التقدّم) */
+  function stagesFrom(a) {
+    a = a || {};
+    const done = [];
+    if (a.listened?.success) done.push('listen');
+    if (a.discrimination?.success) done.push('discriminate');
+    if (a.revealed?.success) done.push('discover');
+    if (a.pronunciation?.completed) done.push('speak');
+    if (a.wordBuilding?.success) done.push('build');
+    if (a.writing?.completed) done.push('write');
+    if (a.transfer?.success) done.push('apply');
+    return done;
   }
   load();
 
@@ -159,18 +178,85 @@ Kanaan.Progress = (function () {
     get(epId) { return episode(epId); },
 
     /** مراحل رحلة التعلم المكتملة (٧ مراحل) */
-    stagesDone(epId) {
-      const a = episode(epId).activities;
-      const done = [];
-      if (a.listened?.success) done.push('listen');
-      if (a.discrimination?.success) done.push('discriminate');
-      if (a.revealed?.success) done.push('discover');
-      if (a.pronunciation?.completed) done.push('speak');
-      if (a.wordBuilding?.success) done.push('build');
-      if (a.writing?.completed) done.push('write');
-      if (a.transfer?.success) done.push('apply');
-      return done;
+    stagesDone(epId) { return stagesFrom(episode(epId).activities); },
+    stagesFrom,
+
+    /* ---------- نقل التقدّم بين الأجهزة ----------
+     * snapshot: بيانات التعلّم فقط، دون: اسم الطفل وصيغة الشهادة (settings)، وملاحظات المعلّمة النصية،
+     * وقياسات الصوت (lastMetrics)، والتسجيلات (ليست هنا أصلًا: في IndexedDB). */
+    snapshot() {
+      const m = clone(memory);
+      Object.values(m.episodes || {}).forEach((e) => {
+        if (e.activities && e.activities.pronunciation) delete e.activities.pronunciation.lastMetrics;
+      });
+      const reviews = {};
+      Object.entries(m.reviews || {}).forEach(([id, r]) => { reviews[id] = { verdict: r.verdict ?? null, at: r.at }; });
+      return { episodes: m.episodes || {}, resume: m.resume || {}, missions: m.missions || {}, reviewedAt: m.reviewedAt || {}, reviews };
     },
+
+    /**
+     * يستبدل التقدّم ببيانات نظيفة (تحقّق منها Kanaan.ProgressFile مسبقًا).
+     * يحفظ أولًا نسخة كاملة من التقدّم الحالي للتراجع؛ إن تعذّر حفظها لا يتغيّر شيء.
+     * تبقى إعدادات الجهاز (نقطة الاستراحة)، ويُمسح اسم الطفل وصيغة الشهادة لأنهما يخصّان الطفل السابق
+     * (محفوظان في النسخة الاحتياطية). بعدها تُقفل الصفحة عن الحفظ حتى يُعاد تحميلها.
+     */
+    restore(clean, info = {}) {
+      if (locked) return { ok: false, reason: 'locked' };
+      const backup = { format: 'kanaan-station-backup', savedAt: Date.now(), fileExportedAt: info.exportedAt || null, data: clone(memory) };
+      const next = {
+        version: 1,
+        episodes: clone(clean.episodes || {}), resume: clone(clean.resume || {}), missions: clone(clean.missions || {}),
+        reviewedAt: clone(clean.reviewedAt || {}), reviews: clone(clean.reviews || {})
+      };
+      const rest = memory.settings && memory.settings.rest;
+      if (rest != null) next.settings = { rest };
+      let prevBackup = null;
+      try { prevBackup = localStorage.getItem(BACKUP_KEY); } catch (e) { return { ok: false, reason: 'storage' }; }
+      try {
+        localStorage.setItem(BACKUP_KEY, JSON.stringify(backup));
+        if (localStorage.getItem(BACKUP_KEY) !== JSON.stringify(backup)) throw new Error('backup');
+        localStorage.setItem(KEY, JSON.stringify(next));
+      } catch (e) {
+        // تعذّر الحفظ: التقدّم لم يُلمس (setItem ذرّية)، ونعيد النسخة الاحتياطية السابقة كما كانت
+        try {
+          if (prevBackup === null) localStorage.removeItem(BACKUP_KEY);
+          else localStorage.setItem(BACKUP_KEY, prevBackup);
+        } catch (e2) { /* تجاهل */ }
+        return { ok: false, reason: 'storage' };
+      }
+      memory = next;
+      locked = true;
+      return { ok: true };
+    },
+
+    /** النسخة الاحتياطية من آخر استعادة (إن وُجدت): { savedAt, fileExportedAt, summary } */
+    backupInfo() {
+      try {
+        const b = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null');
+        if (!b || b.format !== 'kanaan-station-backup' || !b.data || typeof b.data.episodes !== 'object') return null;
+        const done = Object.keys(b.data.episodes).filter((id) => b.data.episodes[id] && b.data.episodes[id].everCompleted);
+        return { savedAt: b.savedAt, fileExportedAt: b.fileExportedAt, doneIds: done };
+      } catch (e) { return null; }
+    },
+
+    /**
+     * يتراجع عن آخر استعادة: يعيد التقدّم كاملًا كما كان (المراحل والمحاولات والمهام والمراجعات والإعدادات)،
+     * ثم يحذف النسخة الاحتياطية، فلا يمكن التراجع مرتين عن النسخة نفسها.
+     */
+    undoRestore() {
+      if (locked) return { ok: false, reason: 'locked' };
+      let b = null;
+      try { b = JSON.parse(localStorage.getItem(BACKUP_KEY) || 'null'); } catch (e) { b = null; }
+      if (!b || b.format !== 'kanaan-station-backup' || !b.data || typeof b.data.episodes !== 'object') return { ok: false, reason: 'no-backup' };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(b.data));
+        localStorage.removeItem(BACKUP_KEY);
+      } catch (e) { return { ok: false, reason: 'storage' }; }
+      memory = b.data;
+      locked = true;
+      return { ok: true };
+    },
+    isLocked: () => locked,
 
     export: () => JSON.parse(JSON.stringify(memory)),
     reset() { memory = { version: 1, episodes: {} }; save(); if (Kanaan.Archive) Kanaan.Archive.clear(); }
