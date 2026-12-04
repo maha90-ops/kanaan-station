@@ -50,7 +50,7 @@ img { max-width: 100%; display: block; }
 button { font: inherit; color: inherit; }
 
 .sr-only {
-  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  position: absolute !important; inset-inline-start: 0; top: 0; width: 1px; height: 1px; overflow: hidden;
   clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
 }
 .skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 50; background: var(--ink); color: #fff; padding: 8px 14px; border-radius: 10px; }
@@ -233,6 +233,7 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
   font-family: var(--font-ui); font-size: 24px; font-weight: 700;
 }
 .st-onair:focus-visible { outline: 6px solid #fff; outline-offset: 3px; }
+.st-onair { min-height: calc(44px / var(--k, 1)); }   /* مساحة لمس ≥ 44px بعد تصغير المشهد */
 .st-onair-dot { width: 14px; height: 14px; border-radius: 50%; background: #E0302A; box-shadow: 0 0 0 4px rgba(224,48,42,.25); }
 .st-clock-tip {
   position: absolute; top: 346px; left: 50%; width: max-content; white-space: nowrap;
@@ -375,7 +376,7 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 .motion-off .call-attention .st-rays { opacity: 1; }
 
 /* ---------- الراديو ---------- */
-.radio { position: relative; width: min(100%, 440px); padding-top: 34px; }
+.radio { position: relative; width: min(100%, 440px); padding-top: 34px; overflow-x: clip; }   /* أقواس الهوائي لا تُحدث تمريرًا أفقيًا على 360px */
 .radio-antenna {
   position: absolute; top: 0; inset-inline-end: 22%; width: 6px; height: 46px;
   background: #4A3426; border-radius: 3px; transform: rotate(-18deg); transform-origin: bottom;
@@ -725,6 +726,11 @@ mark.target { background: transparent; color: var(--amber-deep); text-decoration
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
 }
 .station[disabled] { cursor: default; }
+/* الشاشات الضيقة: صفّان من خمس محطات حتى تبقى كل محطة ≥ 44px للمس */
+@media (max-width: 560px) {
+  .dial-scale { flex-wrap: wrap; justify-content: center; row-gap: 12px; }
+  .station { flex: 0 0 calc((100% - 24px) / 5); min-width: 44px; }
+}
 .station-letter { font-family: var(--font-letter); font-size: 2rem; font-weight: 700; line-height: 1.2; }
 .station-freq { font-size: .8rem; }
 .station.is-lit { color: var(--wave); text-shadow: 0 0 12px color-mix(in srgb, var(--wave) 60%, transparent); }
@@ -987,7 +993,7 @@ button.prog-row:hover { border-color: var(--amber); }
 /* ---------- ٥. مناطق اللمس: «على الهواء الآن» ≥ 44px فعليًا مع بقاء شكلها ---------- */
 /* الاستوديو على الحاسوب يُرسم بمقاس ثابت ثم يُصغَّر بمعامل --k؛ نمدّ منطقة اللمس عكسيًا */
 .st-onair::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: max(100%, calc(48px / var(--k, 1))); transform: translateY(-50%); }
-.studio.is-mobile .st-onair { position: relative; top: auto; left: auto; transform: none; min-height: 30px; font-size: .78rem; padding: 4px 10px; }
+.studio.is-mobile .st-onair { position: relative; top: auto; left: auto; transform: none; min-height: 44px; font-size: .78rem; padding: 4px 12px; }
 .studio.is-mobile .st-onair::before { height: 44px; left: -4px; right: -4px; }
 
 /* ---------- ٦. الشاشات القصيرة («على الهواء»، «أنطق»): المحتوى في وسط المساحة المتاحة ---------- */
