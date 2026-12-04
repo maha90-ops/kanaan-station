@@ -187,14 +187,17 @@ Kanaan.UI.registerScreen({
           el('span.result-icon', { 'aria-hidden': 'true' }, '🎧'),
           el('div', null,
             el('p.result-text', null, denied ? 'لم نحصل على إذن الميكروفون.' : 'الميكروفون غير متاح في هذا الجهاز.'),
-            el('p.result-tip', null, `انطق «${ep.sound.label}» بصوت عالٍ أمام معلّمك أو أحد أفراد أسرتك، ثم اضغط الزر.`))),
+            el('p.result-tip', null, 'انطق الصوت بصوت عالٍ أمام معلّمك أو أحد أفراد أسرتك، ثم اضغط الزر.'))),
         el('div.row.row--center', null,
           modelBtn(),
           denied ? button('جرّب الميكروفون مرة أخرى', { variant: 'secondary', icon: '🎙️', onClick: startRec }) : null,
           button('نطقتُ الصوت', {
             icon: '✔',
-            onClick: () => { Kanaan.Progress.pronunciation(ep.id, { mode: 'self-report', level: 'self-report' }); next(); }
+            onClick: () => { Kanaan.Sound.stop(); Kanaan.Progress.pronunciation(ep.id, { mode: 'self-report', level: 'self-report' }); next(); }
           })));
+      // بصوت كنعان، ثم صوت الحرف نفسه نموذجًا
+      Kanaan.Sound.say('انطق الصوت بصوت عالٍ أمام معلّمك أو أحد أفراد أسرتك، ثم اضغط الزر.', { who: 'kanaan', cue: 'common/ui.speak.nomic' })
+        .then((res) => { if (res === 'file' && alive()) playModel(); });
     }
 
     ready();

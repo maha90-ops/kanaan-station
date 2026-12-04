@@ -51,6 +51,7 @@ Kanaan.UI.registerScreen({
         panel.replaceChildren(
           el('p.result-tip', null, 'قل اسم ما وجدتَه لمعلّمك أو لأحد أفراد أسرتك.'),
           el('div.row.row--center', null, button('قلتُه', { icon: '✔', onClick: () => done(true) })));
+        Kanaan.Sound.say('قل اسم ما وجدتَه لمعلّمك أو لأحد أفراد أسرتك.', { who: 'kanaan', cue: 'common/ui.mission.tell' });
       }
     }
 
@@ -68,6 +69,7 @@ Kanaan.UI.registerScreen({
         el('div.row.row--center', null,
           url ? button('استمع لصوتك', { variant: 'secondary', icon: '▶', onClick: () => new Audio(url).play() }) : null,
           button('متابعة', { icon: '←', onClick: () => done(true) })));
+      Kanaan.Sound.say('استمعتُ إليك.', { who: 'kanaan', cue: 'common/ui.mission.heard' });
       Kanaan.Sound.sfx('success');
       Kanaan.Host.say(prev.script.missionSaved, { cue: Kanaan.AudioLib.lineCue(prev, 'script.missionSaved') });
     }

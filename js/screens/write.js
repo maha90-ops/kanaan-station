@@ -18,6 +18,13 @@ Kanaan.UI.registerScreen({
   id: 'write',
   stage: 'write',
   render({ ep, next, alive }) {
+    // نصائح الكتابة وتسجيلاتها (النص المعروض يطابق المسموع)
+    const TIP_CUES = {
+      'ابدأ من النقطة الخضراء واتبع السهم.': 'common/ui.write.tip.start',
+      'توجد علامة زائدة خارج الحرف. امسح، واكتب الحرف وحده.': 'common/ui.write.tip.extra',
+      'لا تنسَ النقاط في مكانها!': 'common/ui.write.tip.dots',
+      'لا تنسَ النقطة في مكانها!': 'common/ui.write.tip.dot'
+    };
     const { el, button, feedback, digits } = Kanaan.UI;
     const NS = 'http://www.w3.org/2000/svg';
     const S = 240; // لوحة الكتابة بوحدات ثابتة
@@ -266,6 +273,8 @@ Kanaan.UI.registerScreen({
       const r = evaluate();
       if (r.level === 'empty') {
         tipSlot.textContent = '✋ اكتب الحرف بإصبعك أو بالفأرة داخل المربع.';
+        Kanaan.Sound.stop();
+        Kanaan.Sound.say('اكتب الحرف بإصبعك أو بالفأرة داخل المربع.', { who: 'kanaan', cue: 'common/ui.write.empty' });
         return;
       }
       checked = true;
@@ -279,7 +288,11 @@ Kanaan.UI.registerScreen({
       tipSlot.textContent = r.tip ? `💡 ${r.tip}` : '';
       if (!pass) pad.classList.add('show-model');   // نُظهر الشكل الصحيح خفيفًا للمقارنة
       Kanaan.Sound.sfx(pass ? 'success' : 'gentle');
-      Kanaan.Sound.say(text + (r.tip ? ' ' + r.tip : ''), { who: 'kanaan', cue: praise.cue });
+      // المدح أولًا، ثم النصيحة بتسجيلها الخاص (كانت تظهر مكتوبة فقط)
+      Kanaan.Sound.say(text, { who: 'kanaan', cue: praise.cue }).then((res) => {
+        if (!r.tip || res === 'stopped' || res === 'blocked' || !alive() || tipSlot.textContent !== `💡 ${r.tip}`) return;
+        Kanaan.Sound.say(r.tip, { who: 'kanaan', cue: TIP_CUES[r.tip] });
+      });
       Kanaan.Progress.patch(ep.id, 'writing', {
         completed: level === 2 || !!Kanaan.Progress.get(ep.id).activities.writing?.completed,
         levels: Object.fromEntries(Object.entries(results).map(([k, v]) => [k, { pass: v.level === 'pass', coverage: v.coverage, precision: v.precision }]))
