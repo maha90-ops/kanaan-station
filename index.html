@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>محطة كنعان للحروف</title>
-  <meta name="description" content="بيئة تعلم سمعية تفاعلية للمرحلة الأساسية المبكرة: اسمع… اكتشف… انطق… ابنِ الكلمة">
+  <meta name="description" content="محطة كنعان للحروف: رحلة إذاعية قصصية يتعلّم فيها طفل المرحلة الأساسية المبكرة الحروف العربية بأذنه أولًا، ثم ينطقها ويبني بها كلمات ويكتبها. أصوات بشرية، ودليل للمعلم، وتعمل دون إنترنت ودون حساب.">
   <meta name="theme-color" content="#1F4E35">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -19,18 +19,22 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ar_AR">
   <meta property="og:site_name" content="محطة كنعان للحروف">
-  <meta property="og:title" content="محطة كنعان للحروف">
-  <meta property="og:description" content="مع كنعان، المذيع الفلسطيني الصغير: اسمع الحرف، اكتشفه، انطقه، ابنِ به كلمة، واكتبه. للمرحلة الأساسية المبكرة.">
+  <meta property="og:title" content="محطة كنعان للحروف: رحلة إذاعية لاكتشاف الحروف العربية">
+  <meta property="og:description" content="وصلت رسالة غامضة ينقصها حرف! مع كنعان، المذيع الفلسطيني الصغير، يكتشف طفلك الحرف بأذنه، وينطقه، ويبني به كلمة، ويكتبه بإصبعه. للمعلمين والأهالي: للمرحلة الأساسية المبكرة، مجانًا ودون حساب.">
   <meta property="og:url" content="https://maha90-ops.github.io/kanaan-station/">
   <meta property="og:image" content="https://maha90-ops.github.io/kanaan-station/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="كنعان، طفل فلسطيني يرتدي سماعات أمام ميكروفون وراديو قديم في استوديو المحطة">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="محطة كنعان للحروف: رحلة إذاعية لاكتشاف الحروف العربية">
+  <meta name="twitter:description" content="رسالة غامضة ينقصها حرف، ومذيع صغير يحتاج إلى مساعدة طفلك. تعلّم الحروف العربية بالاستماع والنطق والبناء والكتابة.">
+  <meta name="twitter:image" content="https://maha90-ops.github.io/kanaan-station/assets/og.jpg">
+  <meta name="twitter:image:alt" content="كنعان، طفل فلسطيني يرتدي سماعات أمام ميكروفون وراديو قديم في استوديو المحطة">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Noto+Naskh+Arabic:wght@600;700&display=swap">
-  <link rel="stylesheet" href="css/station.css?v=20261203192408">
+  <link rel="stylesheet" href="css/station.css?v=20261204065039">
 </head>
 <body>
   <a class="skip-link" href="#stage">انتقل إلى النشاط</a>
@@ -87,64 +91,73 @@
   <!-- منطقة إعلانات لقارئ الشاشة للتغذية الراجعة -->
   <div class="sr-only" id="announcer" aria-live="assertive"></div>
 
-  <noscript><p class="noscript">تحتاج المحطة إلى تفعيل JavaScript.</p></noscript>
+  <noscript>
+    <section class="noscript" aria-labelledby="noscript-title">
+      <p class="noscript-icon" aria-hidden="true">📻</p>
+      <h1 id="noscript-title">أهلًا بكم في محطة كنعان للحروف</h1>
+      <p>هنا يتعلّم الطفل الحروف العربية في رحلة إذاعية قصصية مع كنعان، المذيع الفلسطيني الصغير: يسمع الحرف، ويكتشفه، وينطقه، ويبني به كلمة، ويكتبه.</p>
+      <p>المحطة تفاعلية بالصوت واللمس، ويبدو أن هذا المتصفح لا يشغّل محتواها التفاعلي الآن.</p>
+      <p class="noscript-tip"><b>ما الحل؟</b> افتحوا الرابط في متصفح حديث مثل Chrome أو Safari أو Edge أو Firefox، وتأكدوا من تفعيل JavaScript في إعداداته.</p>
+      <p class="noscript-url" dir="ltr">maha90-ops.github.io/kanaan-station</p>
+    </section>
+  </noscript>
 
   <!-- البيانات (قابلة للتوسعة: أضف ملف حلقة جديد فقط) -->
-  <script src="js/data/registry.js?v=20261203192408"></script>
-  <script src="js/data/alphabet.js?v=20261203192408"></script>
-  <script src="js/data/curriculum.js?v=20261203192408"></script>
+  <script src="js/data/registry.js?v=20261204065039"></script>
+  <script src="js/data/alphabet.js?v=20261204065039"></script>
+  <script src="js/data/curriculum.js?v=20261204065039"></script>
   <!-- قائمة التسجيلات: رقم الإصدار (?v=) يتجدد مع كل نشر عبر tools/stamp_version.py،
        وكل ملف صوتي داخلها يحمل بصمة محتواه، فلا تبقى نسخة قديمة بعد تحديث تسجيل -->
-  <script src="js/data/audio-manifest.js?v=20261203192408"></script>
-  <script src="js/data/scenes.js?v=20261203192408"></script>
+  <script src="js/data/audio-manifest.js?v=20261204065039"></script>
+  <script src="js/data/scenes.js?v=20261204065039"></script>
   <!-- الحروف: ملف بيانات لكل حرف (الترتيب في curriculum.js) -->
-  <script src="js/data/letters/baa.js?v=20261203192408"></script>
-  <script src="js/data/letters/taa.js?v=20261203192408"></script>
-  <script src="js/data/letters/thaa.js?v=20261203192408"></script>
-  <script src="js/data/letters/jeem.js?v=20261203192408"></script>
-  <script src="js/data/letters/haa.js?v=20261203192408"></script>
-  <script src="js/data/letters/khaa.js?v=20261203192408"></script>
-  <script src="js/data/letters/daal.js?v=20261203192408"></script>
-  <script src="js/data/letters/thaal.js?v=20261203192408"></script>
-  <script src="js/data/letters/raa.js?v=20261203192408"></script>
-  <script src="js/data/letters/zay.js?v=20261203192408"></script>
+  <script src="js/data/letters/baa.js?v=20261204065039"></script>
+  <script src="js/data/letters/taa.js?v=20261204065039"></script>
+  <script src="js/data/letters/thaa.js?v=20261204065039"></script>
+  <script src="js/data/letters/jeem.js?v=20261204065039"></script>
+  <script src="js/data/letters/haa.js?v=20261204065039"></script>
+  <script src="js/data/letters/khaa.js?v=20261204065039"></script>
+  <script src="js/data/letters/daal.js?v=20261204065039"></script>
+  <script src="js/data/letters/thaal.js?v=20261204065039"></script>
+  <script src="js/data/letters/raa.js?v=20261204065039"></script>
+  <script src="js/data/letters/zay.js?v=20261204065039"></script>
 
   <!-- النواة -->
-  <script src="js/core/ui.js?v=20261203192408"></script>
-  <script src="js/core/audio-lib.js?v=20261203192408"></script>
-  <script src="js/core/sound.js?v=20261203192408"></script>
-  <script src="js/core/progress.js?v=20261203192408"></script>
-  <script src="js/core/recorder.js?v=20261203192408"></script>
-  <script src="js/core/pronunciation.js?v=20261203192408"></script>
-  <script src="js/core/host.js?v=20261203192408"></script>
-  <script src="js/core/archive.js?v=20261203192408"></script>
-  <script src="js/core/dial.js?v=20261203192408"></script>
-  <script src="js/core/puppet.js?v=20261203192408"></script>
-  <script src="js/core/pwa.js?v=20261203192408"></script>
-  <script src="js/core/studio.js?v=20261203192408"></script>
-  <script src="js/core/offline.js?v=20261203192408"></script>
-  <script src="js/core/panels.js?v=20261203192408"></script>
-  <script src="js/core/certificate.js?v=20261203192408"></script>
-  <script src="js/core/a11y.js?v=20261203192408"></script>
+  <script src="js/core/ui.js?v=20261204065039"></script>
+  <script src="js/core/audio-lib.js?v=20261204065039"></script>
+  <script src="js/core/sound.js?v=20261204065039"></script>
+  <script src="js/core/progress.js?v=20261204065039"></script>
+  <script src="js/core/recorder.js?v=20261204065039"></script>
+  <script src="js/core/pronunciation.js?v=20261204065039"></script>
+  <script src="js/core/host.js?v=20261204065039"></script>
+  <script src="js/core/archive.js?v=20261204065039"></script>
+  <script src="js/core/dial.js?v=20261204065039"></script>
+  <script src="js/core/puppet.js?v=20261204065039"></script>
+  <script src="js/core/pwa.js?v=20261204065039"></script>
+  <script src="js/core/studio.js?v=20261204065039"></script>
+  <script src="js/core/offline.js?v=20261204065039"></script>
+  <script src="js/core/panels.js?v=20261204065039"></script>
+  <script src="js/core/certificate.js?v=20261204065039"></script>
+  <script src="js/core/a11y.js?v=20261204065039"></script>
 
   <!-- الشاشات: كل شاشة نشاط مستقل يقرأ بياناته من الحلقة -->
-  <script src="js/screens/welcome.js?v=20261203192408"></script>
-  <script src="js/screens/mission.js?v=20261203192408"></script>
-  <script src="js/screens/review.js?v=20261203192408"></script>
-  <script src="js/screens/listen.js?v=20261203192408"></script>
-  <script src="js/screens/signal.js?v=20261203192408"></script>
-  <script src="js/screens/reveal.js?v=20261203192408"></script>
-  <script src="js/screens/speak.js?v=20261203192408"></script>
-  <script src="js/screens/build.js?v=20261203192408"></script>
-  <script src="js/screens/write.js?v=20261203192408"></script>
-  <script src="js/screens/rest.js?v=20261203192408"></script>
-  <script src="js/screens/forms.js?v=20261203192408"></script>
-  <script src="js/screens/position.js?v=20261203192408"></script>
-  <script src="js/screens/transfer.js?v=20261203192408"></script>
-  <script src="js/screens/success.js?v=20261203192408"></script>
-  <script src="js/screens/onair.js?v=20261203192408"></script>
-  <script src="js/screens/message.js?v=20261203192408"></script>
+  <script src="js/screens/welcome.js?v=20261204065039"></script>
+  <script src="js/screens/mission.js?v=20261204065039"></script>
+  <script src="js/screens/review.js?v=20261204065039"></script>
+  <script src="js/screens/listen.js?v=20261204065039"></script>
+  <script src="js/screens/signal.js?v=20261204065039"></script>
+  <script src="js/screens/reveal.js?v=20261204065039"></script>
+  <script src="js/screens/speak.js?v=20261204065039"></script>
+  <script src="js/screens/build.js?v=20261204065039"></script>
+  <script src="js/screens/write.js?v=20261204065039"></script>
+  <script src="js/screens/rest.js?v=20261204065039"></script>
+  <script src="js/screens/forms.js?v=20261204065039"></script>
+  <script src="js/screens/position.js?v=20261204065039"></script>
+  <script src="js/screens/transfer.js?v=20261204065039"></script>
+  <script src="js/screens/success.js?v=20261204065039"></script>
+  <script src="js/screens/onair.js?v=20261204065039"></script>
+  <script src="js/screens/message.js?v=20261204065039"></script>
 
-  <script src="js/app.js?v=20261203192408"></script>
+  <script src="js/app.js?v=20261204065039"></script>
 </body>
 </html>

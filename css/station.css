@@ -832,7 +832,13 @@ body.audio-wait .host-replay::after { content: ''; position: absolute; inset: -4
   .big-letter { opacity: 1; transform: none; }
 }
 
-.noscript { padding: 24px; text-align: center; }
+/* بطاقة ودودة لمن لا يعمل عنده JavaScript (معلّم أو وليّ أمر) */
+.noscript { max-width: 560px; margin: 32px auto; padding: 24px 22px; text-align: center; background: var(--paper, #FFF8EC); color: var(--ink, #2B1D12); border: 2px solid var(--line, #E5D3B3); border-radius: 22px; box-shadow: 0 10px 26px rgba(40,25,10,.12); line-height: 1.9; }
+.noscript h1 { margin: 0 0 10px; font-size: 1.5rem; color: var(--studio, #1F4E35); }
+.noscript p { margin: 0 0 10px; }
+.noscript-icon { font-size: 2.6rem; margin: 0 !important; }
+.noscript-tip { background: rgba(242,178,51,.16); border-radius: 14px; padding: 10px 14px; }
+.noscript-url { font-weight: 700; color: var(--studio, #1F4E35); margin: 0 !important; }
 
 /* ---------- الحرف في الكلمة: أشكاله حسب موضعه ---------- */
 .forms-stage { display: grid; justify-items: center; gap: 6px; }
