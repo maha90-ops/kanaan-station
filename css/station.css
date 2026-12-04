@@ -1197,7 +1197,8 @@ body > #site-credit { display: none; }
   --ink: #120C07; --ink-soft: #2B2118; --line: #6E5A3E; --studio: #0F3322;
   --amber-deep: #6A3B00; --olive: #2A5A1C; --clay: #8A2F18; --focus: #0B2C8C;
 }
-.a11y-contrast body { background: var(--bg); }
+/* الاستوديو (الصفحة الرئيسية) يبقى على خلفيته الداكنة: نصوصه وأزراره فاتحة اللون */
+.a11y-contrast body:not([data-screen="welcome"]) { background: var(--bg); }
 .a11y-contrast :is(.btn, .icon-btn, .choice, .tile, .compare-step, .a11y-toggle, .speak-guide-play, .mic-btn, .episode-chip) { border-width: 3px; }
 .a11y-contrast :is(.btn--secondary, .btn--ghost, .icon-btn, .compare-step, .a11y-toggle) { border-color: var(--ink); }
 .a11y-contrast .btn--primary { box-shadow: 0 5px 0 var(--ink); border: 3px solid var(--ink); }
