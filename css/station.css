@@ -363,6 +363,9 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 .studio.is-mobile .st-nav { position: static; flex-direction: row; min-height: 50px; border-radius: 16px; border-width: 2px; box-shadow: none; gap: 8px; }
 .studio.is-mobile .st-nav-icon { width: 28px; height: 28px; }
 .studio.is-mobile .st-nav-label { font-size: .95rem; }
+/* «للكبار» على الهاتف: سطر وحده بهدوء تحت زرّي الطفل، لا ينافسهما */
+.studio.is-mobile .st-nav--adults { grid-column: 1 / -1; justify-self: center; min-height: 44px; padding: 0 20px; background: transparent; border-style: dashed; }
+.studio.is-mobile .st-nav--adults .st-nav-label { color: #F3E6CF; }
 
 /* المرشد: دمية مقصوصة */
 .kp-avatar { position: relative; overflow: hidden; border-radius: 50%; }
@@ -698,6 +701,9 @@ mark.target { background: transparent; color: var(--amber-deep); text-decoration
 .soon { margin: 0; background: var(--amber-soft); padding: 10px 20px; border-radius: 14px; font-weight: 700; }
 .teacher { width: min(100%, 640px); text-align: start; font-size: 1rem; border-top: 1px solid var(--line); padding-top: 10px; color: var(--ink-soft); }
 .teacher summary { cursor: pointer; font-weight: 700; }
+.voice-howto { margin: 6px 0 14px; padding: 6px 12px; border: 1px dashed var(--line, #d9c9a8); border-radius: 12px; }
+.voice-howto > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.voice-howto ol { list-style-type: arabic-indic; margin: 4px 0 6px; padding-inline-start: 1.4em; line-height: 1.8; }
 .teacher table { width: 100%; border-collapse: collapse; margin: 10px 0; }
 .teacher th, .teacher td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: start; }
 .teacher h4 { margin: 10px 0 2px; font-size: 1rem; color: var(--ink); }
