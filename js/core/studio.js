@@ -9,7 +9,7 @@
  *   الميكروفون ............... توهّج ينبض مع مستوى صوت كنعان
  *   الساعة ................... الساعة المطرّزة نفسها، بعقارب حقيقية تتبع الوقت
  *   ابدأ الاستماع ............ زر حقيقي؛ أشعة الانتباه تظهر بعد انتهاء الترحيب فقط
- *   أزرار المكتب الأربعة ..... إنجازاتي · تقدمي · دليل المعلم · عن محطة كنعان
+ *   أزرار المكتب الثلاثة ..... إنجازاتي · تقدمي · للكبار (أدوات الكبار: دليل المعلم، عن المحطة، الوصول…)
  *
  * الإحداثيات بوحدات الرسم الأصلي (1672×941). على الهاتف تُقصّ اللقطة على كنعان والراديو،
  * وتنتقل اللافتة والساعة والأزرار والنص إلى أعلى/أسفل المشهد بحجم مقروء.
@@ -60,6 +60,7 @@ Kanaan.Studio = (function () {
     about: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#4A2A12"/><circle cx="24" cy="14" r="3.6" fill="#FFE7A3"/><rect x="20.5" y="20" width="7" height="17" rx="3" fill="#FFE7A3"/></svg>',
     teacher: '<svg viewBox="0 0 48 48"><path d="M4 11c7-2 14-1 20 4v26c-6-5-13-6-20-4z" fill="#F2B233" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/><path d="M44 11c-7-2-14-1-20 4v26c6-5 13-6 20-4z" fill="#F2B233" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/><path d="M9 18c4-1 8 0 11 2M9 24c4-1 8 0 11 2M39 18c-4-1-8 0-11 2M39 24c-4-1-8 0-11 2" stroke="#4A2A12" stroke-width="2" fill="none"/></svg>',
     progress: '<svg viewBox="0 0 48 48"><rect x="6" y="28" width="9" height="14" rx="2" fill="#4A2A12"/><rect x="19.5" y="19" width="9" height="23" rx="2" fill="#4A2A12"/><rect x="33" y="8" width="9" height="34" rx="2" fill="#4A2A12"/></svg>',
+    tools: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="13" fill="none" stroke="#4A2A12" stroke-width="7" stroke-dasharray="6 4.2"/><circle cx="24" cy="24" r="10" fill="#F2B233" stroke="#4A2A12" stroke-width="3"/><circle cx="24" cy="24" r="3.5" fill="#4A2A12"/></svg>',
     achievements: '<svg viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="#F2B233" stroke="#4A2A12" stroke-width="3"/><path d="M14 10H6c0 8 4 12 9 12M34 10h8c0 8-4 12-9 12" fill="none" stroke="#4A2A12" stroke-width="3"/><path d="M24 28v7M16 42h16l-2-7H18z" fill="#4A2A12" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/><path d="M24 10l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#4A2A12"/></svg>'
   };
 
@@ -192,27 +193,19 @@ Kanaan.Studio = (function () {
 
     /* ---------- أزرار المكتب ---------- */
     // أزرار ثانوية هادئة وأصغر: لا تنافس «ابدأ الاستماع»
+    // للطفل زرّان فقط (إنجازاتي، تقدمي). كل ما يخصّ الكبار (دليل المعلم، عن المحطة، الوصول،
+    // الحركة، التثبيت…) في زر واحد «للكبار» يفتح «أدوات الكبار»: أقل تشتيتًا لطفل لا يقرأ بعد.
     const navDefs = [ // ترتيب DOM من اليمين إلى اليسار
-      ['about', 'عن المحطة', 1096, 210], ['teacher', 'دليل المعلم', 864, 210],
-      ['progress', 'تقدمي', 632, 210], ['achievements', 'إنجازاتي', 400, 210]
+      ['achievements', 'إنجازاتي', 978, 220], ['progress', 'تقدمي', 743, 220], ['tools', 'للكبار', 508, 220]
     ];
-    const navBtns = navDefs.map(([id, label, x, w]) => el('button.st-nav', {
+    const navBtns = navDefs.map(([id, label, x, w]) => el(`button.st-nav${id === 'tools' ? '.st-nav--adults' : ''}`, {
       type: 'button', 'data-x': x, 'data-w': w,
       onclick: () => { Kanaan.Sound.sfx('tap'); Kanaan.Panels[id](); }
     }, el('span.st-nav-icon', { 'aria-hidden': 'true', html: ICONS[id] }), el('span.st-nav-label', null, label)));
     const nav = el('nav.st-navbar', { 'aria-label': 'أقسام المحطة' }, navBtns);
 
-    /* ---------- التحكم: تشغيل/إيقاف صوت كنعان، إيقاف الحركة ---------- */
+    /* ---------- التحكم: تشغيل/إيقاف صوت كنعان (إيقاف الحركة في «للكبار» ← إمكانية الوصول) ---------- */
     const voiceBtn = el('button.st-ctl.st-voice', { type: 'button', 'aria-controls': 'st-greeting' });
-    const motionBtn = el('button.st-ctl', { type: 'button' });
-    const paintMotion = () => {
-      const off = Kanaan.Motion.paused;
-      motionBtn.replaceChildren(el('span', { 'aria-hidden': 'true' }, off ? '▶' : '⏸'), off ? 'شغّل الحركة' : 'أوقف الحركة');
-      motionBtn.setAttribute('aria-pressed', String(off));
-    };
-    motionBtn.addEventListener('click', () => { Kanaan.Motion.setPaused(!Kanaan.Motion.paused); paintMotion(); });
-    document.addEventListener('kanaan:a11y', paintMotion);   // تغيّرت الحركة من لوحة إمكانية الوصول
-    paintMotion();
 
     let talking = false, needsTap = false;
     const paintVoice = () => {
@@ -317,7 +310,8 @@ Kanaan.Studio = (function () {
     const top = el('div.st-top');
     const bottom = el('div.st-bottom');
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
-    const controls = el('div.st-controls', null, voiceBtn, motionBtn, Kanaan.A11y ? Kanaan.A11y.studioButton() : null, Kanaan.PWA && Kanaan.PWA.supported ? Kanaan.PWA.studioButton() : null);
+    // الحركة والوصول والتثبيت انتقلت إلى «للكبار»؛ يبقى للطفل زر صوت كنعان وحده
+    const controls = el('div.st-controls', null, voiceBtn);
     // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
     const src = document.getElementById('site-credit');
     const credit = src ? src.cloneNode(true) : null;
