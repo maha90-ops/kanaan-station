@@ -80,7 +80,7 @@
     bar.hidden = id === 'welcome';
     paintBarHeight();
     document.body.dataset.screen = id;
-    if (id !== 'welcome') UI.renderJourney(def.stage, Progress.stagesDone(ep.id));
+    if (id !== 'welcome') UI.renderJourney(def.stage, Progress.currentStages(ep.id));
 
     active.node.classList.add('screen-enter');
     stageEl.replaceChildren(active.node);

@@ -93,7 +93,7 @@ Kanaan.UI.registerScreen({
       Kanaan.Progress.pronunciation(ep.id, result);
       if (result.level === 'silent') return silent();
       // التسجيل محفوظ على الجهاز فقط (IndexedDB): يُبثّ «على الهواء» ويراجعه المعلّم
-      Kanaan.Archive.save(`voice:${ep.id}`, recording.blob);
+      Kanaan.Archive.saveVoice(ep.id, recording.blob);
       compare();
     }
 

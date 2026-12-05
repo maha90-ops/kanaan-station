@@ -27,7 +27,7 @@ Kanaan.UI.registerScreen({
       status.textContent = '📡 انتهى الصوت.';
       busy = false;
       heard++;
-      Kanaan.Progress.patch(ep.id, 'listened', { success: true, times: heard });
+      Kanaan.Progress.patch(ep.id, 'listened', { success: true, times: heard }, { passive: true });
       if (!alive()) return;   // غادر الطفل الشاشة أثناء الانتظار: لا نضع زرها على شاشة أخرى
       actions.hidden = false;
       Kanaan.UI.nav.set('ميّز الصوت', next);

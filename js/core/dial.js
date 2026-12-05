@@ -39,9 +39,10 @@ Kanaan.Dial = (function () {
       now.textContent = `📻 ${freq(ep)} — محطة الحرف ${ep.letter}`;
       await Kanaan.UI.wait(500);
       await Kanaan.Sound.phoneme(ep.sound).done;
-      if (await Kanaan.Archive.get(`voice:${ep.id}`)) {
+      await Kanaan.Archive.migrate();
+      if (Kanaan.Progress.latestRecording(ep.id)) {
         now.textContent = `🎙️ ${freq(ep)} — صوتك وأنت تنطق ${ep.letter}`;
-        await Kanaan.Archive.play(`voice:${ep.id}`);
+        await Kanaan.Archive.playVoice(ep.id);
       }
       now.textContent = `📻 ${freq(ep)} — كلمة المحطة: ${ep.exampleWord.text}`;
       await Kanaan.Sound.say(ep.exampleWord.text, { cue: Kanaan.AudioLib.wordCue(ep.exampleWord.text), rate: 0.75 });

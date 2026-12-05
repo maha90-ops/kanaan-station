@@ -51,7 +51,7 @@ Kanaan.UI.registerScreen({
 
     const missionCard = el('div.mission-card', { hidden: true },
       el('span.mission-letter', { 'aria-hidden': 'true' }, '🔎'),
-      el('p', null, `مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ${ep.letter}.`));
+      el('p', null, ep.script.mission));   // النص نفسه الذي يُسمع
 
     const nextEp = Kanaan.Episodes.next(ep.id);
     const soon = el('div.next-slot');

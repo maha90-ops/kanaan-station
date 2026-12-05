@@ -49,7 +49,7 @@ Kanaan.UI.registerScreen({
       radio.node.classList.remove('is-on');
       ch.heard = true;
       ch.b.querySelector('.channel-heard').textContent = '👂';
-      Kanaan.Progress.patch(ep.id, 'transfer', { channelsHeard: channels.filter((c) => c.heard).length });
+      Kanaan.Progress.patch(ep.id, 'transfer', { channelsHeard: channels.filter((c) => c.heard).length }, { passive: true });
     }
 
     const confirm = button('هذه هي!', { icon: '✔', onClick: () => choose() });
