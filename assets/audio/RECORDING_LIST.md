@@ -172,7 +172,7 @@
 | `letters/daal/script.speak` | الآن دورك! انطق صوت الحرف د. |
 | `letters/daal/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة السابعة. |
 | `letters/daal/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت د. |
-| `letters/daal/script.write` | لنكتب حرف د! ابدأ من النقطة الخضراء واتبع السهم. |
+| `letters/daal/script.write` | لِنَكْتُبْ حَرْفَ الدّالِ! ابْدَأْ مِنَ النُّقْطَةِ الخَضْراءِ، وَاتَّبِعِ السَّهْمَ. وَصَوْتُهُ هَكَذا: دَ |
 | `letters/haa/feedback.build.correct` | رائع! لقد بنيت كلمة حِصَان. |
 | `letters/haa/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته حَ. |
 | `letters/haa/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «هـ»… وهذا الصوت الذي سمعته. |
