@@ -312,14 +312,6 @@ Kanaan.Studio = (function () {
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
     // الحركة والوصول والتثبيت انتقلت إلى «للكبار»؛ يبقى للطفل زر صوت كنعان وحده
     const controls = el('div.st-controls', null, voiceBtn);
-    // معاينة هادئة لمراحل الرحلة السبع (للعرض فقط، لا تُضغط): يعرف الطفل ما ينتظره بعد «ابدأ الاستماع»
-    const journey = el('div.st-journey', null,
-      el('p.st-journey-title', { id: 'st-journey-title' }, 'رِحْلَتُنا'),
-      el('ol.st-journey-steps', { 'aria-labelledby': 'st-journey-title' },
-        Kanaan.UI.STAGES.map((s, i) => el('li.st-journey-step', null,
-          i ? el('span.st-journey-sep', { 'aria-hidden': 'true' }, '‹') : null,
-          el('span.st-journey-chip', null,
-            el('span.st-journey-icon', { 'aria-hidden': 'true' }, s.icon), el('span.st-journey-label', null, s.label))))));
     // شعار المحطة: رسالة الهوية بنص حقيقي (يقرؤه قارئ الشاشة ويكبر مع النص)
     const slogan = el('p.st-slogan', null, 'بِصَوْتِنا نَتَعَلَّمُ حُروفَ لُغَتِنا… وَنُحافِظُ عَلى هُوِيَّتِنا الفِلَسْطينِيَّةِ');
     // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
@@ -337,7 +329,7 @@ Kanaan.Studio = (function () {
         root.classList.toggle('is-mobile', m);
         if (m) {
           top.append(sign, clockWrap);
-          if (hint) { hintArrow.textContent = '👇'; bottom.append(bubbleText, hint, startWrap, journey, nav, controls); } else bottom.append(bubbleText, startWrap, journey, nav, controls);
+          if (hint) { hintArrow.textContent = '👇'; bottom.append(bubbleText, hint, startWrap, nav, controls); } else bottom.append(bubbleText, startWrap, nav, controls);
           bottom.append(slogan);
           if (credit) bottom.append(credit);
           navBtns.forEach((b) => b.removeAttribute('style'));
@@ -347,7 +339,7 @@ Kanaan.Studio = (function () {
           bubble.prepend(bubbleText);
           navBtns.forEach((b) => b.setAttribute('style', pos(+b.dataset.x, 806, +b.dataset.w, 76)));
           top.replaceChildren();
-          bottom.replaceChildren(journey, controls, slogan);
+          bottom.replaceChildren(controls, slogan);
           if (credit) bottom.append(credit);
         }
       }

@@ -324,14 +324,7 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 .st-nav-icon svg { width: 100%; height: 100%; display: block; }
 .st-nav-label { font-size: 26px; font-weight: 700; color: #3B2A1A; line-height: 1.1; }
 
-/* معاينة الرحلة: صغيرة وهادئة، للعرض فقط — لا تنافس «ابدأ الاستماع» */
-.st-journey { direction: rtl; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
-.st-journey-title { margin: 0; font-family: var(--font-ui); font-size: .95rem; font-weight: 700; color: #E9D7B6; }
-.st-journey-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
-.st-journey-step { display: flex; align-items: center; gap: 4px; }
-.st-journey-chip { display: flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(255,248,234,.10); border: 1px solid rgba(233,215,182,.28); color: #F3E6CF; font-family: var(--font-ui); font-size: .85rem; }
-.st-journey-sep { color: rgba(233,215,182,.55); font-size: .9rem; }
-.st-journey-icon { font-size: .95rem; line-height: 1; }
+/* شعار المحطة أسفل الاستوديو (المراحل في شريط العنوان: اسمع… اكتشف… انطق… ابنِ الكلمة) */
 .st-slogan { direction: rtl; margin: 4px 16px 0; text-align: center; font-family: var(--font-letter); font-size: 1.05rem; line-height: 2.1; color: #F2C766; }
 /* أزرار التحكم أسفل المشهد */
 .st-bottom { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
