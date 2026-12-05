@@ -15,6 +15,7 @@ Kanaan.UI.registerScreen({
     const dialSlot = el('div.dial-slot');
     const actions = el('div.row.row--center');
     let started = false;
+    const noVoiceNote = () => el('p.footnote', null, 'ⓘ لم يُسجَّل صوتك في هذه الجولة، فبثثنا نموذج المحطة لصوت الحرف. سجّل صوتك في «أنطق» لتسمعه هنا في المرة القادمة.');
 
     async function broadcast() {
       if (started) return;
@@ -28,7 +29,13 @@ Kanaan.UI.registerScreen({
       if (!alive()) return;
       const had = await Kanaan.Archive.playVoice(ep.id, { currentRun: true });
       if (!alive()) return;
-      if (!had) await Kanaan.Host.say(ep.script.onairNoVoice, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairNoVoice') });
+      if (!had) {
+        // لا تسجيل للطفل في هذه الجولة: لا نمدح صوتًا لم يُسمع. نبثّ نموذج المحطة لصوت الحرف
+        // (جملة التقديم قبله «استمعوا إلى صوت الحرف…» تناسبه)، ونقول ذلك بصدق نصًّا.
+        dialSlot.replaceChildren(noVoiceNote());
+        await Kanaan.Sound.phoneme(ep.sound).done;
+        if (!alive()) return;
+      }
       await Kanaan.Host.say(ep.script.onairWord, { cue: Kanaan.AudioLib.lineCue(ep, 'script.onairWord') });
       if (!alive()) return;
       await Kanaan.Sound.say(ep.exampleWord.text, { cue: ep.exampleWord.cue, rate: 0.75 });
@@ -38,6 +45,7 @@ Kanaan.UI.registerScreen({
       Kanaan.Host.hide();
       // محطة جديدة تضيء
       dialSlot.replaceChildren(
+        ...(had ? [] : [noVoiceNote()]),
         el('p.question-text', null, `محطة جديدة على لوحة الترددات: ${ep.letter} ${Kanaan.Dial.freq(ep)}`),
         Kanaan.Dial.create({ fresh: ep.id }).node);
       actions.replaceChildren(

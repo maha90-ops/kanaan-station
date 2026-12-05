@@ -79,7 +79,8 @@ Kanaan.UI.registerScreen({
       el('h2.screen-title', { id: 'mission-title', tabindex: '-1' }, '🔎 تقرير المهمة'),
       el('div.mission-card', null,
         el('span.mission-letter', { 'aria-hidden': 'true' }, prev.letter),
-        el('p', null, `مهمتك كانت: ابحث في بيتك عن شيء يبدأ بصوت ${prev.letter}.`)),
+        // النص نفسه الذي سمعه الطفل في الحلقة السابقة، بلا افتتاحيته («مهمتك حتى الرسالة القادمة: / !»)
+        el('p', null, `مهمتك كانت: ${(() => { const m = prev.script.mission, i = m.search(/[:!]/); return i > 0 && i < m.length - 1 ? m.slice(i + 1).trim() : m; })()}`)),
       panel);
 
     return {
