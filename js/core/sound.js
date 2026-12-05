@@ -134,7 +134,7 @@ Kanaan.Sound = (function () {
         if (c.state !== 'running') return end('blocked'); // لم يلمس المستخدم الصفحة بعد
         src0 = c.createBufferSource();
         src0.buffer = buf;
-        const an = c.createAnalyser(); an.fftSize = 1024;
+        const an = c.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.35; // أسرع استجابة لأشكال فم كنعان
         src0.connect(an); an.connect(c.destination);
         src0.onended = () => { if (!stopped) end(true); };
         const t0 = c.currentTime;

@@ -37,7 +37,7 @@ Kanaan.PWA = (function () {
     const urls = new Set([abs('./index.html'), abs('./manifest.webmanifest')]);
     document.querySelectorAll('script[src]').forEach((s) => urls.add(s.src));
     document.querySelectorAll('link[rel="stylesheet"][href], link[rel~="icon"][href], link[rel="apple-touch-icon"][href]').forEach((l) => urls.add(l.href));
-    ['clock.webp', 'hand.webp', 'head.webp', 'mouth.webp', 'plate.webp', 'plate.jpg'].forEach((f) => urls.add(abs('assets/scene/' + f)));
+    ['clock.webp', 'hand.webp', 'head.webp', 'head-face.webp', 'brow-l.webp', 'brow-r.webp', 'mouth.webp', 'plate.webp', 'plate.jpg'].forEach((f) => urls.add(abs('assets/scene/' + f)));
     ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach((f) => urls.add(abs('assets/' + f)));
     Kanaan.Episodes.list().forEach((ep) => { if (ep.exampleWord.image.src) urls.add(abs(ep.exampleWord.image.src)); });
     const M = Kanaan.AudioManifest || { base: 'assets/audio/', files: [] };
