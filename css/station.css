@@ -325,14 +325,14 @@ body[data-screen="welcome"] { background: var(--tatreez-band) bottom / 22px 14px
 .st-nav-label { font-size: 26px; font-weight: 700; color: #3B2A1A; line-height: 1.1; }
 
 /* شعار المحطة أسفل الاستوديو (المراحل في شريط العنوان: اسمع… اكتشف… انطق… ابنِ الكلمة) */
-.st-slogan-wrap { direction: rtl; display: flex; align-items: center; justify-content: center; gap: 6px; margin: 10px 12px 2px; }
+.st-slogan-wrap { direction: rtl; display: flex; align-items: center; justify-content: center; gap: 0; margin: 10px 12px 2px; }
 .st-slogan { margin: 0; padding: 6px 22px; text-align: center; font-family: var(--font-letter); font-weight: 700; font-size: 1.05rem; line-height: 1.9; color: #3B2A1A;
   background: linear-gradient(#FFF8E6, #F4E2BC); border: 2px solid #E2B04A; border-radius: 999px; box-shadow: 0 3px 0 rgba(150,98,40,.5); }
-.st-slogan-sprig { flex: none; width: 60px; height: 30px; }
-.st-slogan-sprig svg { width: 100%; height: 100%; display: block; }
+.st-slogan-sprig { flex: none; width: 96px; height: 61px; }
+.st-slogan-sprig svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .st-slogan-sprig.is-flip { transform: scaleX(-1); }
 .studio.is-mobile .st-slogan { font-size: .95rem; padding: 6px 14px; border-radius: 22px; }
-.studio.is-mobile .st-slogan-sprig { width: 34px; height: 18px; }
+.studio.is-mobile .st-slogan-sprig { width: 52px; height: 33px; }
 /* أزرار التحكم أسفل المشهد */
 .st-bottom { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .st-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding-top: 12px; }
