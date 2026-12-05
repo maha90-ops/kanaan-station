@@ -204,12 +204,12 @@
 | `letters/jeem/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ج؟ |
 | `letters/jeem/feedback.transfer.correct` | أحسنت! «جَبَل» تبدأ بصوت ج. |
 | `letters/jeem/meaningActivity.prompt` | أين تسمع صوت ج في كلمة جَمَل؟ |
-| `letters/jeem/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ج. |
+| `letters/jeem/script.build` | هَيّا نَبْني كَلِمَةً! رَتِّبِ الحُروفَ لِتَبْدَأَ الكَلِمَةُ بِهذا الصَّوْتِ: جَ |
 | `letters/jeem/script.built` | رائع! لقد بنيت كلمة جَمَل. |
 | `letters/jeem/script.messageBack` | عاد الحرف ج إلى مكانه في الرسالة! |
-| `letters/jeem/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ج. |
+| `letters/jeem/script.mission` | مُهِمَّتُكَ حَتّى الرِّسالَةِ القادِمَةِ! ابْحَثْ في بَيْتِكَ عَنْ شَيْءٍ يَبْدَأُ بِهذا الصَّوْتِ: جَ |
 | `letters/jeem/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ج. هل وجدتَ شيئًا؟ قل اسمه! |
-| `letters/jeem/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ج؟ استمع وتأكّد. |
+| `letters/jeem/script.missionSaved` | رائِعٌ! حَفِظْتُ اكْتِشافَكَ في أَرْشيفِ المَحَطَّةِ. اسْتَمِعْ وَتَأَكَّدْ: هَلْ يَبْدَأُ بِهذا الصَّوْتِ؟ جَ |
 | `letters/jeem/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ج: |
 | `letters/jeem/script.onairNoVoice` | نطق مذيعنا الصغير صوت ج بصوت واضح! |
 | `letters/jeem/script.onairWord` | وهذه كلمة اليوم: جَمَل |
