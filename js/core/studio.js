@@ -64,6 +64,12 @@ Kanaan.Studio = (function () {
     achievements: '<svg viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="#F2B233" stroke="#4A2A12" stroke-width="3"/><path d="M14 10H6c0 8 4 12 9 12M34 10h8c0 8-4 12-9 12" fill="none" stroke="#4A2A12" stroke-width="3"/><path d="M24 28v7M16 42h16l-2-7H18z" fill="#4A2A12" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/><path d="M24 10l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#4A2A12"/></svg>'
   };
 
+  // غصن زيتون صغير بأسلوب أوراق الساعة
+  const SPRIG = '<svg viewBox="0 0 64 32"><path d="M2 26 C20 22 38 16 62 6" fill="none" stroke="#6B4A22" stroke-width="2.2" stroke-linecap="round"/>'
+    + [[14, 22, -30], [24, 19, 35], [32, 15, -28], [42, 12, 38], [50, 9, -25], [58, 6, 30]].map(([x, y, r], i) =>
+      `<ellipse cx="${x}" cy="${y + (i % 2 ? 5 : -5)}" rx="7.5" ry="3" fill="${i % 2 ? '#6F8A44' : '#5E7A35'}" transform="rotate(${r} ${x} ${y + (i % 2 ? 5 : -5)})"/>`).join('')
+    + '</svg>';
+
   function create({ ep, onStart }) {
     const text = ep.script.welcome;
     const canvas = el('div.kp-canvas.st-canvas');
@@ -313,7 +319,12 @@ Kanaan.Studio = (function () {
     // الحركة والوصول والتثبيت انتقلت إلى «للكبار»؛ يبقى للطفل زر صوت كنعان وحده
     const controls = el('div.st-controls', null, voiceBtn);
     // شعار المحطة: رسالة الهوية بنص حقيقي (يقرؤه قارئ الشاشة ويكبر مع النص)
-    const slogan = el('p.st-slogan', null, 'بِصَوْتِنا نَتَعَلَّمُ حُروفَ لُغَتِنا… وَنُحافِظُ عَلى هُوِيَّتِنا الفِلَسْطينِيَّةِ');
+    // لافتة كريمية بإطار ذهبي، وغصنا زيتون على الطرفين (زخرفة فقط: مخفية عن قارئ الشاشة)
+    const sprig = (flip) => el('span.st-slogan-sprig' + (flip ? '.is-flip' : ''), { 'aria-hidden': 'true', html: SPRIG });
+    const slogan = el('div.st-slogan-wrap', null,
+      sprig(false),
+      el('p.st-slogan', null, 'بِصَوْتِنا نَتَعَلَّمُ حُروفَ لُغَتِنا… وَنُحافِظُ عَلى هُوِيَّتِنا الفِلَسْطينِيَّةِ'),
+      sprig(true));
     // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
     const src = document.getElementById('site-credit');
     const credit = src ? src.cloneNode(true) : null;
