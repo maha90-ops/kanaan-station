@@ -64,6 +64,9 @@ Kanaan.Studio = (function () {
     achievements: '<svg viewBox="0 0 48 48"><path d="M14 6h20v12a10 10 0 0 1-20 0z" fill="#F2B233" stroke="#4A2A12" stroke-width="3"/><path d="M14 10H6c0 8 4 12 9 12M34 10h8c0 8-4 12-9 12" fill="none" stroke="#4A2A12" stroke-width="3"/><path d="M24 28v7M16 42h16l-2-7H18z" fill="#4A2A12" stroke="#4A2A12" stroke-width="3" stroke-linejoin="round"/><path d="M24 10l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#4A2A12"/></svg>'
   };
 
+  // غصن زيتون بأسلوب لافتة الهوية: ساق ذهبية وأوراق عريضة بتدرّج أخضر فاتح (الغصن الأيسر؛ الأيمن معكوس)
+  const SPRIG = '<svg viewBox="0 0 110 70"><defs><linearGradient id="olvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDE873"/><stop offset=".5" stop-color="#A6C23F"/><stop offset="1" stop-color="#6F9026"/></linearGradient></defs><path d="M98 52 Q56.0 27.0 18 24" fill="none" stroke="#B9822E" stroke-width="2.8" stroke-linecap="round"/><g transform="translate(82.9 43.9) rotate(-108)"><path d="M0 0 C7.2 -9.0 18.0 -9.0 24 0 C18.0 8.1 7.2 8.1 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q12.0 -.8 20 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g><g transform="translate(72.8 39.0) rotate(-206)"><path d="M0 0 C8.4 -10.0 21.0 -10.0 28 0 C21.0 9.0 8.4 9.0 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q14.0 -.8 24 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g><g transform="translate(60.2 33.6) rotate(-116)"><path d="M0 0 C9.3 -11.0 23.2 -11.0 31 0 C23.2 9.9 9.3 9.9 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q15.5 -.8 27 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g><g transform="translate(49.3 29.8) rotate(-200)"><path d="M0 0 C9.9 -11.5 24.8 -11.5 33 0 C24.8 10.3 9.9 10.3 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q16.5 -.8 29 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g><g transform="translate(37.5 26.5) rotate(-124)"><path d="M0 0 C9.9 -11.5 24.8 -11.5 33 0 C24.8 10.3 9.9 10.3 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q16.5 -.8 29 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g><g transform="translate(27.4 24.4) rotate(-192)"><path d="M0 0 C9.3 -11.0 23.2 -11.0 31 0 C23.2 9.9 9.3 9.9 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q15.5 -.8 27 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g><g transform="translate(15.7 22.3) rotate(-160)"><path d="M0 0 C9.0 -10.5 22.5 -10.5 30 0 C22.5 9.5 9.0 9.5 0 0Z" fill="url(#olvG)" stroke="#5F7F1E" stroke-width=".6"/><path d="M2 0 Q15.0 -.8 26 0" fill="none" stroke="#F1F6B8" stroke-width="1" opacity=".7"/></g></svg>';
+
   function create({ ep, onStart }) {
     const text = ep.script.welcome;
     const canvas = el('div.kp-canvas.st-canvas');
@@ -312,6 +315,13 @@ Kanaan.Studio = (function () {
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
     // الحركة والوصول والتثبيت انتقلت إلى «للكبار»؛ يبقى للطفل زر صوت كنعان وحده
     const controls = el('div.st-controls', null, voiceBtn);
+    // شعار المحطة: رسالة الهوية بنص حقيقي (يقرؤه قارئ الشاشة ويكبر مع النص)
+    // لافتة كريمية بإطار ذهبي، وغصنا زيتون على الطرفين (زخرفة فقط: مخفية عن قارئ الشاشة)
+    const sprig = (flip) => el('span.st-slogan-sprig' + (flip ? '.is-flip' : ''), { 'aria-hidden': 'true', html: SPRIG });
+    const slogan = el('div.st-slogan-wrap', null,
+      sprig(true),
+      el('p.st-slogan', null, 'بِصَوْتِنا نَتَعَلَّمُ حُروفَ لُغَتِنا… وَنُحافِظُ عَلى هُوِيَّتِنا الفِلَسْطينِيَّةِ'),
+      sprig(false));
     // الاعتماد الأكاديمي: نسخة من ذيل الصفحة، بألوان الخلفية الداكنة
     const src = document.getElementById('site-credit');
     const credit = src ? src.cloneNode(true) : null;
@@ -328,6 +338,7 @@ Kanaan.Studio = (function () {
         if (m) {
           top.append(sign, clockWrap);
           if (hint) { hintArrow.textContent = '👇'; bottom.append(bubbleText, hint, startWrap, nav, controls); } else bottom.append(bubbleText, startWrap, nav, controls);
+          bottom.append(slogan);
           if (credit) bottom.append(credit);
           navBtns.forEach((b) => b.removeAttribute('style'));
         } else {
@@ -336,7 +347,7 @@ Kanaan.Studio = (function () {
           bubble.prepend(bubbleText);
           navBtns.forEach((b) => b.setAttribute('style', pos(+b.dataset.x, 806, +b.dataset.w, 76)));
           top.replaceChildren();
-          bottom.replaceChildren(controls);
+          bottom.replaceChildren(controls, slogan);
           if (credit) bottom.append(credit);
         }
       }
