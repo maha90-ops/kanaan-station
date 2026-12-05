@@ -132,7 +132,7 @@
 | `letters/baa/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ب؟ |
 | `letters/baa/feedback.transfer.correct` | أحسنت! «بَاب» تبدأ بصوت ب. |
 | `letters/baa/meaningActivity.prompt` | أين تسمع صوت ب في كلمة بَيْت؟ |
-| `letters/baa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ب. |
+| `letters/baa/script.build` | هَيّا نَبْني كَلِمَةً! رَتِّبِ الحُروفَ لِتَبْدَأَ الكَلِمَةُ بِهذا الصَّوْتِ: بَ |
 | `letters/baa/script.built` | رائع! لقد بنيت كلمة بَيْت. |
 | `letters/baa/script.messageBack` | عاد الحرف ب إلى مكانه في الرسالة! |
 | `letters/baa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ب. |
@@ -252,7 +252,7 @@
 | `letters/raa/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ر؟ |
 | `letters/raa/feedback.transfer.correct` | أحسنت! «رِيشَة» تبدأ بصوت ر. |
 | `letters/raa/meaningActivity.prompt` | أين تسمع صوت ر في كلمة رُمَّان؟ |
-| `letters/raa/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ر. |
+| `letters/raa/script.build` | هَيّا نَبْني كَلِمَةً! رَتِّبِ الحُروفَ لِتَبْدَأَ الكَلِمَةُ بِهذا الصَّوْتِ: رَ |
 | `letters/raa/script.built` | رائع! لقد بنيت كلمة رُمَّان. |
 | `letters/raa/script.messageBack` | عاد الحرف ر إلى مكانه في الرسالة! |
 | `letters/raa/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ر. |
@@ -268,7 +268,7 @@
 | `letters/raa/script.speak` | الآن دورك! انطق صوت الحرف ر. |
 | `letters/raa/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة التاسعة. |
 | `letters/raa/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت ر. |
-| `letters/raa/script.write` | لنكتب حرف ر! ابدأ من النقطة الخضراء واتبع السهم. |
+| `letters/raa/script.write` | لِنَكْتُبْ حَرْفَ الرّاءِ! ابْدَأْ مِنَ النُّقْطَةِ الخَضْراءِ، وَاتَّبِعِ السَّهْمَ. وَصَوْتُهُ هَكَذا: رَ |
 | `letters/taa/feedback.build.correct` | رائع! لقد بنيت كلمة تِين. |
 | `letters/taa/feedback.build.retry` | اقتربت! ابدأ بالحرف الذي صوته تَ. |
 | `letters/taa/feedback.discriminationScaffold` | استمع إلى الفرق: هذا صوت «د»… وهذا الصوت الذي سمعته. |
@@ -348,12 +348,12 @@
 | `letters/zay/feedback.meaning.retry` | استمع إلى الكلمة ببطء… أين تسمع صوت ز؟ |
 | `letters/zay/feedback.transfer.correct` | أحسنت! «زَهْرَة» تبدأ بصوت ز. |
 | `letters/zay/meaningActivity.prompt` | أين تسمع صوت ز في كلمة زَيْت؟ |
-| `letters/zay/script.build` | لنَبْنِ كلمة! رتّب الحروف لتبدأ الكلمة بصوت ز. |
+| `letters/zay/script.build` | هَيّا نَبْني كَلِمَةً! رَتِّبِ الحُروفَ لِتَبْدَأَ الكَلِمَةُ بِهذا الصَّوْتِ: زَ |
 | `letters/zay/script.built` | رائع! لقد بنيت كلمة زَيْت. |
 | `letters/zay/script.messageBack` | عاد الحرف ز إلى مكانه في الرسالة! |
 | `letters/zay/script.mission` | مهمتك حتى الرسالة القادمة: ابحث في بيتك عن شيء يبدأ بصوت ز. |
 | `letters/zay/script.missionAsk` | أهلًا بعودتك! في الرسالة السابقة كانت مهمتك أن تبحث عن شيء يبدأ بصوت ز. هل وجدتَ شيئًا؟ قل اسمه! |
-| `letters/zay/script.missionSaved` | رائع! حفظتُ اكتشافك في أرشيف المحطة. هل يبدأ بصوت ز؟ استمع وتأكّد. |
+| `letters/zay/script.missionSaved` | رائِعٌ! حَفِظْتُ اكْتِشافَكَ في أَرْشيفِ المَحَطَّةِ. اسْتَمِعْ وَتَأَكَّدْ: هَلْ يَبْدَأُ بِهذا الصَّوْتِ؟ زَ |
 | `letters/zay/script.onairIntro` | معنا اليوم مذيع جديد في محطة كنعان! استمعوا إلى صوت الحرف ز: |
 | `letters/zay/script.onairNoVoice` | نطق مذيعنا الصغير صوت ز بصوت واضح! |
 | `letters/zay/script.onairWord` | وهذه كلمة اليوم: زَيْت |
@@ -364,5 +364,5 @@
 | `letters/zay/script.speak` | الآن دورك! انطق صوت الحرف ز. |
 | `letters/zay/script.success` | رائع يا مستكشف الحروف! لقد فككتَ الرسالة العاشرة. |
 | `letters/zay/script.transfer` | وصلتنا ثلاث قنوات جديدة! استمع إليها، واكتشف أيّ كلمة تبدأ بصوت ز. |
-| `letters/zay/script.write` | لنكتب حرف ز! ابدأ من النقطة الخضراء واتبع السهم. |
+| `letters/zay/script.write` | لِنَكْتُبْ حَرْفَ الزّايِ! ابْدَأْ مِنَ النُّقْطَةِ الخَضْراءِ، وَاتَّبِعِ السَّهْمَ. وَصَوْتُهُ هَكَذا: زَ |
 
