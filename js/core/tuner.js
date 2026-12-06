@@ -13,6 +13,9 @@
  *
  * الإيقاف الكامل للميزة: localStorage 'kanaan:liveTuning' = 'off' (تعود «أستمع» كما كانت).
  * مستوى الصعوبة: localStorage 'kanaan:tuningLevel' = easy (افتراضي) | medium | hard.
+ * التوليف أول مرة فقط لكل حرف: الحروف التي التقط الطفل إشارتها تُحفظ في localStorage 'kanaan:tunedLetters'
+ *   (على هذا الجهاز فقط، خارج بيانات التقدم وملفات النقل). في المرات التالية يبدأ الراديو مضبوطًا
+ *   ويُشغَّل الصوت مباشرة، ويبقى زر «أعد التوليف» لمن يحب أن يلعب.
  */
 Kanaan.Features = Kanaan.Features || {};
 (function () {
@@ -135,7 +138,21 @@ Kanaan.Tuner = (function () {
    * ينشئ لوحة التوليف ويضيف لمبة الإشارة إلى الراديو.
    * @param {object} o  ep · radio (من Kanaan.UI.radio) · onLock(): يُستدعى مرة عند الالتقاط · alive()
    */
-  function create({ ep, radio, onLock, alive = () => true }) {
+  /* --- الحروف التي سبق توليفها (أول مرة فقط) --- */
+  const TUNED_KEY = 'kanaan:tunedLetters';
+  function tunedList() {
+    try { const a = JSON.parse(localStorage.getItem(TUNED_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+  /** هل التقط الطفل إشارة هذا الحرف من قبل على هذا الجهاز؟ */
+  const wasTuned = (ep) => tunedList().includes(ep.id);
+  function markTuned(ep) {
+    const a = tunedList();
+    if (a.includes(ep.id)) return;
+    a.push(ep.id);
+    try { localStorage.setItem(TUNED_KEY, JSON.stringify(a)); } catch (e) { /* تخزين غير متاح: يعود التوليف في المرة القادمة فقط */ }
+  }
+
+  function create({ ep, radio, onLock, alive = () => true, preLocked = false }) {
     const L = level();
     const target = targetOf(ep);
     // نافذة التدريج حول الهدف (داخل حدود الموجة)
@@ -239,6 +256,7 @@ Kanaan.Tuner = (function () {
     async function lock() {
       if (locked || destroyed) return;
       locked = true;
+      markTuned(ep);
       clearTimeout(idleTimer);
       dragging = false; clearTimeout(keyTimer); keyTimer = 0;
       fx.stop(250);
@@ -359,6 +377,17 @@ Kanaan.Tuner = (function () {
     function silence() { fx.kill(); dragging = false; clearTimeout(keyTimer); keyTimer = 0; if (!locked) node.dataset.state = 'idle'; }
 
     reset();
+    // سبق توليف هذا الحرف: الراديو مضبوط على المحطة من البداية — بلا تعليمة ولا جرس ولا تشويش
+    if (preLocked) {
+      locked = true;
+      clearTimeout(idleTimer);
+      value = target;
+      node.dataset.state = 'locked';
+      radio.node.classList.add('is-locked');
+      scale.setAttribute('aria-disabled', 'true');
+      hand.hidden = true;
+      paint();
+    }
     // للاختبارات: حالة قابلة للقراءة
     node._tuner = { get value() { return value; }, target, lo, hi, level: L, get locked() { return locked; }, get noise() { return fx.live; }, get gain() { return fx.gain; } };
     return { node, reset, prompt, destroy, silence, get locked() { return locked; } };
@@ -380,5 +409,5 @@ Kanaan.Tuner = (function () {
     await Kanaan.UI.wait(1200);
   }
 
-  return { create, LEVELS, LINES, targetOf };
+  return { create, wasTuned, LEVELS, LINES, targetOf };
 })();
