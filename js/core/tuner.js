@@ -343,7 +343,7 @@ Kanaan.Tuner = (function () {
     }
 
     /** التعليمة المسموعة (عند دخول الشاشة) */
-    function prompt() { return say(LINES.prompt); }
+    function prompt() { return locked || destroyed ? Promise.resolve() : say(LINES.prompt); }   // لا تعليمة بعد الالتقاط
 
     /** تنظيف كامل لأصوات التوليف ومؤقتاته فقط — لا يلمس أي صوت آخر */
     function destroy() {
