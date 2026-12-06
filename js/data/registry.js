@@ -30,6 +30,7 @@ Kanaan.Episodes = (function () {
   // رابط الصورة مع بصمتها (من audio-manifest.js): الصورة المستبدلة لا تبقى قديمة في ذاكرة التطبيق
   const versioned = (src) => {
     if (!src) return null;
+    if (src.startsWith('data:')) return src; // النسخة المستقلة: الصورة مدمجة في الملف، فلا بصمة لها
     const v = Kanaan.AudioManifest && Kanaan.AudioManifest.images && Kanaan.AudioManifest.images[src];
     return v ? `${src}?v=${v}` : src;
   };
