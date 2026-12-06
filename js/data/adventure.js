@@ -48,7 +48,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن سلّة التين المفقودة، واضغط عليها.',
       treasure: { icon: '🧺', name: 'سلّة التين' },
       clue: 'في السلّة ورقة: «النقش يخفي علامة».',
-      spot: { x: 30, y: 62 },
+      image: 'assets/adventure/taa.webp',
+      spot: { x: 18, y: 73 },
       map: { wide: [20, 46], tall: [72, 14], photo: [35.5, 76] }
     },
     {
@@ -57,7 +58,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن النقش الذي يخفي علامة، واضغط عليه.',
       treasure: { icon: '🧵', name: 'نقش التطريز' },
       clue: 'النقش يشبه سهمًا يشير إلى ساحة الجمل.',
-      spot: { x: 50, y: 52 },
+      image: 'assets/adventure/thaa.webp',
+      spot: { x: 65, y: 30 },
       map: { wide: [31, 20], tall: [26, 23], photo: [70, 75] }
     },
     {
@@ -66,7 +68,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن الأثر الذي يقود إلى السرّ، واضغط عليه.',
       treasure: { icon: '🐾', name: 'أثر الجمل' },
       clue: 'الآثار تقودنا إلى حظيرة الحصان.',
-      spot: { x: 70, y: 88 },
+      image: 'assets/adventure/jeem.webp',
+      spot: { x: 85, y: 88 },
       map: { wide: [44, 52], tall: [70, 31], photo: [89.5, 64] }
     },
     {
@@ -75,7 +78,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن الصندوق الصغير، واضغط عليه.',
       treasure: { icon: '📦', name: 'الصندوق الصغير' },
       clue: 'على الصندوق رسم رغيف خبز… لنذهب إلى فرن الطابون.',
-      spot: { x: 20, y: 84 },
+      image: 'assets/adventure/haa.webp',
+      spot: { x: 17.5, y: 84 },
       map: { wide: [52, 22], tall: [24, 40], photo: [78, 49] }
     },
     {
