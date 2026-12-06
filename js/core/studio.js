@@ -9,7 +9,8 @@
  *   الميكروفون ............... توهّج ينبض مع مستوى صوت كنعان
  *   الساعة ................... الساعة المطرّزة نفسها، بعقارب حقيقية تتبع الوقت
  *   ابدأ الاستماع ............ زر حقيقي؛ أشعة الانتباه تظهر بعد انتهاء الترحيب فقط
- *   أزرار المكتب الثلاثة ..... إنجازاتي · تقدمي · للكبار (أدوات الكبار: دليل المعلم، عن المحطة، الوصول…)
+ *   أزرار المكتب ............. عالم المغامر · إنجازاتي · تقدمي · للكبار (أدوات الكبار: دليل المعلم، عن المحطة، الوصول…)
+ *                              («عالم المغامر» يظهر فقط إن كانت الميزة مفعّلة: Kanaan.Adventure.enabled())
  *
  * الإحداثيات بوحدات الرسم الأصلي (1672×941). على الهاتف تُقصّ اللقطة على كنعان والراديو،
  * وتنتقل اللافتة والساعة والأزرار والنص إلى أعلى/أسفل المشهد بحجم مقروء.
@@ -198,13 +199,25 @@ Kanaan.Studio = (function () {
     // أزرار ثانوية هادئة وأصغر: لا تنافس «ابدأ الاستماع»
     // للطفل زرّان فقط (إنجازاتي، تقدمي). كل ما يخصّ الكبار (دليل المعلم، عن المحطة، الوصول،
     // الحركة، التثبيت…) في زر واحد «للكبار» يفتح «أدوات الكبار»: أقل تشتيتًا لطفل لا يقرأ بعد.
-    const navDefs = [ // ترتيب DOM من اليمين إلى اليسار
+    // «عالم المغامر» (إن كانت الميزة مفعّلة): أيقونة مستقلة أول الصف، والأزرار الثلاثة كما هي بعده
+    const adventure = !!(Kanaan.Adventure && Kanaan.Adventure.enabled());
+    const navDefs = adventure ? [ // ترتيب DOM من اليمين إلى اليسار
+      ['adventure', 'عالم المغامر', 1106, 240], ['achievements', 'إنجازاتي', 871, 220], ['progress', 'تقدمي', 636, 220], ['tools', 'للكبار', 401, 220]
+    ] : [
       ['achievements', 'إنجازاتي', 978, 220], ['progress', 'تقدمي', 743, 220], ['tools', 'للكبار', 508, 220]
     ];
-    const navBtns = navDefs.map(([id, label, x, w]) => el(`button.st-nav${id === 'tools' ? '.st-nav--adults' : ''}`, {
+    const advBadge = el('span.st-nav-badge', { hidden: true }, 'جديد');
+    const paintAdvBadge = () => { advBadge.hidden = !(adventure && Kanaan.Adventure.hasNews()); };
+    const navBtns = navDefs.map(([id, label, x, w]) => el(`button.st-nav${id === 'tools' ? '.st-nav--adults' : ''}${id === 'adventure' ? '.st-nav--adventure' : ''}`, {
       type: 'button', 'data-x': x, 'data-w': w,
-      onclick: () => { Kanaan.Sound.sfx('tap'); Kanaan.Panels[id](); }
-    }, el('span.st-nav-icon', { 'aria-hidden': 'true', html: ICONS[id] }), el('span.st-nav-label', null, label)));
+      onclick: () => {
+        Kanaan.Sound.sfx('tap');
+        if (id === 'adventure') Kanaan.Adventure.open({ onClose: paintAdvBadge });
+        else Kanaan.Panels[id]();
+      }
+    }, el('span.st-nav-icon', { 'aria-hidden': 'true', html: id === 'adventure' ? Kanaan.Adventure.ICON : ICONS[id] }), el('span.st-nav-label', null, label),
+      id === 'adventure' ? advBadge : null));
+    paintAdvBadge();
     const nav = el('nav.st-navbar', { 'aria-label': 'أقسام المحطة' }, navBtns);
 
     /* ---------- التحكم: تشغيل/إيقاف صوت كنعان (إيقاف الحركة في «للكبار» ← إمكانية الوصول) ---------- */
