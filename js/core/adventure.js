@@ -14,6 +14,8 @@
  *   • لا ألغاز إلزامية ولا خطأ ولا فشل: المهمة ضغطة على كنز مخبّأ في الصورة.
  *   • صور الأماكن هي صور كلمات الحروف الموجودة في المشروع (محفوظة دون إنترنت وفي النسخة المستقلة).
  *   • الحكايات تُقرأ بتسجيلها إن وُجد (common/adv.<id>) فقط؛ دونه تُعرض نصًّا (لا صوت آلي).
+ *     التسجيلات (سارة): intro، الحكاية+المهمة لكل حرف (<ep>)، الدليل بعد الكنز (clue.<ep>)،
+ *     unlock (فتح مكان)، locked (مكان مغلق)، finale-locked، finale.
  *
  * الإيقاف الكامل: localStorage 'kanaan:adventure' = 'off' (تختفي الأيقونة، ولا يتغير شيء آخر).
  */
@@ -206,7 +208,7 @@ Kanaan.Adventure = (function () {
 
   /* --- المقدمة: الرسالة الغامضة (أول مرة فقط) --- */
   function introView() {
-    hear('intro', D.intro.text);
+    hear('intro', `${D.intro.letter} ${D.intro.text}`);
     return el('section.adv-intro', { 'aria-labelledby': 'adv-intro-title' },
       D.intro.image ? el('div.adv-scene.is-wide.adv-intro-scene', null,
         el('img', { src: D.intro.image, alt: 'قرية كنعان القديمة: بيوت حجرية وبئر وطابون وبساتين', draggable: 'false' }),
@@ -216,7 +218,7 @@ Kanaan.Adventure = (function () {
         el('h3.adv-intro-title', { id: 'adv-intro-title', tabindex: '-1', 'data-focus': '' }, D.title),
         el('p.adv-letter', null, D.intro.letter)),
       el('div.adv-story', null, el('span.adv-face', { 'aria-hidden': 'true' }, avatar(72)), el('p', null, D.intro.text)),
-      hearButton('intro', D.intro.text),
+      hearButton('intro', `${D.intro.letter} ${D.intro.text}`),
       el('div.row.row--center', null,
         el('button.btn.btn--primary.btn--big', { type: 'button', onclick: () => {
           Kanaan.Sound.sfx('whoosh');
@@ -322,6 +324,7 @@ Kanaan.Adventure = (function () {
       if (!m.announced.includes(p.ep.id)) m.announced.push(p.ep.id);
       saveMemo(m);
       Kanaan.Sound.sfx('built');
+      if (p === fresh[0]) setTimeout(() => { if (wrap.isConnected) hear('unlock', 'يا سلام! فُتح مكان جديد على الخريطة!'); }, 500);
       toast.hidden = false;
       toast.textContent = `✨ فُتح مكان جديد: ${p.name}!`;
       Kanaan.UI.announce(toast.textContent);
@@ -349,6 +352,7 @@ Kanaan.Adventure = (function () {
     if (p.state === 'locked') {
       scene.append(el('span.adv-scene-fog', { 'aria-hidden': 'true' }));
       const left = STAGES.length - p.stages.size;
+      hear('locked', `هذا المكان ينتظرك! أكمل محطات حرفه السبع لتفتحه.`);
       return el('section.adv-place', { 'aria-labelledby': 'adv-place-title' }, back, head, scene,
         el('div.adv-story', null, el('span.adv-face', { 'aria-hidden': 'true' }, avatar(64)),
           el('p', null, `هذا المكان ينتظرك! أكمل محطات حرف «${p.ep.letter}» السبع لتفتحه.`)),
@@ -383,6 +387,7 @@ Kanaan.Adventure = (function () {
           clue.hidden = false;
           mission.classList.add('is-done');
           Kanaan.UI.announce(`أحسنت! حصلتَ على ${p.treasure.name}. ${p.clue}`);
+          setTimeout(() => { if (scene.isConnected) hear(`clue.${p.ep.id}`, `أحسنت! حصلتَ على ${p.treasure.name}. ${p.clue}`); }, 450);
         }
       }, el('span.adv-spot-glow', { 'aria-hidden': 'true' }), el('span.adv-spot-icon', { 'aria-hidden': 'true' }, '✨'));
       scene.append(spot);
@@ -390,13 +395,13 @@ Kanaan.Adventure = (function () {
     const mission = el(`div.adv-mission${p.collected ? '.is-done' : ''}`, null,
       el('span.adv-card-icon', { 'aria-hidden': 'true' }, '🎯'), el('p', null, el('b', null, 'مهمتك: '), p.mission));
 
-    hear(p.ep.id, p.story);
+    hear(p.ep.id, `${p.story} ${p.mission}`);
     return el('section.adv-place', { 'aria-labelledby': 'adv-place-title' }, back, head,
       el('div.adv-place-body', null,
         scene,
         el('div.adv-place-text', null,
           el('div.adv-story', null, el('span.adv-face', { 'aria-hidden': 'true' }, avatar(64)), el('p', null, p.story)),
-          hearButton(p.ep.id, p.story),
+          hearButton(p.ep.id, `${p.story} ${p.mission}`),
           mission, reward, clue)));
   }
 
@@ -406,6 +411,7 @@ Kanaan.Adventure = (function () {
       el('span.btn-icon', { 'aria-hidden': 'true' }, '🗺️'), el('span', null, 'إلى الخريطة'));
     const title = el('h3.adv-place-title', { id: 'adv-place-title', tabindex: '-1', 'data-focus': '' }, D.finale.name);
     if (!st.finaleOpen) {
+      hear('finale-locked', D.finale.locked);
       return el('section.adv-place.adv-finale', { 'aria-labelledby': 'adv-place-title' }, back,
         el('div.adv-place-head', null, el('span.adv-letter-badge', { 'aria-hidden': 'true' }, '🔑'), title),
         el('div.adv-door-big', { 'aria-hidden': 'true', html: DOOR }),
@@ -415,11 +421,11 @@ Kanaan.Adventure = (function () {
     }
     const m = memo();
     if (!m.finaleSeen) { m.finaleSeen = true; saveMemo(m); Kanaan.Sound.sfx('built'); }
-    hear('finale', D.finale.story);
+    hear('finale', `${D.finale.story} ${D.finale.badge}`);
     return el('section.adv-place.adv-finale.is-open', { 'aria-labelledby': 'adv-place-title' }, back,
       el('div.adv-place-head', null, el('span.adv-letter-badge', { 'aria-hidden': 'true' }, '⭐'), title),
       el('div.adv-story', null, el('span.adv-face', { 'aria-hidden': 'true' }, avatar(72)), el('p', null, D.finale.story)),
-      hearButton('finale', D.finale.story),
+      hearButton('finale', `${D.finale.story} ${D.finale.badge}`),
       el('p.adv-badge', null, D.finale.badge),
       shelf(st),
       el('h4.adv-words-title', null, 'الكلمات المحفوظة في الغرفة'),
