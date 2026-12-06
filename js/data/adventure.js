@@ -15,7 +15,7 @@
  *   spot      موضع الكنز المخبّأ على صورة المكان (نسب مئوية من الصورة)
  *   map       موضع المكان على الخريطة: photo على صورة الخريطة [من اليسار، من الأعلى، عرض، ارتفاع]؛
  *             و wide/tall للخريطة المرسومة الاحتياطية (من اليمين)، نسب مئوية
- *   image     صورة المكان الخاصة (assets/adventure/<ep>.webp، ‏16:9). إن غابت تُستعمل صورة كلمة الحرف مؤقتًا.
+ *   image     صورة المكان الخاصة (assets/adventure/<ep>.webp، ‏16:9). إن غابت تُستعمل صورة كلمة الحرف احتياطًا.
  */
 window.Kanaan = window.Kanaan || {};
 
@@ -88,7 +88,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن الرغيف الذي يحمل رمزًا، واضغط عليه.',
       treasure: { icon: '🫓', name: 'رغيف الرمز' },
       clue: 'الرمز يشبه دار الجدّة.',
-      spot: { x: 62, y: 42 },
+      image: 'assets/adventure/khaa.webp',
+      spot: { x: 70.5, y: 69 },
       map: { wide: [62, 56], tall: [72, 48], photo: [89.5, 30, 14, 22] }
     },
     {
@@ -97,7 +98,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن كتاب الحكاية في الحوش، واضغط عليه.',
       treasure: { icon: '📖', name: 'حكاية الجدّة' },
       clue: 'تقول الحكاية: «الطريق إلى المفتاح يمرّ بحاكورة الذرة».',
-      spot: { x: 22, y: 86 },
+      image: 'assets/adventure/daal.webp',
+      spot: { x: 17, y: 80 },
       map: { wide: [71, 26], tall: [26, 57], photo: [70.5, 27, 13, 22] }
     },
     {
@@ -106,7 +108,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن السنبلة التي تخفي دليلًا، واضغط عليها.',
       treasure: { icon: '🌽', name: 'السنبلة الذهبية' },
       clue: 'داخل السنبلة ورقة: «اذهبوا إلى بستان الرمّان».',
-      spot: { x: 48, y: 40 },
+      image: 'assets/adventure/thaal.webp',
+      spot: { x: 54, y: 39 },
       map: { wide: [80, 60], tall: [70, 65], photo: [50, 30.5, 12, 15] }
     },
     {
@@ -115,7 +118,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن الرمّانة التي تحمل رسالة، واضغط عليها.',
       treasure: { icon: '✉️', name: 'رسالة الرمّانة' },
       clue: 'تقول الرسالة: «المفتاح الأخير في معصرة الزيتون».',
-      spot: { x: 22, y: 64 },
+      image: 'assets/adventure/raa.webp',
+      spot: { x: 26, y: 42 },
       map: { wide: [88, 30], tall: [26, 74], photo: [31, 28, 12, 20] }
     },
     {
@@ -124,7 +128,8 @@ Kanaan.AdventureData = {
       mission: 'ابحث عن المفتاح الأخير، واضغط عليه.',
       treasure: { icon: '🗝️', name: 'المفتاح الأخير' },
       clue: 'إنه مفتاح البيت القديم! لنفتح غرفة الحكايات.',
-      spot: { x: 70, y: 84 },
+      image: 'assets/adventure/zay.webp',
+      spot: { x: 88, y: 84 },
       map: { wide: [92, 70], tall: [70, 82], photo: [13, 33, 14, 22] }
     }
   ],
