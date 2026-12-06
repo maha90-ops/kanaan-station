@@ -207,6 +207,9 @@ Kanaan.Adventure = (function () {
   function introView() {
     hear('intro', D.intro.text);
     return el('section.adv-intro', { 'aria-labelledby': 'adv-intro-title' },
+      D.intro.image ? el('div.adv-scene.is-wide.adv-intro-scene', null,
+        el('img', { src: D.intro.image, alt: 'قرية كنعان القديمة: بيوت حجرية وبئر وطابون وبساتين', draggable: 'false' }),
+        el('span.adv-intro-glint', { 'aria-hidden': 'true' })) : null,
       el('div.adv-scroll', null,
         el('span.adv-seal', { 'aria-hidden': 'true' }, '✉️'),
         el('h3.adv-intro-title', { id: 'adv-intro-title', tabindex: '-1', 'data-focus': '' }, D.title),
