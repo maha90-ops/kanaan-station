@@ -40,6 +40,7 @@ Kanaan.PWA = (function () {
     ['clock.webp', 'hand.webp', 'head.webp', 'head-face.webp', 'brow-l.webp', 'brow-r.webp', 'mouth.webp', 'plate.webp', 'plate.jpg'].forEach((f) => urls.add(abs('assets/scene/' + f)));
     ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach((f) => urls.add(abs('assets/' + f)));
     Kanaan.Episodes.list().forEach((ep) => { if (ep.exampleWord.image.src) urls.add(abs(ep.exampleWord.image.src)); });
+    ((Kanaan.AdventureData && Kanaan.AdventureData.places) || []).forEach((p) => { if (p.image) urls.add(abs(p.image)); });
     const M = Kanaan.AudioManifest || { base: 'assets/audio/', files: [] };
     const audio = M.files.map((f) => abs(M.base + f + (M.ver && M.ver[f] ? '?v=' + M.ver[f] : '')));
     audio.forEach((u) => urls.add(u));

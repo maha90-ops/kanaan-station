@@ -1491,6 +1491,7 @@ dialog.adv::backdrop { background: rgba(43,33,24,.6); }
 .adv-place-text { display: grid; gap: 12px; }
 .adv-scene { position: relative; border-radius: 24px; overflow: hidden; border: 5px solid #FFF8EA; box-shadow: 0 0 0 3px #B48A4E, 0 10px 20px rgba(74,42,18,.25); background: #EAD9B5; }
 .adv-scene img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.adv-scene.is-wide img { aspect-ratio: 16 / 9; }
 .adv-scene.is-locked img { filter: grayscale(.85) contrast(.8) brightness(1.05); }
 .adv-scene-fog { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(251,240,214,.1), rgba(251,240,214,.7)); }
 .adv-spot {

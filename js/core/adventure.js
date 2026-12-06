@@ -51,9 +51,10 @@ Kanaan.Adventure = (function () {
     return s;
   }
 
-  /** صورة المكان = صورة كلمة الحرف. في النسخة المستقلة تصير الصورة data: وتلتصق بها بصمة الإصدار (?v=)
-   *  فلا تُقرأ؛ نزيل البصمة هنا فقط (دون لمس سجل الحروف). */
-  function imageOf(ep) {
+  /** صورة المكان: صورته الخاصة (assets/adventure/) إن وُجدت، وإلا صورة كلمة الحرف مؤقتًا.
+   *  في النسخة المستقلة تصير صورة الكلمة data: وتلتصق بها بصمة الإصدار (?v=) فلا تُقرأ؛ نزيل البصمة هنا فقط. */
+  function imageOf(ep, place) {
+    if (place && place.image) return place.image;
     const src = ep.exampleWord.image && ep.exampleWord.image.src;
     return src && src.startsWith('data:') ? src.replace(/\?v=[\w-]+$/, '') : src;
   }
@@ -72,7 +73,7 @@ Kanaan.Adventure = (function () {
         ...p, index: i, ep, stages, unlocked, collected,
         state: !unlocked ? 'locked' : collected ? 'done' : 'open',
         fresh: unlocked && !m.announced.includes(p.ep),
-        image: imageOf(ep)
+        image: imageOf(ep, p), wide: !!p.image
       };
     }).filter(Boolean);
     const opened = places.filter((p) => p.unlocked).length;
@@ -297,7 +298,7 @@ Kanaan.Adventure = (function () {
       el('span.adv-letter-badge', { 'aria-hidden': 'true' }, p.ep.letter),
       el('h3.adv-place-title', { id: 'adv-place-title', tabindex: '-1', 'data-focus': '' }, p.name),
       el('span.adv-place-sub', null, `مكان حرف ${p.ep.letterName}`));
-    const scene = el(`div.adv-scene.is-${p.state}`, null,
+    const scene = el(`div.adv-scene.is-${p.state}${p.wide ? '.is-wide' : ''}`, null,
       p.image ? el('img', { src: p.image, alt: p.ep.exampleWord.image.alt || p.name, draggable: 'false' }) : null);
 
     if (p.state === 'locked') {
