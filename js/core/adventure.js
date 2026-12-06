@@ -225,20 +225,71 @@ Kanaan.Adventure = (function () {
   }
 
   /* --- الخريطة --- */
+  function nodeLabel(p) {
+    const n = `المكان ${digits(p.index + 1)}: ${p.name}، حرف ${p.ep.letterName}`;
+    if (p.state === 'locked') return `${n}. ينتظرك: أكملتَ ${digits(p.stages.size)} من ${digits(STAGES.length)} محطات`;
+    return p.state === 'open' ? `${n}. مفتوح، وفيه كنز ينتظرك` : `${n}. مكتمل، أخذتَ ${p.treasure.name}`;
+  }
+  const finaleState = (st) => st.finaleOpen ? (st.memo.finaleSeen ? 'done' : 'open') : 'locked';
+  const finaleLabel = (st) => `${D.finale.name}${st.finaleOpen ? '، مفتوحة' : `، مقفلة: جمعتَ ${digits(st.collected)} من ${digits(st.total)} كنوز`}`;
+  const openPlace = (p) => () => { Kanaan.Sound.sfx('tap'); render(() => placeView(p.ep.id)); };
+  const openFinale = () => { Kanaan.Sound.sfx('tap'); render(finaleView); };
+
+  /** الخريطة + سطر الإرشاد + الاحتفال بالأماكن المفتوحة حديثًا */
+  function worldSection(st, wrap, hint) {
+    const toast = el('p.adv-toast', { role: 'status', hidden: true });
+    const sec = el('section.adv-world', { 'aria-label': 'خريطة القرية' },
+      el('p.adv-hint', null, hint || (st.opened ? 'اضغط على أي مكان لتدخله.' : 'كل حرف تُكمل محطاته السبع يفتح مكانًا على الخريطة.')),
+      wrap, toast);
+    // الاحتفال بالأماكن التي فُتحت حديثًا: مرة واحدة لكل مكان
+    const fresh = st.places.filter((p) => p.fresh);
+    if (fresh.length) setTimeout(() => celebrate(fresh, wrap, toast), 350);
+    return sec;
+  }
+
+  /** خريطة القرية المرسومة: الأسماء والحروف في الصورة نفسها، وفوق كل مكان منطقة ضغط تُظهر حالته.
+   *  على الهاتف تبقى الخريطة بحجم مقروء ويُسحب عرضها، وتبدأ من وسطها. */
+  function photoMapView(st, narrow) {
+    const M = D.mapImage;
+    const canvas = el('div.adv-map-canvas', { style: `aspect-ratio:${M.w} / ${M.h}` },
+      el('img.adv-map-photo', { src: M.src, alt: '', draggable: 'false' }));
+    const dot = (p) => el('span.adv-node-dots', { 'aria-hidden': 'true' }, STAGES.map((s) => el(`i${p.stages.has(s.key) ? '.on' : ''}`)));
+    st.places.forEach((p) => {
+      const [x, y, w, h] = p.map.photo;
+      canvas.append(el(`button.adv-node.adv-pin.is-${p.state}`, {
+        type: 'button', style: `left:${x}%;top:${y}%${w ? `;width:${w}%;height:${h}%` : ''}`, 'aria-label': nodeLabel(p), 'data-ep': p.ep.id, onclick: openPlace(p)
+      },
+        el('span.adv-pin-area', { 'aria-hidden': 'true' }),
+        el('span.adv-pin-badge', { 'aria-hidden': 'true' },
+          p.state === 'locked' ? [el('span.adv-pin-lock', null, '🔒'), dot(p)]
+            : p.state === 'open' ? el('span.adv-node-new', null, 'كنز!')
+              : el('span.adv-node-prize', null, p.treasure.icon))));
+    });
+    const [fx, fy] = D.finale.map.photo;
+    const fs = finaleState(st);
+    canvas.append(el(`button.adv-node.adv-node--finale.adv-pin.is-${fs}`, {
+      type: 'button', style: `left:${fx}%;top:${fy}%`, 'aria-label': finaleLabel(st), onclick: openFinale
+    },
+      el('span.adv-pin-area', { 'aria-hidden': 'true' }),
+      el('span.adv-pin-badge', { 'aria-hidden': 'true' },
+        fs === 'locked' ? el('span.adv-pin-count', null, `🗝️ ${digits(st.collected)}/${digits(st.total)}`) : el('span.adv-node-new', null, 'افتح!'))));
+
+    const wrap = el(`div.adv-map.adv-map--photo${narrow ? '.is-scroll' : ''}`, { dir: 'ltr' }, canvas);
+    if (narrow) requestAnimationFrame(() => { wrap.scrollLeft = (wrap.scrollWidth - wrap.clientWidth) / 2; });
+    return worldSection(st, wrap, narrow ? 'اسحب الخريطة يمينًا ويسارًا، واضغط على أي مكان مفتوح.' : null);
+  }
+
   function mapView(st) {
-    const shape = (dlg && dlg.clientWidth < 720) ? 'tall' : 'wide';
+    const narrow = !!(dlg && dlg.clientWidth < 720);
+    if (D.mapImage && D.mapImage.src) return photoMapView(st, narrow);
+    const shape = narrow ? 'tall' : 'wide';
     const wrap = el(`div.adv-map.adv-map--${shape}`);
     wrap.innerHTML = mapSVG(shape, st);
-    const label = (p) => {
-      const n = `المكان ${digits(p.index + 1)}: ${p.name}، حرف ${p.ep.letterName}`;
-      if (p.state === 'locked') return `${n}. ينتظرك: أكملتَ ${digits(p.stages.size)} من ${digits(STAGES.length)} محطات`;
-      return p.state === 'open' ? `${n}. مفتوح، وفيه كنز ينتظرك` : `${n}. مكتمل، أخذتَ ${p.treasure.name}`;
-    };
     st.places.forEach((p) => {
       const [x, y] = p.map[shape];
       const node = el(`button.adv-node.is-${p.state}`, {
-        type: 'button', style: `right:${x}%;top:${y}%`, 'aria-label': label(p), 'data-ep': p.ep.id,
-        onclick: () => { Kanaan.Sound.sfx('tap'); render(() => placeView(p.ep.id)); }
+        type: 'button', style: `right:${x}%;top:${y}%`, 'aria-label': nodeLabel(p), 'data-ep': p.ep.id,
+        onclick: openPlace(p)
       },
         el('span.adv-node-pic', { 'aria-hidden': 'true' },
           p.image ? el('img', { src: p.image, alt: '', draggable: 'false' }) : null,
@@ -253,22 +304,12 @@ Kanaan.Adventure = (function () {
       wrap.append(node);
     });
     const [fx, fy] = D.finale.map[shape];
-    wrap.append(el(`button.adv-node.adv-node--finale.is-${st.finaleOpen ? (st.memo.finaleSeen ? 'done' : 'open') : 'locked'}`, {
-      type: 'button', style: `right:${fx}%;top:${fy}%`,
-      'aria-label': `${D.finale.name}${st.finaleOpen ? '، مفتوحة' : `، مقفلة: جمعتَ ${digits(st.collected)} من ${digits(st.total)} كنوز`}`,
-      onclick: () => { Kanaan.Sound.sfx('tap'); render(finaleView); }
+    wrap.append(el(`button.adv-node.adv-node--finale.is-${finaleState(st)}`, {
+      type: 'button', style: `right:${fx}%;top:${fy}%`, 'aria-label': finaleLabel(st), onclick: openFinale
     },
       el('span.adv-node-pic.adv-door', { 'aria-hidden': 'true', html: DOOR }),
       el('span.adv-node-name', { 'aria-hidden': 'true' }, D.finale.name)));
-
-    const toast = el('p.adv-toast', { role: 'status', hidden: true });
-    const sec = el('section.adv-world', { 'aria-label': 'خريطة القرية' },
-      el('p.adv-hint', null, st.opened ? 'اضغط على أي مكان لتدخله.' : 'كل حرف تُكمل محطاته السبع يفتح مكانًا على الخريطة.'),
-      wrap, toast);
-    // الاحتفال بالأماكن التي فُتحت حديثًا: مرة واحدة لكل مكان
-    const fresh = st.places.filter((p) => p.fresh);
-    if (fresh.length) setTimeout(() => celebrate(fresh, wrap, toast), 350);
-    return sec;
+    return worldSection(st, wrap);
   }
 
   async function celebrate(fresh, wrap, toast) {

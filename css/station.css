@@ -1459,6 +1459,35 @@ dialog.adv::backdrop { background: rgba(43,33,24,.6); }
   border-radius: 50%; -webkit-mask: radial-gradient(circle, transparent 30%, #000 31%, #000 60%, transparent 70%); mask: radial-gradient(circle, transparent 30%, #000 31%, #000 60%, transparent 70%);
   animation: advRays 1.4s ease-out forwards; pointer-events: none; z-index: -1;
 }
+/* خريطة القرية المرسومة: مناطق ضغط فوق الأماكن */
+.adv-map--photo { aspect-ratio: auto; border-radius: 22px; overflow: hidden; border: 5px solid #FFF8EA; box-shadow: 0 0 0 3px #B48A4E, 0 10px 20px rgba(74,42,18,.25); background: #EAD9B5; }
+.adv-map--photo.is-scroll { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
+.adv-map-canvas { position: relative; width: 100%; }
+.adv-map--photo.is-scroll .adv-map-canvas { width: 880px; }
+.adv-map-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; -webkit-user-drag: none; user-select: none; }
+.adv-pin { transform: translate(-50%, -50%); width: 15%; height: 24%; border-radius: 28px; display: block; gap: 0; }
+.adv-node--finale.adv-pin { width: 17%; height: 30%; }
+.adv-pin-area { position: absolute; inset: 0; border-radius: inherit; transition: background .2s, box-shadow .2s; }
+.adv-pin.is-locked .adv-pin-area { background: rgba(251,240,214,.32); -webkit-backdrop-filter: grayscale(.9) contrast(.85); backdrop-filter: grayscale(.9) contrast(.85); }
+.adv-pin.is-open .adv-pin-area { box-shadow: 0 0 0 4px var(--amber), 0 0 24px 8px rgba(255,201,74,.6); animation: advPinGlow 2.2s ease-in-out infinite; }
+.adv-pin:hover .adv-pin-area, .adv-pin:focus-visible .adv-pin-area { background: rgba(255,248,234,.18); }
+.adv-pin.is-locked:hover .adv-pin-area { background: rgba(251,240,214,.22); }
+.adv-pin-badge {
+  position: absolute; left: 50%; top: 6px; transform: translateX(-50%); direction: rtl; display: flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.adv-pin-badge .adv-node-new, .adv-pin-badge .adv-node-prize { position: static; transform: none; }
+.adv-pin-badge .adv-node-new { box-shadow: 0 3px 8px rgba(74,42,18,.35); }
+.adv-pin-badge .adv-node-prize { box-shadow: 0 3px 8px rgba(74,42,18,.35); width: 40px; height: 40px; }
+.adv-pin-lock, .adv-pin-count {
+  background: #FFF8EA; border: 2px solid #B48A4E; border-radius: 999px; padding: 1px 9px; font-size: .9rem; font-weight: 800; line-height: 1.5;
+  box-shadow: 0 3px 8px rgba(74,42,18,.3); white-space: nowrap;
+}
+.adv-pin-badge .adv-node-dots { background: rgba(255,248,234,.92); border-radius: 999px; padding: 3px 6px; }
+.adv-pin.is-unlocking .adv-pin-area { animation: advPinUnlock 1.4s ease-out; }
+.adv-pin.is-unlocking::before { top: 50%; width: 140%; height: auto; aspect-ratio: 1; }
+@keyframes advPinGlow { 50% { box-shadow: 0 0 0 4px var(--amber), 0 0 34px 14px rgba(255,201,74,.35); } }
+@keyframes advPinUnlock { 0% { background: rgba(255,248,234,.9); } 100% { background: transparent; } }
+.motion-off .adv-pin.is-open .adv-pin-area, .motion-off .adv-pin.is-unlocking .adv-pin-area { animation: none; }
 .adv-toast {
   position: sticky; bottom: 12px; margin: 12px auto 0; width: fit-content; max-width: 92%; padding: 10px 18px; border-radius: 18px;
   background: var(--studio); color: #FFF3D6; font-weight: 800; box-shadow: 0 6px 16px rgba(0,0,0,.25); text-align: center;

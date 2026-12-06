@@ -41,7 +41,7 @@ Kanaan.PWA = (function () {
     ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach((f) => urls.add(abs('assets/' + f)));
     Kanaan.Episodes.list().forEach((ep) => { if (ep.exampleWord.image.src) urls.add(abs(ep.exampleWord.image.src)); });
     const AD = Kanaan.AdventureData;
-    if (AD) [AD.intro, ...AD.places].forEach((p) => { if (p && p.image) urls.add(abs(p.image)); });
+    if (AD) [AD.intro, AD.mapImage, ...AD.places].forEach((p) => { if (p && (p.image || p.src)) urls.add(abs(p.image || p.src)); });
     const M = Kanaan.AudioManifest || { base: 'assets/audio/', files: [] };
     const audio = M.files.map((f) => abs(M.base + f + (M.ver && M.ver[f] ? '?v=' + M.ver[f] : '')));
     audio.forEach((u) => urls.add(u));

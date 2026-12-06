@@ -13,13 +13,17 @@
  *   treasure  { icon, name }  المكافأة القصصية
  *   clue      الدليل الذي يقود إلى المكان التالي (يظهر بعد أخذ الكنز)
  *   spot      موضع الكنز المخبّأ على صورة المكان (نسب مئوية من الصورة)
- *   map       موضع المكان على الخريطة: wide (شاشة عريضة) و tall (هاتف)، نسب مئوية
+ *   map       موضع المكان على الخريطة: photo على صورة الخريطة [من اليسار، من الأعلى، عرض، ارتفاع]؛
+ *             و wide/tall للخريطة المرسومة الاحتياطية (من اليمين)، نسب مئوية
  *   image     صورة المكان الخاصة (assets/adventure/<ep>.webp، ‏16:9). إن غابت تُستعمل صورة كلمة الحرف مؤقتًا.
  */
 window.Kanaan = window.Kanaan || {};
 
 Kanaan.AdventureData = {
   title: 'سرّ بيت كنعان القديم',
+
+  /* خريطة القرية المرسومة (الأسماء والحروف مرسومة فيها؛ فوقها مناطق ضغط وحالة كل مكان) */
+  mapImage: { src: 'assets/adventure/map.webp', w: 1672, h: 941 },
 
   intro: {
     image: 'assets/adventure/intro.webp',
@@ -36,7 +40,7 @@ Kanaan.AdventureData = {
       clue: 'في الرسالة: «اذهبوا إلى بستان التين».',
       image: 'assets/adventure/baa.webp',
       spot: { x: 48, y: 78 },
-      map: { wide: [8, 74], tall: [24, 8] }
+      map: { wide: [8, 74], tall: [24, 8], photo: [24, 52] }
     },
     {
       ep: 'taa', name: 'بستان التين',
@@ -45,7 +49,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '🧺', name: 'سلّة التين' },
       clue: 'في السلّة ورقة: «النقش يخفي علامة».',
       spot: { x: 30, y: 62 },
-      map: { wide: [20, 46], tall: [72, 14] }
+      map: { wide: [20, 46], tall: [72, 14], photo: [35.5, 76] }
     },
     {
       ep: 'thaa', name: 'بيت التطريز',
@@ -54,7 +58,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '🧵', name: 'نقش التطريز' },
       clue: 'النقش يشبه سهمًا يشير إلى ساحة الجمل.',
       spot: { x: 50, y: 52 },
-      map: { wide: [31, 20], tall: [26, 23] }
+      map: { wide: [31, 20], tall: [26, 23], photo: [70, 75] }
     },
     {
       ep: 'jeem', name: 'ساحة الجمل',
@@ -63,7 +67,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '🐾', name: 'أثر الجمل' },
       clue: 'الآثار تقودنا إلى حظيرة الحصان.',
       spot: { x: 70, y: 88 },
-      map: { wide: [44, 52], tall: [70, 31] }
+      map: { wide: [44, 52], tall: [70, 31], photo: [89.5, 64] }
     },
     {
       ep: 'haa', name: 'حظيرة الحصان',
@@ -72,7 +76,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '📦', name: 'الصندوق الصغير' },
       clue: 'على الصندوق رسم رغيف خبز… لنذهب إلى فرن الطابون.',
       spot: { x: 20, y: 84 },
-      map: { wide: [52, 22], tall: [24, 40] }
+      map: { wide: [52, 22], tall: [24, 40], photo: [78, 49] }
     },
     {
       ep: 'khaa', name: 'فرن الطابون',
@@ -81,7 +85,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '🫓', name: 'رغيف الرمز' },
       clue: 'الرمز يشبه دار الجدّة.',
       spot: { x: 62, y: 42 },
-      map: { wide: [62, 56], tall: [72, 48] }
+      map: { wide: [62, 56], tall: [72, 48], photo: [89.5, 30, 14, 22] }
     },
     {
       ep: 'daal', name: 'دار الجدّة',
@@ -90,7 +94,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '📖', name: 'حكاية الجدّة' },
       clue: 'تقول الحكاية: «الطريق إلى المفتاح يمرّ بحاكورة الذرة».',
       spot: { x: 22, y: 86 },
-      map: { wide: [71, 26], tall: [26, 57] }
+      map: { wide: [71, 26], tall: [26, 57], photo: [70.5, 27, 13, 22] }
     },
     {
       ep: 'thaal', name: 'حاكورة الذرة',
@@ -99,7 +103,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '🌽', name: 'السنبلة الذهبية' },
       clue: 'داخل السنبلة ورقة: «اذهبوا إلى بستان الرمّان».',
       spot: { x: 48, y: 40 },
-      map: { wide: [80, 60], tall: [70, 65] }
+      map: { wide: [80, 60], tall: [70, 65], photo: [50, 30.5, 12, 15] }
     },
     {
       ep: 'raa', name: 'بستان الرمّان',
@@ -108,7 +112,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '✉️', name: 'رسالة الرمّانة' },
       clue: 'تقول الرسالة: «المفتاح الأخير في معصرة الزيتون».',
       spot: { x: 22, y: 64 },
-      map: { wide: [88, 30], tall: [26, 74] }
+      map: { wide: [88, 30], tall: [26, 74], photo: [31, 28, 12, 20] }
     },
     {
       ep: 'zay', name: 'معصرة الزيتون',
@@ -117,7 +121,7 @@ Kanaan.AdventureData = {
       treasure: { icon: '🗝️', name: 'المفتاح الأخير' },
       clue: 'إنه مفتاح البيت القديم! لنفتح غرفة الحكايات.',
       spot: { x: 70, y: 84 },
-      map: { wide: [92, 70], tall: [70, 82] }
+      map: { wide: [92, 70], tall: [70, 82], photo: [13, 33, 14, 22] }
     }
   ],
 
@@ -127,6 +131,6 @@ Kanaan.AdventureData = {
     locked: 'غرفة الحكايات في البيت القديم مقفلة. اجمع الكنوز العشرة لتفتحها!',
     story: 'فتحنا باب البيت القديم بالمفتاح الأخير… إنها غرفة الحكايات! هنا تُحفظ كلماتنا وحكايات أجدادنا وذكرياتنا الفلسطينية.',
     badge: 'أنت الآن حارس غرفة الحكايات! ⭐',
-    map: { wide: [50, 86], tall: [50, 90] }
+    map: { wide: [50, 86], tall: [50, 90], photo: [51.5, 54] }
   }
 };
