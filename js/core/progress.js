@@ -42,6 +42,9 @@ Kanaan.Progress = (function () {
       if (!Array.isArray(e.history)) e.history = [];
       if (!Number.isInteger(e.run)) e.run = e.runs || 0;
     });
+    // عالم المغامر: كان في الإعدادات (لا تُنقل)، صار سجلًّا مستقلًّا يُنقل مع التقدّم
+    if (m.settings && m.settings.adventure && !m.adventure) m.adventure = m.settings.adventure;
+    if (m.settings) delete m.settings.adventure;
     m.version = 2;
     return m;
   }
@@ -56,7 +59,7 @@ Kanaan.Progress = (function () {
           try { if (localStorage.getItem(MIGRATE_BACKUP_KEY) === null) localStorage.setItem(MIGRATE_BACKUP_KEY, raw); } catch (e) { /* تجاهل */ }
           migrate(memory);
           save();
-        }
+        } else if (memory.settings && memory.settings.adventure) { migrate(memory); save(); }   // نقل سجل المغامرة من الإعدادات
       } else memory = { version: 2, episodes: {} };
     } catch (e) { /* تخزين غير متاح: نعمل من الذاكرة */ }
     return memory;
@@ -148,6 +151,9 @@ Kanaan.Progress = (function () {
     /* ---------- إعدادات المعلم (على هذا الجهاز) ---------- */
     setting(key, fallback = null) { return (memory.settings || {})[key] ?? fallback; },
     setSetting(key, value) { memory.settings = memory.settings || {}; memory.settings[key] = value; save(); },
+    /** عالم المغامر: { seen, announced[], collected[], finaleSeen } — قصة فقط، لا يمسّ بيانات التعلّم */
+    adventure: () => (memory.adventure ? clone(memory.adventure) : null),
+    setAdventure(v) { memory.adventure = clone(v); save(); },
 
     /* ---------- موضع المتابعة ----------
      * آخر شاشة وصلها الطفل في كل حلقة، محفوظ خارج سجل الأنشطة (فلا يمسحه start).
@@ -377,7 +383,9 @@ Kanaan.Progress = (function () {
       Object.entries(m.recordings || {}).forEach(([id, list]) => {
         recordings[id] = list.map((r) => ({ ...r, review: r.review ? { verdict: r.review.verdict ?? null, at: r.review.at } : null }));
       });
-      return { episodes: m.episodes || {}, resume: m.resume || {}, missions: m.missions || {}, reviewedAt: m.reviewedAt || {}, reviews, recordings };
+      const out = { episodes: m.episodes || {}, resume: m.resume || {}, missions: m.missions || {}, reviewedAt: m.reviewedAt || {}, reviews, recordings };
+      if (m.adventure) out.adventure = m.adventure;   // كنوز عالم المغامر (النسخ الأقدم تتجاهل هذا الحقل)
+      return out;
     },
 
     /**
@@ -394,6 +402,7 @@ Kanaan.Progress = (function () {
         episodes: clone(clean.episodes || {}), resume: clone(clean.resume || {}), missions: clone(clean.missions || {}),
         reviewedAt: clone(clean.reviewedAt || {}), reviews: clone(clean.reviews || {}), recordings: clone(clean.recordings || {})
       };
+      if (clean.adventure) next.adventure = clone(clean.adventure);
       const rest = memory.settings && memory.settings.rest;
       if (rest != null) next.settings = { rest };
       let prevBackup = null;

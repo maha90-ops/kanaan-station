@@ -8,6 +8,7 @@
  *   compare(cur, inc)  → ما سيُضاف وما سيُفقد وما يتغيّر، وأيّهما أحدث
  *
  * أي حقل معروف بنوع خاطئ يرفض الملف كله؛ الحقول غير المعروفة تُتجاهل (وتُعدّ في ignored).
+ * استثناء: سجل عالم المغامر (adventure) اختياري؛ إن كان تالفًا يُتجاهل وحده ولا يُرفض التقدّم.
  */
 Kanaan.ProgressFile = (function () {
   const FORMAT = 'kanaan-station-progress';
@@ -176,6 +177,18 @@ Kanaan.ProgressFile = (function () {
         return x;
       });
     }
+    // عالم المغامر (اختياري): ما رآه الطفل وما جمعه من كنوز. حرف غير معروف في القوائم يُتجاهل ولا يرفض الملف
+    // (هذا الجزء وحده: إن كان تالفًا يُتجاهل، ويبقى تقدّم التعلّم مقبولًا)
+    if (data.adventure !== undefined) try {
+      const ids10 = T.listOf((v) => typeof v === 'string' && v.length <= 20, 50);
+      const a = pick(data.adventure, { seen: T.b, finaleSeen: T.b, announced: ids10, collected: ids10 }, 'adventure', ignored);
+      for (const k of ['announced', 'collected']) {
+        const list = a[k] || [];
+        a[k] = [...new Set(list.filter((id) => ids.has(id)))];
+        ignored.n += list.length - a[k].length;
+      }
+      out.adventure = { seen: !!a.seen, announced: a.announced, collected: a.collected, finaleSeen: !!a.finaleSeen };
+    } catch (e) { if (!(e instanceof Invalid)) throw e; ignored.n++; }
     for (const id of Object.keys(out.missions)) if (out.missions[id].assignedAt === undefined) throw new Invalid('type', `مهمة بلا تاريخ في ${id}`);
     for (const k of Object.keys(data)) if (!(k in out)) ignored.n++;
     return out;

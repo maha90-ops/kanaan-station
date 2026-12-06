@@ -28,9 +28,10 @@ Kanaan.Adventure = (function () {
 
   /* ---------- الحالة ---------- */
 
-  /** ما يُحفظ للمغامرة (نسخة قابلة للتعديل) */
+  /** ما يُحفظ للمغامرة (نسخة قابلة للتعديل): في سجل التقدّم نفسه (memory.adventure)،
+   *  فينتقل مع ملف نقل التقدّم بين الأجهزة */
   function memo() {
-    const s = Kanaan.Progress.setting('adventure', null) || {};
+    const s = Kanaan.Progress.adventure() || {};
     return {
       seen: !!s.seen,
       announced: Array.isArray(s.announced) ? s.announced.slice() : [],
@@ -38,7 +39,7 @@ Kanaan.Adventure = (function () {
       finaleSeen: !!s.finaleSeen
     };
   }
-  const saveMemo = (m) => Kanaan.Progress.setSetting('adventure', m);
+  const saveMemo = (m) => Kanaan.Progress.setAdventure(m);
 
   /** المحطات السبع التي أكملها الطفل في هذا الحرف في أي جولة (الحالية والمؤرشفة) */
   function stagesEver(rec) {
