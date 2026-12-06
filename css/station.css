@@ -1313,3 +1313,56 @@ body > #site-credit { display: none; }
 .voice-rec { border-inline-start: 3px solid var(--line); padding-inline-start: 10px; margin: 8px 0; }
 .voice-rec.is-gone { opacity: 1; color: var(--ink-soft); }
 .voice-gone { font-style: italic; }
+
+/* ---------- 📻 موجة كنعان الحية (مرحلة «أستمع») ---------- */
+.radio.is-tuning .radio-display { position: relative; }
+.tuner-static { position: absolute; inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); pointer-events: none; }
+.tuner-meter {
+  position: absolute; top: -14px; inset-inline-start: 22px; z-index: 2;
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px; border-radius: 999px;
+  background: #3E2716; box-shadow: 0 2px 0 rgba(0,0,0,.25);
+}
+.tuner-lamp {
+  --glow: 0; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, color-mix(in srgb, #FFF3C4 calc(var(--glow) * 100%), #6B5332), color-mix(in srgb, var(--wave) calc(var(--glow) * 100%), #4A3A26));
+  box-shadow: 0 0 calc(var(--glow) * 16px) calc(var(--glow) * 4px) color-mix(in srgb, var(--wave) 70%, transparent);
+  transition: box-shadow .15s;
+}
+.tuner-bars { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+.tuner-bars i { width: 5px; height: var(--h); border-radius: 2px; background: #6B5332; transition: background .15s; }
+.tuner-bars i.is-on { background: var(--wave); }
+.radio.is-locked .tuner-lamp { --glow: 1; }
+
+.tuner { width: min(100%, 520px); display: grid; gap: 6px; justify-items: center; --sig: 0; }
+.tuner-scale {
+  direction: ltr; position: relative; width: 100%; height: 64px; border-radius: 16px; touch-action: none; cursor: grab;
+  background: linear-gradient(180deg, #F7E7C4, #EBD3A3); border: 3px solid #C9A46A;
+  box-shadow: inset 0 3px 6px rgba(107,66,38,.18);
+}
+.tuner-scale:active { cursor: grabbing; }
+.tuner-scale:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+.tuner[data-state="locked"] .tuner-scale { cursor: default; border-color: var(--olive); }
+.tuner-ticks { position: absolute; inset: 6px 0 8px; }
+.tuner-tick { position: absolute; bottom: 0; width: 2px; height: 12px; margin-inline-start: -1px; background: #8A6A45; }
+.tuner-tick.is-major { height: 22px; background: #5B3A22; }
+.tuner-tick b { position: absolute; top: -24px; left: 50%; transform: translateX(-50%); font-size: .85rem; color: #5B3A22; font-weight: 700; }
+.tuner-needle, .tuner-hand { position: absolute; top: 0; left: 50%; }
+.tuner-scale .tuner-needle { top: 4px; bottom: 4px; width: 0; }
+.tuner-needle::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -3px; width: 6px; border-radius: 3px;
+  background: var(--clay); box-shadow: 0 0 0 2px #FFF8E6;
+}
+.tuner-needle::after {
+  content: ""; position: absolute; bottom: -2px; left: -15px; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #F7D58A, #B07A26); box-shadow: 0 2px 0 rgba(0,0,0,.25);
+}
+.tuner-hand { top: 40px; font-size: 1.6rem; transform: translateX(-30%); pointer-events: none; animation: tunerHint 1.4s ease-in-out infinite; }
+.tuner-hand[hidden] { display: none; }
+@keyframes tunerHint { 0%, 100% { translate: -10px 0; } 50% { translate: 12px 0; } }
+.tuner-readout { margin: 18px 0 0; font-weight: 800; color: var(--wood); font-variant-numeric: tabular-nums; }
+.tuner-direct { font-size: .95rem; }
+.tuner-stop { font-size: .95rem; }
+/* بعد الالتقاط: موجات لطيفة من الهوائي */
+.radio.is-locked .radio-arcs path { animation: arcLive 1.1s ease-in-out infinite; animation-delay: calc(var(--i) * .15s); opacity: .9; }
+.motion-off .tuner-hand { animation: none; }
+.motion-off .radio.is-locked .radio-arcs path { animation: none !important; opacity: .85; }
