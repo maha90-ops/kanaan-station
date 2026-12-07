@@ -45,7 +45,10 @@ Kanaan.PWA = (function () {
     const M = Kanaan.AudioManifest || { base: 'assets/audio/', files: [] };
     const audio = M.files.map((f) => abs(M.base + f + (M.ver && M.ver[f] ? '?v=' + M.ver[f] : '')));
     audio.forEach((u) => urls.add(u));
-    return { all: [...urls], audio };
+    // الفيلم التعريفي (٢٥ م.ب): في المتصفح يُحفظ عند أول مشاهدة فقط؛ التطبيق المثبّت ينزّله في الخلفية آخرًا
+    const film = Kanaan.Journey && Kanaan.Journey.enabled() ? [abs(Kanaan.Journey.VIDEO), abs(Kanaan.Journey.POSTER)] : [];
+    if (isInstalled()) film.forEach((u) => urls.add(u));
+    return { all: [...urls], audio, film };
   }
 
   let syncing = null;
@@ -54,7 +57,7 @@ Kanaan.PWA = (function () {
     if (!supported) return Promise.resolve(null);
     if (syncing) return syncing;
     syncing = (async () => {
-      const { all } = wanted();
+      const { all, film } = wanted();
       const cache = await caches.open(CACHE);
       const have = new Set((await cache.keys()).map((r) => r.url));
       const missing = all.filter((u) => !have.has(u));
@@ -76,7 +79,7 @@ Kanaan.PWA = (function () {
       };
       await Promise.all(background ? [worker()] : [worker(), worker(), worker()]);
       // تنظيف: نسخ قديمة من ملفات الموقع لم تعد مستخدمة (الخطوط لا تُمسّ)
-      const keep = new Set(all);
+      const keep = new Set([...all, ...film]);   // الفيلم المحفوظ عند المشاهدة لا يُحذف
       for (const r of await cache.keys()) {
         const u = new URL(r.url);
         if (u.origin === location.origin && !keep.has(r.url) && !/\/(index\.html)?$/.test(u.pathname)) await cache.delete(r);

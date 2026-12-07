@@ -46,6 +46,32 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // الفيلم التعريفي (assets/video/): من الجهاز إن حُفظ، مقطّعًا حسب الطلب (206) كما يحتاج مشغّل الفيديو،
+  // وإلا من الشبكة مباشرة (بثّ). الصفحة تحفظه على الجهاز بعد أول طلب (js/core/journey.js)
+  if (same && url.pathname.includes('/assets/video/') && req.headers.has('range')) {
+    e.respondWith((async () => {
+      const hit = await caches.match(url.href, { ignoreSearch: true, ignoreVary: true });
+      if (!hit) return fetch(req).catch(() => Response.error());
+      const buf = await hit.arrayBuffer();
+      const size = buf.byteLength;
+      const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
+      let start = m && m[1] ? +m[1] : 0;
+      let end = m && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+      if (m && !m[1] && m[2]) { start = Math.max(0, size - +m[2]); end = size - 1; }
+      if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+      return new Response(buf.slice(start, end + 1), {
+        status: 206,
+        headers: {
+          'Content-Type': hit.headers.get('Content-Type') || 'video/mp4',
+          'Content-Range': `bytes ${start}-${end}/${size}`,
+          'Content-Length': String(end - start + 1),
+          'Accept-Ranges': 'bytes'
+        }
+      });
+    })());
+    return;
+  }
+
   // طلبات المقاطع الجزئية للصوت (Range): من الشبكة إن أمكن، وإلا الملف كاملًا من الجهاز
   if (req.headers.has('range')) {
     e.respondWith(fetch(req).catch(async () => (await caches.match(url.href, { ignoreVary: true })) || Response.error()));

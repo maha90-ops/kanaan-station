@@ -289,8 +289,14 @@ Kanaan.Studio = (function () {
         // بعد الترحيب مباشرة: كنعان يدعو الطفل إلى زر البدء (في كل زيارة؛ النص يطابق بطاقة الزيارة الأولى)
         if (!starting && root.isConnected) {
           talking = true; paintVoice();
-          await Kanaan.Sound.say('أهلًا يا صديقي! اضغط «ابدأ الاستماع» لنبدأ.', { who: 'kanaan', cue: 'common/ui.onboard' });
+          const r2 = await Kanaan.Sound.say('أهلًا يا صديقي! اضغط «ابدأ الاستماع» لنبدأ.', { who: 'kanaan', cue: 'common/ui.onboard' });
           talking = false;
+          // ثم دعوة «رحلتي» (بعد انتهاء الترحيب كاملًا، وإن لم يوقفه الطفل): مرة في الجلسة على الأكثر
+          if (journey && r !== 'stopped' && r2 !== 'stopped' && !starting && root.isConnected && journey.shouldInvite()) {
+            talking = true; paintVoice();
+            await journey.invite({ still: () => !starting && root.isConnected });
+            talking = false;
+          }
         }
       }
       paintVoice();
@@ -323,6 +329,8 @@ Kanaan.Studio = (function () {
     const bubble = el('div.st-bubble', { style: pos(462, 280, 326, 196) }, bubbleText, bubbleBtn);
     canvas.append(radioScreen, waves, micGlow, bubble);
     const frameEl = el('div.st-frame', null, canvas);
+    // 🎬 «شاهد رحلتي»: فقاعة صغيرة بجانب كنعان (Kanaan.Journey)؛ لا تغطي الأزرار ولا تحرّك كنعان
+    const journey = Kanaan.Journey && Kanaan.Journey.studioEntry ? Kanaan.Journey.studioEntry() : null;
     const top = el('div.st-top');
     const bottom = el('div.st-bottom');
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
@@ -348,6 +356,11 @@ Kanaan.Studio = (function () {
       if (m !== mobile) {
         mobile = m;
         root.classList.toggle('is-mobile', m);
+        if (journey) {
+          journey.node.classList.toggle('is-mobile', m);
+          if (m) { journey.node.removeAttribute('style'); frameEl.append(journey.node); }
+          else { journey.node.setAttribute('style', pos(22, 64, 300, 110)); canvas.append(journey.node); }
+        }
         if (m) {
           top.append(sign, clockWrap);
           if (hint) { hintArrow.textContent = '👇'; bottom.append(bubbleText, hint, startWrap, nav, controls); } else bottom.append(bubbleText, startWrap, nav, controls);

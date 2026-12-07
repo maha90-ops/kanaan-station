@@ -1,0 +1,138 @@
+/**
+ * 🎬 «رحلتي» — الفيلم التعريفي بكنعان، يدعو إليه كنعان نفسه بعد ترحيبه في الاستوديو.
+ *
+ *  - الدعوة: بعد انتهاء الترحيب الأصلي (وجملة «اضغط ابدأ الاستماع») يقول كنعان:
+ *    «بالمناسبة يا أصدقائي! هل شاهدتم رحلتي؟ تعالوا نكتشفها معًا!» ثم تظهر فقاعة «شاهد رحلتي 🎬».
+ *    الدعوة الصوتية مرة واحدة في الجلسة على الأكثر، ولثلاث جلسات فقط إن لم يشاهد الطفل الفيلم.
+ *  - بعد المشاهدة أو الإغلاق (أو انتهاء الدعوات): مدخل صغير 🎬 في المكان نفسه لإعادة المشاهدة.
+ *  - الفيلم في نافذة داخل الموقع، ويُحمَّل عند الضغط فقط (preload="none")، ويُحفظ على الجهاز
+ *    بعد أول فتح ليعمل دون إنترنت (والتطبيق المثبّت ينزّله في الخلفية مع باقي الملفات).
+ *  - لا شيء هنا شرط للتعلّم: «ابدأ الاستماع» يعمل في أي لحظة.
+ *  - نسخة «ملف HTML واحد» لا تحمل الفيلم (حجمه كبير): لا تظهر الدعوة فيها.
+ * الحالة على الجهاز: localStorage 'kanaan:journey' = { seen, invites }
+ */
+Kanaan.Journey = (function () {
+  const { el } = Kanaan.UI;
+  const DIR = 'assets/video/';
+  const VIDEO = DIR + 'kanaan-journey.mp4';
+  const POSTER = DIR + 'kanaan-journey' + '-poster.webp';   // مقسوم عمدًا: لا يُدمج في الملف المستقل
+  const KEY = 'kanaan:journey';
+  const MAX_INVITES = 3;
+  const LINE = 'بالمناسبة يا أصدقائي! هل شاهدتم رحلتي؟ تعالوا نكتشفها معًا!';
+  const CUE = 'common/ui.journey';
+  let invitedThisSession = false;
+
+  const standalone = !!(Kanaan.AudioManifest && Kanaan.AudioManifest.data);
+  const enabled = () => !standalone;
+
+  function read() {
+    try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { seen: !!s.seen, invites: +s.invites || 0 }; }
+    catch (e) { return { seen: false, invites: 0 }; }
+  }
+  function write(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* تخزين غير متاح */ } }
+
+  /** هل يدعو كنعان الآن بصوته؟ (مرة في الجلسة، وثلاث جلسات على الأكثر قبل المشاهدة) */
+  function shouldInvite() {
+    if (!enabled() || invitedThisSession) return false;
+    const s = read();
+    return !s.seen && s.invites < MAX_INVITES;
+  }
+
+  /** حفظ الفيلم على الجهاز (للعمل دون إنترنت) بعد أن يطلبه الطفل أول مرة */
+  function keepOffline() {
+    try {
+      if (!('caches' in window) || !navigator.onLine || !/^https?:$/.test(location.protocol)) return;
+      const url = new URL(VIDEO, location.href).href;
+      caches.open('kanaan-station').then(async (c) => { if (!(await c.match(url))) await c.add(url); }).catch(() => {});
+    } catch (e) { /* تجاهل */ }
+  }
+
+  /* ---------- نافذة الفيلم ---------- */
+  let dlg = null;
+  function play({ onClose } = {}) {
+    if (!enabled()) return;
+    Kanaan.Sound.stop();
+    Kanaan.Host && Kanaan.Host.hide();
+    const s = read(); s.seen = true; write(s);
+    const video = el('video.film-video', {
+      controls: true, playsinline: true, preload: 'none', poster: POSTER,
+      controlsList: 'nodownload', 'aria-label': 'فيلم رحلة كنعان'
+    });
+    video.setAttribute('playsinline', '');
+    video.setAttribute('controlslist', 'nodownload noremoteplayback');
+    const note = el('p.film-note', { role: 'status', hidden: true });
+    const closeBtn = el('button.film-close', { type: 'button', 'aria-label': 'إغلاق الفيلم والعودة', title: 'إغلاق' }, '✕');
+    dlg = el('dialog.film-dialog', { 'aria-labelledby': 'film-title' },
+      el('div.film-card', null,
+        el('div.film-head', null,
+          el('h2.film-title', { id: 'film-title', tabindex: '-1' }, 'رحلتي مع كنعان تبدأ هنا!'),
+          closeBtn),
+        el('div.film-frame', null, video),
+        note,
+        el('div.film-actions', null,
+          el('button.btn.btn--ghost.film-back', { type: 'button', onclick: () => { Kanaan.Sound.sfx('tap'); d.close(); } },
+            el('span.btn-icon', { 'aria-hidden': 'true' }, '🏠'), el('span', null, 'رجوع إلى المحطة')))));
+    const d = dlg;
+    closeBtn.addEventListener('click', () => { Kanaan.Sound.sfx('tap'); d.close(); });
+    // الضغط خارج البطاقة يغلق النافذة
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    video.addEventListener('error', () => {
+      note.hidden = false;
+      note.textContent = navigator.onLine ? 'تعذّر تشغيل الفيلم الآن. جرّب مرة أخرى بعد قليل.' : 'يحتاج الفيلم اتصالًا بالإنترنت أول مرة، ثم يعمل دونه.';
+    });
+    d.addEventListener('close', () => {
+      try { video.pause(); video.removeAttribute('src'); video.load(); } catch (e) { /* تجاهل */ }
+      d.remove(); if (dlg === d) dlg = null;
+      onClose && onClose();
+    });
+    document.body.append(d);
+    d.showModal();
+    d.querySelector('#film-title').focus();
+    // التحميل يبدأ الآن فقط (بطلب الطفل)
+    video.src = VIDEO;
+    const p = video.play();
+    if (p && p.catch) p.catch(() => { /* يبدأ الطفل التشغيل بنفسه من أدوات الفيلم */ });
+    keepOffline();
+  }
+
+  /* ---------- الفقاعة والمدخل الصغير بجانب كنعان ---------- */
+  function studioEntry() {
+    if (!enabled()) return null;
+    const bubble = el('button.film-bubble', { type: 'button', hidden: true, 'aria-label': 'شاهد رحلتي: فيلم قصير عن كنعان' },
+      el('span.film-bubble-text', null, 'شاهد رحلتي'), el('span.film-bubble-icon', { 'aria-hidden': 'true' }, '🎬'));
+    const mini = el('button.film-mini', { type: 'button', hidden: true, 'aria-label': 'شاهد رحلة كنعان مرة أخرى', title: 'رحلة كنعان' },
+      el('span', { 'aria-hidden': 'true' }, '🎬'));
+    const node = el('div.film-entry', null, bubble, mini);
+    const showMini = () => { bubble.hidden = true; mini.hidden = false; };
+    const open = (from) => () => {
+      Kanaan.Sound.sfx('tap');
+      play({ onClose: () => { showMini(); requestAnimationFrame(() => mini.isConnected && mini.focus({ preventScroll: true })); } });
+      if (from === bubble) showMini();
+    };
+    bubble.addEventListener('click', open(bubble));
+    mini.addEventListener('click', open(mini));
+    // شوهد سابقًا: المدخل الصغير. دُعي في هذه الجلسة ولم يشاهد: الفقاعة بلا صوت (لا تكرار للعبارة).
+    // انتهت الدعوات الثلاث دون مشاهدة: المدخل الصغير بهدوء.
+    const s = read();
+    if (s.seen) mini.hidden = false;
+    else if (invitedThisSession) bubble.hidden = false;
+    else if (s.invites >= MAX_INVITES) mini.hidden = false;
+    return {
+      node,
+      shouldInvite,
+      /** دعوة كنعان الصوتية ثم الفقاعة. الصوت عبر نظام الأصوات نفسه (لا تداخل مع غيره). */
+      async invite({ still = () => true } = {}) {
+        if (!shouldInvite()) return;
+        invitedThisSession = true;
+        const st = read(); st.invites++; write(st);
+        mini.hidden = true;
+        await Kanaan.Sound.say(LINE, { who: 'kanaan', cue: CUE });
+        if (!still() || read().seen) { if (read().seen) showMini(); return; }
+        bubble.hidden = false;
+        bubble.classList.add('is-new');
+      }
+    };
+  }
+
+  return { enabled, play, studioEntry, shouldInvite, VIDEO, POSTER, LINE, CUE, _reset: () => { invitedThisSession = false; } };
+})();
