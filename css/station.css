@@ -1547,6 +1547,17 @@ dialog.adv::backdrop { background: rgba(43,33,24,.6); }
 .adv-reward.is-new { animation: advFound .9s cubic-bezier(.2,1.6,.4,1); }
 .adv-clue { background: #F3E1B6; border: 2px dashed #B48A4E; font-weight: 700; }
 .adv-clue[hidden] { display: none; }
+.adv-whisper { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 18px; background: #FFF6DC; border: 2px solid #E9C46A; box-shadow: 0 3px 0 rgba(180,138,78,.25); }
+.adv-whisper[hidden] { display: none; }
+.adv-whisper-icon { font-size: 1.6rem; flex: none; line-height: 1.4; }
+.adv-whisper-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.adv-whisper-title { color: var(--amber-deep); font-size: .95rem; }
+.adv-whisper p { margin: 0; font-size: 1.05rem; line-height: 1.7; }
+.adv-whisper .adv-hear { align-self: flex-start; margin-top: 2px; }
+.adv-whisper.is-new { animation: advWhisperIn .7s ease-out .5s both; }
+.adv-whisper.is-new .adv-whisper-icon { animation: advPop 1.4s ease-in-out 1.2s 2; display: inline-block; }
+@keyframes advWhisperIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .adv-whisper.is-new, .adv-whisper.is-new .adv-whisper-icon { animation: none; } }
 .adv-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .adv-stage { display: flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 14px; background: #EFE6D4; color: var(--ink-soft); font-size: .95rem; border: 2px dashed #CDBB98; }
 .adv-stage.is-done { background: var(--olive-soft); color: var(--ink); border-style: solid; border-color: #9CC27A; }

@@ -97,10 +97,10 @@ Kanaan.Adventure = (function () {
     Kanaan.Sound.stop();
     return Kanaan.Sound.say(text, { who: 'kanaan', cue: cueOf(id) });
   }
-  function hearButton(id, text) {
+  function hearButton(id, text, label = 'اسمع الحكاية') {
     if (!canHear(id)) return null;
     return el('button.btn.btn--ghost.adv-hear', { type: 'button', onclick: () => { Kanaan.Sound.sfx('tap'); hear(id, text); } },
-      el('span.btn-icon', { 'aria-hidden': 'true' }, '🔊'), el('span', null, 'اسمع الحكاية'));
+      el('span.btn-icon', { 'aria-hidden': 'true' }, '🔊'), el('span', null, label));
   }
 
   /* ---------- الخريطة (SVG) ---------- */
@@ -366,6 +366,14 @@ Kanaan.Adventure = (function () {
 
     const reward = el('div.adv-reward', { 'aria-live': 'polite' });
     const clue = el('p.adv-clue', { hidden: !p.collected }, el('span', { 'aria-hidden': 'true' }, '🧭 '), p.clue);
+    // «همسة الكنز»: معلومة قصيرة عن المكان تظهر مع الكنز. لا سؤال ولا شرط؛ الحركة والصوت لحظة الاكتشاف فقط،
+    // وعند العودة تبقى ظاهرة بهدوء (حالتها من «collected» نفسها، بلا حفظ جديد)
+    const whisper = p.whisper ? el('div.adv-whisper', { hidden: !p.collected },
+      el('span.adv-whisper-icon', { 'aria-hidden': 'true' }, '🌟'),
+      el('div.adv-whisper-body', null,
+        el('b.adv-whisper-title', null, 'همسة الكنز'),
+        el('p', null, p.whisper),
+        hearButton(`whisper.${p.ep.id}`, p.whisper, 'اسمع الهمسة'))) : null;
     const paintReward = (got) => reward.replaceChildren(
       el('span.adv-reward-icon', { 'aria-hidden': 'true' }, got ? p.treasure.icon : '🎁'),
       el('span', null, got ? el('b', null, `حصلتَ على: ${p.treasure.name}`) : 'المكافأة: كنز مخبّأ في الصورة'));
@@ -385,9 +393,23 @@ Kanaan.Adventure = (function () {
           reward.classList.add('is-new');
           paintReward(true);
           clue.hidden = false;
+          if (whisper) {
+            whisper.hidden = false; whisper.classList.add('is-new');
+            // على الشاشات الصغيرة تقع البطاقة تحت الصورة: نُنزلها إلى مجال النظر بهدوء بعد لحظة الكنز
+            setTimeout(() => {
+              if (!whisper.isConnected) return;
+              const r = whisper.getBoundingClientRect();
+              if (r.bottom > innerHeight) whisper.scrollIntoView({ block: 'end', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            }, 1100);
+          }
           mission.classList.add('is-done');
-          Kanaan.UI.announce(`أحسنت! حصلتَ على ${p.treasure.name}. ${p.clue}`);
-          setTimeout(() => { if (scene.isConnected) hear(`clue.${p.ep.id}`, `أحسنت! حصلتَ على ${p.treasure.name}. ${p.clue}`); }, 450);
+          Kanaan.UI.announce(`أحسنت! حصلتَ على ${p.treasure.name}. ${p.clue}${p.whisper ? ` همسة الكنز: ${p.whisper}` : ''}`);
+          setTimeout(async () => {
+            if (!scene.isConnected) return;
+            const r = await hear(`clue.${p.ep.id}`, `أحسنت! حصلتَ على ${p.treasure.name}. ${p.clue}`);
+            // الهمسة بعد الدليل مباشرة، ما لم يغادر الطفل المكان أو يوقف الصوت
+            if (p.whisper && scene.isConnected && r !== 'stopped' && r !== 'blocked') hear(`whisper.${p.ep.id}`, p.whisper);
+          }, 450);
         }
       }, el('span.adv-spot-glow', { 'aria-hidden': 'true' }), el('span.adv-spot-icon', { 'aria-hidden': 'true' }, '✨'));
       scene.append(spot);
@@ -402,7 +424,7 @@ Kanaan.Adventure = (function () {
         el('div.adv-place-text', null,
           el('div.adv-story', null, el('span.adv-face', { 'aria-hidden': 'true' }, avatar(64)), el('p', null, p.story)),
           hearButton(p.ep.id, `${p.story} ${p.mission}`),
-          mission, reward, clue)));
+          mission, reward, clue, whisper)));
   }
 
   /* --- غرفة الحكايات --- */
