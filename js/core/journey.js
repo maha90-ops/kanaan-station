@@ -17,6 +17,9 @@ Kanaan.Journey = (function () {
   const DIR = 'assets/video/';
   const VIDEO = DIR + 'kanaan-journey.mp4';
   const POSTER = DIR + 'kanaan-journey' + '-poster.webp';   // مقسوم عمدًا: لا يُدمج في الملف المستقل
+  // فيلم «عن المحطة» (في نافذة «عن محطة كنعان»، Kanaan.Panels.about): السلوك نفسه، تحميل عند الطلب وحفظ بعده
+  const ABOUT_VIDEO = DIR + 'kanaan-station-about.mp4';
+  const ABOUT_POSTER = DIR + 'kanaan-station-about' + '-poster.webp';
   const KEY = 'kanaan:journey';
   const LINE = 'بالمناسبة يا أصدقائي! هل شاهدتم رحلتي؟ تعالوا نكتشفها معًا!';
   const CUE = 'common/ui.journey';
@@ -37,10 +40,10 @@ Kanaan.Journey = (function () {
   }
 
   /** حفظ الفيلم على الجهاز (للعمل دون إنترنت) بعد أن يطلبه الطفل أول مرة */
-  function keepOffline() {
+  function keepOffline(path = VIDEO) {
     try {
       if (!('caches' in window) || !navigator.onLine || !/^https?:$/.test(location.protocol)) return;
-      const url = new URL(VIDEO, location.href).href;
+      const url = new URL(path, location.href).href;
       caches.open('kanaan-station').then(async (c) => { if (!(await c.match(url))) await c.add(url); }).catch(() => {});
     } catch (e) { /* تجاهل */ }
   }
@@ -131,5 +134,5 @@ Kanaan.Journey = (function () {
     };
   }
 
-  return { enabled, play, studioEntry, shouldInvite, VIDEO, POSTER, LINE, CUE, _reset: () => { invitedThisSession = watchedThisSession = false; } };
+  return { enabled, play, studioEntry, shouldInvite, keepOffline, VIDEO, POSTER, ABOUT_VIDEO, ABOUT_POSTER, LINE, CUE, _reset: () => { invitedThisSession = watchedThisSession = false; } };
 })();

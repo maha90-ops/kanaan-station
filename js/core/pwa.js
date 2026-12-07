@@ -45,8 +45,9 @@ Kanaan.PWA = (function () {
     const M = Kanaan.AudioManifest || { base: 'assets/audio/', files: [] };
     const audio = M.files.map((f) => abs(M.base + f + (M.ver && M.ver[f] ? '?v=' + M.ver[f] : '')));
     audio.forEach((u) => urls.add(u));
-    // الفيلم التعريفي (٢٥ م.ب): في المتصفح يُحفظ عند أول مشاهدة فقط؛ التطبيق المثبّت ينزّله في الخلفية آخرًا
-    const film = Kanaan.Journey && Kanaan.Journey.enabled() ? [abs(Kanaan.Journey.VIDEO), abs(Kanaan.Journey.POSTER)] : [];
+    // الفيلمان (رحلتي ٢٥ م.ب، عن المحطة ٣٠ م.ب): في المتصفح يُحفظ عند أول مشاهدة فقط؛ التطبيق المثبّت ينزّله في الخلفية آخرًا
+    const J = Kanaan.Journey;
+    const film = J && J.enabled() ? [J.VIDEO, J.POSTER, J.ABOUT_VIDEO, J.ABOUT_POSTER].map(abs) : [];
     if (isInstalled()) film.forEach((u) => urls.add(u));
     return { all: [...urls], audio, film };
   }

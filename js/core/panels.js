@@ -17,7 +17,7 @@ Kanaan.Panels = (function () {
     if (!d) {
       d = el('dialog.dial-dialog.panel', { id: 'panel-dialog', 'aria-labelledby': 'panel-title' });
       document.body.append(d);
-      d.addEventListener('close', () => Kanaan.Sound.stop());
+      d.addEventListener('close', () => { Kanaan.Sound.stop(); d.querySelectorAll('video').forEach((v) => { try { v.pause(); } catch (e) { /* تجاهل */ } }); });
       d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); // نقرة خارج النافذة
     }
     Kanaan.Sound.stop();
@@ -711,6 +711,7 @@ Kanaan.Panels = (function () {
   function about() {
     open('about', 'ℹ️ عن محطة كنعان',
       el('div.guide.about-card', null,
+        aboutFilm(),
         el('h3', null, 'رسالة المشروع'),
         el('p.about-mission', null, 'أن يحبّ الطفل حروف لغته وهو يكتشفها بأذنه أولًا، في قصة قريبة من بيته وهويته، وبخطوات صغيرة تبني ثقته بنفسه.'),
         el('h3', null, 'كيف يتعلّم الطفل في المحطة؟'),
@@ -721,6 +722,25 @@ Kanaan.Panels = (function () {
         el('h3', null, 'الفريق العلمي'),
         credit()),
       shareBlock());
+  }
+
+  /** فيلم قصير عن المحطة: يُحمَّل عند التشغيل فقط، ويُحفظ على الجهاز بعدها ليعمل دون إنترنت.
+   *  نسخة «ملف HTML واحد» لا تحمله (حجمه كبير)، فلا يظهر فيها. */
+  function aboutFilm() {
+    const J = Kanaan.Journey;
+    if (!J || !J.enabled()) return null;
+    const note = el('p.film-note', { role: 'status', hidden: true });
+    const video = el('video.about-film-video', { controls: true, playsinline: true, preload: 'none', poster: J.ABOUT_POSTER, src: J.ABOUT_VIDEO, 'aria-label': 'فيلم قصير عن محطة كنعان للحروف' });
+    video.setAttribute('controlslist', 'nodownload noremoteplayback');
+    video.addEventListener('play', () => { Kanaan.Sound.stop(); J.keepOffline(J.ABOUT_VIDEO); });
+    video.addEventListener('error', () => {
+      note.hidden = false;
+      note.textContent = navigator.onLine ? 'تعذّر تشغيل الفيلم الآن. جرّب مرة أخرى بعد قليل.' : 'يحتاج الفيلم اتصالًا بالإنترنت أول مرة، ثم يعمل دونه.';
+    });
+    return el('figure.about-film', null,
+      el('div.film-frame', null, video),
+      el('figcaption', null, '🎬 المحطة في دقيقة'),
+      note);
   }
 
   /** الاعتماد الأكاديمي: من ذيل الصفحة نفسه (مصدر واحد) */

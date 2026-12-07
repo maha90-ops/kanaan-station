@@ -1685,3 +1685,8 @@ dialog.film-dialog::backdrop { background: rgba(20, 12, 6, .78); }
 @media (max-height: 520px) { .film-actions { display: none; } .film-head { margin-bottom: 6px; } dialog.film-dialog { width: min(960px, 96vw, calc((96vh - 90px) * 16 / 9 + 36px)); } }
 .motion-off .film-card { animation: none; }
 @media (prefers-reduced-motion: reduce) { .film-card { animation: none; } }
+/* فيلم «المحطة في دقيقة» في نافذة «عن محطة كنعان» */
+.about-film { margin: 0 0 14px; }
+.about-film .film-frame { border: 3px solid #C9902F; }
+.about-film-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #1B120B; }
+.about-film figcaption { text-align: center; font-weight: 800; color: #4A2A12; margin-top: 6px; }
