@@ -334,8 +334,10 @@ Kanaan.Studio = (function () {
     const top = el('div.st-top');
     const bottom = el('div.st-bottom');
     // «ثبّت التطبيق» يظهر هنا فقط حين يتيحه المتصفح (أندرويد/حاسوب)، بهدوء بين أزرار التحكم
-    // الحركة والوصول والتثبيت انتقلت إلى «للكبار»؛ يبقى للطفل زر صوت كنعان وحده
-    const controls = el('div.st-controls', null, voiceBtn);
+    // الحركة والوصول انتقلت إلى «للكبار»؛ يبقى هنا زر صوت كنعان، و«ثبّت التطبيق» ما دامت المحطة غير مثبّتة
+    // «ثبّت التطبيق»: بجانب زر صوت كنعان، يظهر فقط حين لا تكون المحطة مثبّتة بعد (Kanaan.PWA.studioButton)
+    const installBtn = Kanaan.PWA && Kanaan.PWA.studioButton ? Kanaan.PWA.studioButton() : null;
+    const controls = el('div.st-controls', null, voiceBtn, installBtn);
     // شعار المحطة: رسالة الهوية بنص حقيقي (يقرؤه قارئ الشاشة ويكبر مع النص)
     // لافتة كريمية بإطار ذهبي، وغصنا زيتون على الطرفين (زخرفة فقط: مخفية عن قارئ الشاشة)
     const sprig = (flip) => el('span.st-slogan-sprig' + (flip ? '.is-flip' : ''), { 'aria-hidden': 'true', html: SPRIG });

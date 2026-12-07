@@ -111,11 +111,15 @@ Kanaan.PWA = (function () {
     }).catch((e) => console.warn('[Kanaan] تعذّر تسجيل عامل الخدمة', e));
   }
 
-  /** زر هادئ في الاستوديو يظهر فقط حين يمكن التثبيت */
+  /** زر «ثبّت التطبيق» في الاستوديو: يظهر ما دامت المحطة غير مثبّتة.
+   *  إن أتاح المتصفح التثبيت (أندرويد/حاسوب) يفتح نافذة التثبيت مباشرة، وإلا (آيفون، متصفحات أخرى)
+   *  يفتح خطوات التثبيت اليدوية. لا يظهر في نسخة «ملف HTML واحد» ولا داخل التطبيق المثبّت. */
   function studioButton() {
-    const b = Kanaan.UI.el('button.st-ctl.st-install', { type: 'button', hidden: true, onclick: () => install() },
-      Kanaan.UI.el('span', { 'aria-hidden': 'true' }, '📲'), ' ثبّت التطبيق');
-    const paint = () => { b.hidden = !installEvent || isInstalled(); };
+    const b = Kanaan.UI.el('button.st-ctl.st-install', { type: 'button', hidden: true, onclick: () => {
+      Kanaan.Sound.sfx('tap');
+      if (installEvent) install(); else if (Kanaan.Panels && Kanaan.Panels.install) Kanaan.Panels.install();
+    } }, Kanaan.UI.el('span', { 'aria-hidden': 'true' }, '📲'), ' ثبّت التطبيق');
+    const paint = () => { b.hidden = !supported || isInstalled(); };
     listeners.add(paint); paint();
     return b;
   }

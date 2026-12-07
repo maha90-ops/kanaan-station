@@ -708,6 +708,11 @@ Kanaan.Panels = (function () {
       list);
   }
 
+  /** خطوات تثبيت المحطة على هذا الجهاز (من زر «ثبّت التطبيق» في الاستوديو حين لا يتيح المتصفح التثبيت المباشر) */
+  function install() {
+    open('install', '📲 ثبّت المحطة كتطبيق', appSection());
+  }
+
   function about() {
     open('about', 'ℹ️ عن محطة كنعان',
       el('div.guide.about-card', null,
@@ -754,5 +759,5 @@ Kanaan.Panels = (function () {
     return c;
   }
 
-  return { open, achievements, progress, letters, teacher, about, tools, share, transfer, support };
+  return { open, achievements, progress, letters, teacher, about, tools, share, transfer, support, install };
 })();
