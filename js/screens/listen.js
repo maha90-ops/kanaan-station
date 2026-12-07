@@ -6,8 +6,8 @@
  * 📻 موجة كنعان الحية (Kanaan.Tuner، تُطفأ بـ Kanaan.Features.liveTuning):
  * بدل أن يُشغَّل الصوت وحده، يحرّك الطفل مؤشر الراديو حتى يلتقط إشارة المحطة،
  * فيُشغَّل التسجيل البشري نفسه (play أدناه دون تغيير). دون الميزة تعمل الشاشة كما كانت.
- * التوليف أول مرة فقط لكل حرف: إن سبق للطفل التقاط إشارة هذا الحرف، يبدأ الراديو مضبوطًا
- * ويُشغَّل الصوت مباشرة كما في المسار الأصلي، ويبقى «أعد التوليف» لمن يريد أن يلعب.
+ * التوليف في كل دخول إلى «أستمع»: يبدأ الراديو غير مضبوط دائمًا، فيلتقط الطفل الإشارة بنفسه ليسمع الصوت
+ * (سجل 'kanaan:tunedLetters' يبقى محفوظًا كما هو، لكنه لم يعد يتخطّى التوليف).
  */
 Kanaan.UI.registerScreen({
   id: 'listen',
@@ -19,7 +19,7 @@ Kanaan.UI.registerScreen({
     const status = el('p.signal-status', { 'aria-live': 'polite' }, '📡 المحطة تستقبل…');
     let busy = false, heard = 0;
     const tuner = Kanaan.Features && Kanaan.Features.liveTuning && Kanaan.Tuner && Kanaan.Sound.canPlay(ep.sound)
-      ? Kanaan.Tuner.create({ ep, radio, alive, onLock: () => afterLock(), preLocked: Kanaan.Tuner.wasTuned(ep) }) : null;
+      ? Kanaan.Tuner.create({ ep, radio, alive, onLock: () => afterLock(), preLocked: false }) : null;
 
     async function play() {
       if (busy) return;
