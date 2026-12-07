@@ -181,13 +181,15 @@ Kanaan.ProgressFile = (function () {
     // (هذا الجزء وحده: إن كان تالفًا يُتجاهل، ويبقى تقدّم التعلّم مقبولًا)
     if (data.adventure !== undefined) try {
       const ids10 = T.listOf((v) => typeof v === 'string' && v.length <= 20, 50);
-      const a = pick(data.adventure, { seen: T.b, finaleSeen: T.b, announced: ids10, collected: ids10 }, 'adventure', ignored);
-      for (const k of ['announced', 'collected']) {
+      const a = pick(data.adventure, { seen: T.b, finaleSeen: T.b, announced: ids10, collected: ids10, congratulated: ids10 }, 'adventure', ignored);
+      for (const k of ['announced', 'collected', 'congratulated']) {
+        if (k === 'congratulated' && a[k] === undefined) continue;   // ملف أقدم: يُضبط على الجهاز عند التحميل
         const list = a[k] || [];
         a[k] = [...new Set(list.filter((id) => ids.has(id)))];
         ignored.n += list.length - a[k].length;
       }
       out.adventure = { seen: !!a.seen, announced: a.announced, collected: a.collected, finaleSeen: !!a.finaleSeen };
+      if (a.congratulated) out.adventure.congratulated = a.congratulated;
     } catch (e) { if (!(e instanceof Invalid)) throw e; ignored.n++; }
     for (const id of Object.keys(out.missions)) if (out.missions[id].assignedAt === undefined) throw new Invalid('type', `مهمة بلا تاريخ في ${id}`);
     for (const k of Object.keys(data)) if (!(k in out)) ignored.n++;

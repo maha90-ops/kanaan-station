@@ -6,7 +6,7 @@
 Kanaan.UI.registerScreen({
   id: 'success',
   stage: null,
-  render({ ep, next }) {
+  render({ ep, next, alive }) {
     const { el } = Kanaan.UI;
     Kanaan.Progress.complete(ep.id);
 
@@ -29,7 +29,14 @@ Kanaan.UI.registerScreen({
       onEnter() {
         Kanaan.Sound.sfx('built');
         Kanaan.UI.nav.set('إلى الاستوديو', next);
-        Kanaan.Sound.say(ep.script.success, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.success') });
+        const said = Kanaan.Sound.say(ep.script.success, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.success') });
+        // اكتملت محطات الحرف السبع لأول مرة: تهنئة بفتح قريته في عالم المغامر (مرة واحدة، دون انتقال تلقائي)
+        if (Kanaan.Adventure && Kanaan.Adventure.congratulate) {
+          Promise.resolve(said).then(() => Kanaan.UI.wait(300)).then(() => {
+            if (alive && !alive()) return;
+            Kanaan.Adventure.congratulate(ep.id);
+          });
+        }
       }
     };
   }

@@ -38,7 +38,9 @@ Kanaan.Adventure = (function () {
       seen: !!s.seen,
       announced: Array.isArray(s.announced) ? s.announced.slice() : [],
       collected: Array.isArray(s.collected) ? s.collected.slice() : [],
-      finaleSeen: !!s.finaleSeen
+      finaleSeen: !!s.finaleSeen,
+      // الأماكن التي هُنّئ الطفل بفتحها داخل المحطة (لا يُضاف الحقل إلا بعد أول ضبط، انظر congratsBaseline)
+      ...(Array.isArray(s.congratulated) ? { congratulated: s.congratulated.slice() } : {})
     };
   }
   const saveMemo = (m) => Kanaan.Progress.setAdventure(m);
@@ -173,7 +175,7 @@ Kanaan.Adventure = (function () {
   }
 
   /* ---------- النافذة ---------- */
-  let dlg = null, view = null, avatars = [], onCloseCb = null;
+  let dlg = null, view = null, avatars = [], onCloseCb = null, focusEp = null;
 
   function dropAvatars() {
     avatars.forEach((a) => { try { a._puppet && a._puppet.destroy(); } catch (e) { /* تجاهل */ } });
@@ -246,7 +248,10 @@ Kanaan.Adventure = (function () {
       wrap, toast);
     // الاحتفال بالأماكن التي فُتحت حديثًا: مرة واحدة لكل مكان
     const fresh = st.places.filter((p) => p.fresh);
-    if (fresh.length) setTimeout(() => celebrate(fresh, wrap, toast), 350);
+    // قادم من تهنئة المحطة: قريته الجديدة أولًا، وتُقرَّب إلى مجال النظر
+    const focus = focusEp; focusEp = null;
+    if (focus) fresh.sort((a, b) => (b.ep.id === focus) - (a.ep.id === focus));
+    if (fresh.length) setTimeout(() => celebrate(fresh, wrap, toast, focus), 350);
     return sec;
   }
 
@@ -315,12 +320,13 @@ Kanaan.Adventure = (function () {
     return worldSection(st, wrap);
   }
 
-  async function celebrate(fresh, wrap, toast) {
+  async function celebrate(fresh, wrap, toast, focus) {
     const m = memo();
     for (const p of fresh) {
       if (!dlg || !dlg.open || !wrap.isConnected) return;
       const node = wrap.querySelector(`[data-ep="${p.ep.id}"]`);
       node && node.classList.add('is-unlocking');
+      if (node && p.ep.id === focus) node.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
       if (!m.announced.includes(p.ep.id)) m.announced.push(p.ep.id);
       saveMemo(m);
       Kanaan.Sound.sfx('built');
@@ -465,8 +471,84 @@ Kanaan.Adventure = (function () {
   const DOOR = '<svg viewBox="0 0 100 110"><path d="M10 105V45a40 40 0 0 1 80 0v60z" fill="#E9DDC4" stroke="#B48A4E" stroke-width="4"/><path d="M24 105V50a26 26 0 0 1 52 0v55z" fill="#2E6FA3" stroke="#1C4A6E" stroke-width="3"/><path d="M50 26v79" stroke="#1C4A6E" stroke-width="3"/><circle cx="43" cy="72" r="3.5" fill="#F2B233"/><circle cx="57" cy="72" r="3.5" fill="#F2B233"/><path d="M34 44h32" stroke="#F2B233" stroke-width="3" stroke-dasharray="3 4"/></svg>';
 
   /* ---------- فتح وإغلاق ---------- */
-  function open({ onClose } = {}) {
+  /* ---------- تهنئة فتح مكان جديد (داخل محطة الحروف) ----------
+   * تظهر مرة واحدة لكل مكان، لحظة إكمال محطات حرفه السبع (في شاشة «أحسنت!» بعد آخر مرحلة).
+   * الحفظ في سجل المغامرة نفسه (congratulated). الأماكن المفتوحة قبل هذه الميزة، أو الآتية من ملف نقل
+   * أقدم بلا هذا الحقل، تُعدّ مُهنَّأة سلفًا (congratsBaseline) فلا تظهر رسائل قديمة. */
+  function congratsBaseline() {
+    const raw = Kanaan.Progress.adventure() || {};
+    if (Array.isArray(raw.congratulated)) return;
+    const m = memo();
+    m.congratulated = status().places.filter((p) => p.unlocked).map((p) => p.ep.id);
+    saveMemo(m);
+  }
+
+  let cdlg = null;
+  /** يعرض التهنئة إن فُتح مكان هذا الحرف الآن ولم يُهنَّأ به بعد. يعيد Promise تُحلّ عند الإغلاق (true إن ظهرت) */
+  function congratulate(epId) {
+    if (!enabled()) return Promise.resolve(false);
+    let p;
+    try {
+      congratsBaseline();
+      p = status().places.find((x) => x.ep.id === epId);
+    } catch (e) { return Promise.resolve(false); }
+    const m = memo();
+    if (!p || !p.unlocked || m.congratulated.includes(epId)) return Promise.resolve(false);
+    m.congratulated.push(epId);
+    saveMemo(m);
+    // رآه على الخريطة قبل الآن (مثلًا أكمل الحرف ثم فتح العالم قبل شاشة «أحسنت!»): يعرف، فلا داعي للرسالة
+    if (m.announced.includes(epId)) return Promise.resolve(false);
+
+    const ep = p.ep;
+    const text = `${p.cheer || 'أحسنت!'} 🎉 لقد فتحتَ قرية ${p.name} في عالم المغامر!`;
+    const sparks = el('div.unlock-sparks', { 'aria-hidden': 'true' },
+      ['✨', '⭐', '✨', '🌟', '✨', '⭐', '✨', '🌟'].map((s, i) => el(`span.unlock-spark.s${i + 1}`, null, s)));
+    const puppet = Kanaan.Puppet.avatar(104);
+    const goBtn = el('button.btn.btn--primary.btn--big', { type: 'button' },
+      el('span.btn-icon', { 'aria-hidden': 'true' }, '🗺️'), el('span', null, 'اكتشف قريتك الجديدة'));
+    const stayBtn = el('button.btn.btn--ghost', { type: 'button' },
+      el('span.btn-icon', { 'aria-hidden': 'true' }, '📻'), el('span', null, 'تابع تعلّم الحروف'));
+    cdlg = el('dialog.unlock-dialog', { 'aria-labelledby': 'unlock-title', 'aria-describedby': 'unlock-text' },
+      el('div.unlock-card', null, sparks,
+        el('div.unlock-host', null, puppet,
+          el('span.unlock-letter', { 'aria-hidden': 'true' }, ep.letter)),
+        el('h2.unlock-title', { id: 'unlock-title', tabindex: '-1' }, `قرية جديدة لحرف ${ep.letterName}!`),
+        p.image ? el('img.unlock-scene', { src: p.image, alt: p.name, draggable: 'false' }) : null,
+        el('p.unlock-text', { id: 'unlock-text' }, text),
+        el('p.unlock-sub', null, `أكملتَ محطات حرف «${ep.letter}» السبع، فانفتح لك مكان جديد على الخريطة.`),
+        el('div.unlock-actions', null, goBtn, stayBtn)));
+    document.body.append(cdlg);
+    const d = cdlg;
+    return new Promise((resolve) => {
+      let explore = false;
+      d.addEventListener('close', () => {
+        Kanaan.Sound.stop();
+        try { puppet._puppet && puppet._puppet.destroy(); } catch (e) { /* تجاهل */ }
+        d.remove(); if (cdlg === d) cdlg = null;
+        // الخريطة تحتفل بالمكان بنفسها (لمعة + «فُتح مكان جديد») لأنه لم يُعلَن عليها بعد
+        if (explore) open({ focus: ep.id });
+        resolve(true);
+      });
+      goBtn.addEventListener('click', () => { Kanaan.Sound.sfx('tap'); explore = true; d.close(); });
+      stayBtn.addEventListener('click', () => { Kanaan.Sound.sfx('tap'); d.close(); });
+      Kanaan.Sound.stop();
+      Kanaan.Host && Kanaan.Host.hide();
+      d.showModal();
+      d.querySelector('#unlock-title').focus();
+      Kanaan.Sound.sfx('built');
+      Kanaan.UI.announce(text);
+      setTimeout(() => {
+        if (!d.open) return;
+        // تسجيل خاص بهذه القرية إن وُجد، وإلا تسجيل «فُتح مكان جديد» العام
+        if (canHear(`congrats.${ep.id}`)) hear(`congrats.${ep.id}`, text);
+        else hear('unlock', 'يا سلام! فُتح مكان جديد على الخريطة!');
+      }, 450);
+    });
+  }
+
+  function open({ onClose, focus } = {}) {
     if (!enabled()) return;
+    focusEp = focus || null;
     onCloseCb = onClose || null;
     Kanaan.Sound.stop();
     Kanaan.Host && Kanaan.Host.hide();
@@ -490,5 +572,8 @@ Kanaan.Adventure = (function () {
   /** أيقونة الاستوديو: خريطة قديمة وبوصلة صغيرة */
   const ICON = '<svg viewBox="0 0 48 48"><path d="M5 11l12-4 14 4 12-4v30l-12 4-14-4-12 4z" fill="#F3E1B6" stroke="#4A2A12" stroke-width="2.6" stroke-linejoin="round"/><path d="M17 7v30M31 11v30" stroke="#B48A4E" stroke-width="2"/><path d="M9 30q6-8 12-3t12-6" fill="none" stroke="#A4161A" stroke-width="2.2" stroke-dasharray="2.5 3" stroke-linecap="round"/><path d="M35 17l2 3.5 3.5 2-3.5 2-2 3.5-2-3.5-3.5-2 3.5-2z" fill="#A4161A"/><circle cx="35" cy="34" r="8" fill="#F2B233" stroke="#4A2A12" stroke-width="2.4"/><path d="M35 28.5l2 5.5-2 5.5-2-5.5z" fill="#4A2A12"/><path d="M35 28.5l2 5.5h-4z" fill="#A4161A"/></svg>';
 
-  return { open, close, status, hasNews, enabled, ICON, get isOpen() { return !!(dlg && dlg.open); } };
+  // ضبط التهنئات مرة عند التشغيل، قبل أي تقدّم جديد: ما فُتح سابقًا لا يُهنَّأ به من جديد
+  try { if (enabled()) congratsBaseline(); } catch (e) { /* تجاهل: يُعاد عند أول تهنئة */ }
+
+  return { open, close, status, hasNews, enabled, congratulate, ICON, get isOpen() { return !!(dlg && dlg.open); } };
 })();
