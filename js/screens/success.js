@@ -28,13 +28,20 @@ Kanaan.UI.registerScreen({
       node,
       onEnter() {
         Kanaan.Sound.sfx('built');
-        Kanaan.UI.nav.set('إلى الاستوديو', next);
+        // اكتملت محطات الحرف السبع لأول مرة: تهنئة بفتح قريته في عالم المغامر (مرة واحدة، دون انتقال تلقائي).
+        // تظهر بعد كلمة «أحسنت»، أو فورًا إن ضغط الطفل «إلى الاستوديو» قبل انتهائها (فلا تضيع التهنئة).
+        const adv = Kanaan.Adventure && Kanaan.Adventure.congratulate ? Kanaan.Adventure : null;
+        let tried = !adv;
+        const cheer = () => { tried = true; return adv.congratulate(ep.id); };
+        Kanaan.UI.nav.set('إلى الاستوديو', () => {
+          if (tried) return next();
+          cheer().then((shown) => { if (!shown && (!alive || alive())) next(); });
+        });
         const said = Kanaan.Sound.say(ep.script.success, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'script.success') });
-        // اكتملت محطات الحرف السبع لأول مرة: تهنئة بفتح قريته في عالم المغامر (مرة واحدة، دون انتقال تلقائي)
-        if (Kanaan.Adventure && Kanaan.Adventure.congratulate) {
+        if (adv) {
           Promise.resolve(said).then(() => Kanaan.UI.wait(300)).then(() => {
-            if (alive && !alive()) return;
-            Kanaan.Adventure.congratulate(ep.id);
+            if (tried || (alive && !alive())) return;
+            cheer();
           });
         }
       }
