@@ -3,8 +3,9 @@
  *
  *  - الدعوة: بعد انتهاء الترحيب الأصلي (وجملة «اضغط ابدأ الاستماع») يقول كنعان:
  *    «بالمناسبة يا أصدقائي! هل شاهدتم رحلتي؟ تعالوا نكتشفها معًا!» ثم تظهر فقاعة «شاهد رحلتي 🎬».
- *    الدعوة الصوتية مرة واحدة في الجلسة على الأكثر، ولثلاث جلسات فقط إن لم يشاهد الطفل الفيلم.
- *  - بعد المشاهدة أو الإغلاق (أو انتهاء الدعوات): مدخل صغير 🎬 في المكان نفسه لإعادة المشاهدة.
+ *    الدعوة في كل فتح للموقع (مرة واحدة في الجلسة)، حتى لمن شاهد الفيلم قبل؛ ولا تُعاد عند العودة
+ *    إلى الصفحة الرئيسية بعد مرحلة أو حرف في الجلسة نفسها (تبقى الفقاعة بلا صوت).
+ *  - بعد المشاهدة أو الإغلاق: مدخل صغير 🎬 في المكان نفسه لإعادة المشاهدة.
  *  - الفيلم في نافذة داخل الموقع، ويُحمَّل عند الضغط فقط (preload="none")، ويُحفظ على الجهاز
  *    بعد أول فتح ليعمل دون إنترنت (والتطبيق المثبّت ينزّله في الخلفية مع باقي الملفات).
  *  - لا شيء هنا شرط للتعلّم: «ابدأ الاستماع» يعمل في أي لحظة.
@@ -17,10 +18,9 @@ Kanaan.Journey = (function () {
   const VIDEO = DIR + 'kanaan-journey.mp4';
   const POSTER = DIR + 'kanaan-journey' + '-poster.webp';   // مقسوم عمدًا: لا يُدمج في الملف المستقل
   const KEY = 'kanaan:journey';
-  const MAX_INVITES = 3;
   const LINE = 'بالمناسبة يا أصدقائي! هل شاهدتم رحلتي؟ تعالوا نكتشفها معًا!';
   const CUE = 'common/ui.journey';
-  let invitedThisSession = false;
+  let invitedThisSession = false, watchedThisSession = false;
 
   const standalone = !!(Kanaan.AudioManifest && Kanaan.AudioManifest.data);
   const enabled = () => !standalone;
@@ -31,11 +31,9 @@ Kanaan.Journey = (function () {
   }
   function write(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* تخزين غير متاح */ } }
 
-  /** هل يدعو كنعان الآن بصوته؟ (مرة في الجلسة، وثلاث جلسات على الأكثر قبل المشاهدة) */
+  /** هل يدعو كنعان الآن بصوته؟ مرة في كل فتح للموقع (الجلسة)، لا عند كل عودة للصفحة الرئيسية */
   function shouldInvite() {
-    if (!enabled() || invitedThisSession) return false;
-    const s = read();
-    return !s.seen && s.invites < MAX_INVITES;
+    return enabled() && !invitedThisSession;
   }
 
   /** حفظ الفيلم على الجهاز (للعمل دون إنترنت) بعد أن يطلبه الطفل أول مرة */
@@ -53,6 +51,7 @@ Kanaan.Journey = (function () {
     if (!enabled()) return;
     Kanaan.Sound.stop();
     Kanaan.Host && Kanaan.Host.hide();
+    watchedThisSession = true;
     const s = read(); s.seen = true; write(s);
     const video = el('video.film-video', {
       controls: true, playsinline: true, preload: 'none', poster: POSTER,
@@ -111,12 +110,10 @@ Kanaan.Journey = (function () {
     };
     bubble.addEventListener('click', open(bubble));
     mini.addEventListener('click', open(mini));
-    // شوهد سابقًا: المدخل الصغير. دُعي في هذه الجلسة ولم يشاهد: الفقاعة بلا صوت (لا تكرار للعبارة).
-    // انتهت الدعوات الثلاث دون مشاهدة: المدخل الصغير بهدوء.
-    const s = read();
-    if (s.seen) mini.hidden = false;
-    else if (invitedThisSession) bubble.hidden = false;
-    else if (s.invites >= MAX_INVITES) mini.hidden = false;
+    // دُعي في هذه الجلسة: الفقاعة بلا صوت (لا تكرار للعبارة)، أو المدخل الصغير إن شاهد/أغلق في الجلسة نفسها.
+    // قبل دعوة هذه الجلسة: المدخل الصغير لمن شاهد الفيلم سابقًا، ولا شيء لغيره.
+    if (invitedThisSession) { if (watchedThisSession) mini.hidden = false; else bubble.hidden = false; }
+    else if (read().seen) mini.hidden = false;
     return {
       node,
       shouldInvite,
@@ -127,12 +124,12 @@ Kanaan.Journey = (function () {
         const st = read(); st.invites++; write(st);
         mini.hidden = true;
         await Kanaan.Sound.say(LINE, { who: 'kanaan', cue: CUE });
-        if (!still() || read().seen) { if (read().seen) showMini(); return; }
+        if (!still() || watchedThisSession) { if (watchedThisSession) showMini(); return; }
         bubble.hidden = false;
         bubble.classList.add('is-new');
       }
     };
   }
 
-  return { enabled, play, studioEntry, shouldInvite, VIDEO, POSTER, LINE, CUE, _reset: () => { invitedThisSession = false; } };
+  return { enabled, play, studioEntry, shouldInvite, VIDEO, POSTER, LINE, CUE, _reset: () => { invitedThisSession = watchedThisSession = false; } };
 })();
