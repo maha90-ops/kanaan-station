@@ -40,6 +40,11 @@ self.addEventListener('fetch', (e) => {
         if (res.ok && url.pathname.match(/\/(index\.html)?$/)) cache.put(PAGE, res.clone());
         return res;
       } catch (err) {
+        // صفحة أغنية حرف (assets/songs/…) تُفتح داخل نافذة: نعرض نسختها المحفوظة لا صفحة المحطة
+        if (url.pathname.includes('/assets/songs/')) {
+          const song = await cache.match(url.origin + url.pathname, { ignoreSearch: true, ignoreVary: true });
+          if (song) return song;
+        }
         return (await cache.match(PAGE)) || Response.error();
       }
     })());
