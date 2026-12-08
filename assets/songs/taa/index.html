@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أغنية حرف التاء</title>
+<meta name="claude:search" content="مشهد فيديو غنائي تفاعلي متحرك للأطفال لتعليم حرف التاء المفتوح تَ، مع استوديو محطة كنعان للحروف وبستان تين فلسطيني فيه شجرة تين وسلة تين وطريق ترابي. كلمات كاريوكي متزامنة مع أغنية مغنّاة وشريط تحكم وإطار تطريز فلاحي. Interactive animated kids sing-along video for the Arabic letter Taa.">
+<script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add("embed")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, playful, tender — a children's sing-along from a Palestinian village studio.
+IDEA: a small TV/video player whose screen is framed by fallahi cross-stitch, like an embroidered thobe panel.
+PICTURE: the two supplied scenes, animated (breathing Kanaan, swaying olive canopy, Ken Burns, glows, notes, confetti).
+COLOUR and TYPE: tatreez red #b5162b + black on limestone cream, olive green, gold accents; Baloo Bhaijaan 2 for lyrics/UI, Amiri for the big letter.
+LAYOUT: one 16:9 stage, controls bar beneath, a calm header above; everything scales with the stage via cqw.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#efe4cf,#16100c);--ink:light-dark(#2a1b12,#f1e6d2);--mut:light-dark(#6b5444,#c2ad95);
+--red:#b5162b;--blk:#1c1210;--gold:#f2b43a;--olive:#5f7a2e;--wood:#2a1b13}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Baloo Bhaijaan 2","Noto Naskh Arabic",Tahoma,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{width:min(100%,1180px,calc((100vh - 150px)*16/9 + 32px));margin:0 auto;padding:14px 16px 28px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+header .dot{width:34px;height:34px;flex:none;border-radius:8px;background:var(--red);display:grid;place-items:center;color:#fff;font:800 22px/1 "Baloo Bhaijaan 2",serif;box-shadow:inset 0 0 0 3px #f6ecd6,inset 0 0 0 5px var(--blk)}
+header h1{font-size:clamp(19px,2.4vw,26px);line-height:1.1;margin:0;font-weight:800}
+header p{margin:0;color:var(--mut);font-size:14px}
+
+.player{background:var(--wood);border-radius:14px;padding:8px;box-shadow:0 14px 40px rgba(40,20,10,.35)}
+.stage{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;container-type:inline-size;background:#20140d;border-radius:8px;cursor:pointer;user-select:none;-webkit-user-select:none;--T:2.3cqw}
+.layer{position:absolute;inset:0;overflow:hidden}
+.pic{position:absolute;left:0;width:100%}
+.studio .pic{top:0;height:100%}
+.house .pic{aspect-ratio:16/9;top:0}
+.kb{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
+.pic img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.kid{-webkit-mask-image:radial-gradient(ellipse 21% 47% at 24% 52%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 21% 47% at 24% 52%,#000 72%,transparent 100%);transform-origin:24% 96%;will-change:transform}
+.canopy{-webkit-mask-image:radial-gradient(ellipse 33% 30% at 28% 18%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 33% 30% at 28% 18%,#000 55%,transparent 100%);transform-origin:16% 62%;will-change:transform}
+.glow{position:absolute;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,222,150,.9),rgba(255,180,80,.3) 45%,transparent);mix-blend-mode:screen;pointer-events:none}
+.g-lamp{left:7%;top:41%;width:20%;height:34%}
+.g-lan{left:90%;top:11%;width:13%;height:24%}
+.g-mic{left:46%;top:54%;width:16%;height:28%;opacity:0}
+.beams{position:absolute;inset:0;opacity:0;pointer-events:none;mix-blend-mode:screen}
+.beams i{position:absolute;top:-8%;width:46%;height:120%;background:conic-gradient(from 168deg at 50% 0,transparent 0deg,rgba(255,232,170,.33) 12deg,transparent 24deg);transform-origin:50% 0;animation:sweep 5s ease-in-out infinite alternate}
+.beams i:first-child{left:-6%}.beams i:last-child{right:-6%;animation-delay:-2.5s}
+@keyframes sweep{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+
+.hl{position:absolute;opacity:0;pointer-events:none}
+.hl-door{left:41%;top:4%;width:15%;height:26%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,.4),rgba(255,210,110,.12) 70%,transparent);box-shadow:0 0 0 .3cqw #fff4d2,0 0 0 .65cqw rgba(181,22,43,.85),0 0 3.2cqw 1.2cqw rgba(255,196,70,.8)}
+.hl-house{left:8%;top:57%;width:19.5%;height:29%;border-radius:45%;background:radial-gradient(closest-side,rgba(255,240,190,.4),rgba(255,210,110,.12) 70%,transparent);box-shadow:0 0 0 .35cqw #fff4d2,0 0 0 .75cqw rgba(181,22,43,.9),0 0 3.2cqw 1.4cqw rgba(255,196,70,.85)}
+.hl-land{left:58%;top:55%;width:44%;height:50%;border-radius:45%;background:radial-gradient(closest-side,rgba(255,226,150,.75),rgba(255,200,90,.28) 55%,transparent);mix-blend-mode:screen}
+.tag{position:absolute;transform:translate(-50%,-50%) scale(.6);opacity:0;background:#fff7e6;color:var(--red);font:800 2.6cqw/1.25 "Baloo Bhaijaan 2",sans-serif;padding:.2cqw 1.4cqw .1cqw;border-radius:2cqw;box-shadow:0 0 0 .3cqw var(--red),0 .6cqw 1.4cqw rgba(0,0,0,.35);white-space:nowrap;pointer-events:none}
+.t-door{left:48.5%;top:34%}.t-house{left:18%;top:53%}.t-land{left:84%;top:56%}
+
+.med{position:absolute;left:66%;top:56%;width:var(--s,15cqw);aspect-ratio:1;transform:translate(-50%,-50%) scale(0);pointer-events:none;filter:drop-shadow(0 .8cqw 1.4cqw rgba(0,0,0,.45))}
+.med svg{position:absolute;inset:0;width:100%;height:100%}
+.med .spin{transform-origin:100px 100px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.med b{position:absolute;inset:0;display:grid;place-items:center;font:800 calc(var(--s,15cqw)*.6)/1 "Baloo Bhaijaan 2","Noto Naskh Arabic",serif;color:var(--red);padding-bottom:6%;text-shadow:0 .25cqw 0 rgba(0,0,0,.12)}
+
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.air{position:absolute;top:calc(var(--T) + 1.4cqw);left:calc(var(--T) + 1.4cqw);display:flex;align-items:center;gap:.7cqw;background:rgba(28,12,8,.72);color:#ffe9d6;font:700 1.55cqw/1 "Baloo Bhaijaan 2",sans-serif;padding:.75cqw 1.3cqw .6cqw;border-radius:2cqw;opacity:0;transition:opacity .4s}
+.air i{width:1cqw;height:1cqw;border-radius:50%;background:#ff3b3b;box-shadow:0 0 1cqw #ff3b3b;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.on-air .air{opacity:1}
+
+.subs{position:absolute;left:var(--T);right:var(--T);bottom:var(--T);padding:5cqw 3cqw 1.6cqw;background:linear-gradient(to top,rgba(30,12,6,.86),rgba(30,12,6,.6) 55%,transparent);text-align:center;pointer-events:none;min-height:12cqw;display:flex;align-items:flex-end;justify-content:center}
+.line{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.2cqw 1.1cqw;font:800 3.7cqw/1.55 "Baloo Bhaijaan 2","Noto Naskh Arabic",sans-serif;color:#fff;text-shadow:0 .25cqw .5cqw rgba(0,0,0,.6)}
+.line.in{animation:rise .5s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rise{from{opacity:0;transform:translateY(2cqw)}}
+.w{display:inline-block;opacity:.48;transition:opacity .18s,transform .22s,text-shadow .22s}
+.w.on{opacity:1}
+.w.now{transform:translateY(-.5cqw) scale(1.12)}
+.w.ba{color:#ffb3a3}
+.w.key{color:#ffc233}
+.w.key.on{text-shadow:0 0 1.4cqw rgba(255,180,40,.9),0 .25cqw .5cqw rgba(0,0,0,.6)}
+.sep{width:1cqw;height:1cqw;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 .25cqw var(--red);margin:0 .6cqw}
+.cap{font:800 3.4cqw/1.5 "Baloo Bhaijaan 2",sans-serif;color:#ffe2a6}
+.cap em{font-style:normal;color:#fff;font-size:1.2em}
+
+.frame{position:absolute;inset:0;pointer-events:none}
+.frame i{position:absolute;background:var(--tile) #f3e6c8;background-size:var(--T) var(--T)}
+.frame .ft{top:0;left:0;right:0;height:var(--T)}.frame .fb{bottom:0;left:0;right:0;height:var(--T)}
+.frame .fl{left:0;top:0;bottom:0;width:var(--T)}.frame .fr{right:0;top:0;bottom:0;width:var(--T)}
+.frame b{position:absolute;width:calc(var(--T)*1.9);height:calc(var(--T)*1.9);background:var(--star) center/contain no-repeat}
+.frame .c1{top:-.2cqw;left:-.2cqw}.frame .c2{top:-.2cqw;right:-.2cqw}.frame .c3{bottom:-.2cqw;left:-.2cqw}.frame .c4{bottom:-.2cqw;right:-.2cqw}
+.frame::after{content:"";position:absolute;inset:var(--T);border:.28cqw solid var(--blk);box-shadow:inset 0 0 0 .22cqw var(--red),inset 0 0 2.4cqw rgba(0,0,0,.35)}
+
+.poster{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,rgba(30,14,8,.35),rgba(30,14,8,.72));transition:opacity .35s;text-align:center}
+.poster.hide{opacity:0;pointer-events:none}
+.pbtn{width:13cqw;aspect-ratio:1;border-radius:50%;background:#fff7e6;display:grid;place-items:center;margin:0 auto 1.4cqw;box-shadow:0 0 0 .6cqw var(--red),0 0 0 1.1cqw var(--blk),0 1.4cqw 3cqw rgba(0,0,0,.5);animation:breath 1.8s ease-in-out infinite}
+.pbtn svg{width:46%;height:46%;fill:var(--red);margin-right:-8%}
+@keyframes breath{50%{transform:scale(1.06)}}
+.poster h2{margin:0;color:#fff;font:800 3.8cqw/1.2 "Baloo Bhaijaan 2",sans-serif;text-shadow:0 .3cqw .8cqw rgba(0,0,0,.6)}
+.poster p{margin:.6cqw 0 0;color:#ffe2a6;font:600 2cqw/1.3 "Baloo Bhaijaan 2",sans-serif}
+
+.bar{display:flex;align-items:center;gap:6px;padding:8px 4px 2px;color:#f6ead6;flex-wrap:wrap}
+.bar button,.bar label{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.bar button:hover,.bar label:hover{background:rgba(255,255,255,.08)}
+.bar button:focus-visible,.bar label:focus-within,.seek:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar svg{width:24px;height:24px;fill:currentColor}
+#play{background:var(--red);box-shadow:inset 0 0 0 2px #f6ecd6}
+#play:hover{background:#cc1f36}
+.seek{flex:1 1 200px;height:44px;display:flex;align-items:center;cursor:pointer;touch-action:none;border-radius:8px}
+.track{position:relative;width:100%;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}
+.fill{position:absolute;right:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(to left,var(--gold),#e0572f)}
+.knob{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:#fff7e6;box-shadow:0 0 0 3px var(--red);transform:translate(50%,-50%)}
+.mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:#f6ecd6;border-radius:2px;transform:translateX(50%);opacity:.7}
+.time{font:600 15px/1 "Baloo Bhaijaan 2",sans-serif;direction:ltr;white-space:nowrap;min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.bar input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.bar label{position:relative;width:auto;padding:0 12px;gap:6px;display:flex;font:600 15px/1 "Baloo Bhaijaan 2",sans-serif;background:rgba(255,255,255,.08)}
+.bar label svg{width:20px;height:20px}
+.status{display:flex;align-items:center;gap:8px;padding:2px 8px 4px;color:#cdb89d;font-size:14px;min-height:30px;flex-wrap:wrap}
+.status .chip{background:rgba(255,255,255,.1);color:#fff3df;padding:2px 10px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.status .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr}
+.status button{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer;font:700 15px/1 sans-serif}
+.help{color:var(--mut);font-size:14px;margin:12px 4px 0}
+.help kbd{font:600 13px/1.2 inherit;border:1px solid currentColor;border-radius:4px;padding:2px 5px;opacity:.85}
+.player:fullscreen{display:flex;flex-direction:column;justify-content:center;border-radius:0;padding:1vh 2vw}
+.player:fullscreen .stage{width:min(100%,calc((100vh - 120px)*16/9));margin:0 auto}
+@media(max-width:600px){.wrap{padding:10px 8px 20px}.bar{gap:2px}.time{min-width:70px;font-size:13px}.bar label .lbl{display:none}.seek{order:-1;flex-basis:100%;height:34px}header p{display:none}}
+.embed body{background:transparent;min-height:0}.embed header,.embed .help,.embed .status,.embed .bar label{display:none}.embed .wrap{width:min(100%,calc((100vh - 64px)*16/9));padding:0}.embed .player{border-radius:12px;padding:6px}
+@media(prefers-reduced-motion:reduce){.beams i,.med .spin,.pbtn{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="dot" aria-hidden="true">تَ</div>
+    <div><h1>محطة كنعان للحروف: أغنية حرف التاء</h1><p>مشهد غنائي متحرك قصير لتعليم حرف التاء المفتوح «تَ»</p></div>
+  </header>
+
+  <div class="player" id="player">
+    <div class="stage" id="stage" aria-label="مشهد أغنية حرف التاء">
+      <div class="layer studio" id="studioL">
+        <div class="pic">
+          <img class="base" id="imgStudio" alt="كنعان في استوديو محطة كنعان للحروف" src="studio.webp">
+          <img class="kid" id="kid" alt="">
+          <div class="glow g-lamp" id="gLamp"></div>
+          <div class="glow g-lan" id="gLan"></div>
+          <div class="glow g-mic" id="gMic"></div>
+        </div>
+        <div class="beams" id="beams"><i></i><i></i></div>
+      </div>
+      <div class="layer house" id="houseL" style="opacity:0">
+        <div class="pic">
+          <div class="kb" id="kb">
+            <img class="base" id="imgHouse" alt="بستان تين فلسطيني: شجرة تين كبيرة وتحتها سلة تين، وطريق ترابي بين جدران حجرية" src="orchard.webp">
+            <img class="canopy" id="canopy" alt="">
+            <div class="hl hl-house" id="hlHouse"></div>
+            <div class="hl hl-door" id="hlDoor"></div>
+            <div class="hl hl-land" id="hlLand"></div>
+            <div class="tag t-door" id="tgDoor">تِينٌ</div>
+            <div class="tag t-house" id="tgHouse">تَحْتَ</div>
+            <div class="tag t-land" id="tgLand">تُرابٌ</div>
+          </div>
+        </div>
+      </div>
+      <div class="med" id="med"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="97" fill="#1c1210"/><circle cx="100" cy="100" r="93" fill="#b5162b"/><g class="spin" id="ring"></g><circle cx="100" cy="100" r="66" fill="#fff8e9" stroke="#1c1210" stroke-width="3"/><circle cx="100" cy="100" r="60" fill="none" stroke="#b5162b" stroke-width="1.6" stroke-dasharray="3 4"/></svg><b>تَ</b></div>
+      <canvas class="fx" id="fx"></canvas>
+      <div class="air" aria-hidden="true"><i></i>على الهواء</div>
+      <div class="subs" aria-live="polite"><div class="line" id="line"></div></div>
+      <div class="frame" id="frame" aria-hidden="true"><i class="ft"></i><i class="fb"></i><i class="fl"></i><i class="fr"></i><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="c4"></b></div>
+      <div class="poster" id="poster">
+        <div><div class="pbtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></div>
+        <h2 id="pTitle">هيّا نغنّي حرفَ التاء: تَ</h2><p id="pSub">اضغط للتشغيل مع الصوت</p></div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <button id="play" aria-label="تشغيل" title="تشغيل / إيقاف (مسافة)"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <button id="replay" aria-label="إعادة التشغيل" title="إعادة التشغيل"><svg viewBox="0 0 24 24"><path d="M12 5V1.5L7 6l5 4.5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+      <div class="seek" id="seek" role="slider" tabindex="0" aria-label="الزمن" aria-valuemin="0" aria-valuemax="21.2" aria-valuenow="0">
+        <div class="track" id="track"><div class="fill" id="fill"></div><i class="mark" id="m1" title="بستان التين"></i><i class="mark" id="m2" title="الاحتفال"></i><div class="knob" id="knob"></div></div>
+      </div>
+      <span class="time" id="time">0:00</span>
+      <button id="mute" aria-label="كتم الصوت" title="كتم / تشغيل الصوت (M)"><svg viewBox="0 0 24 24" id="muteIco"></svg></button>
+      <label title="ارفع تسجيلك الصوتي MP3 / WAV"><input type="file" id="file" accept="audio/*,.mp3,.wav"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zm7 9a7 7 0 0 1-6 6.9V22h-2v-3.1A7 7 0 0 1 5 12h2a5 5 0 0 0 10 0z"/></svg><span class="lbl">تسجيلي</span></label>
+      <button id="fs" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M4 9V4h5v2H6v3zm10-5h6v5h-2V6h-4zM4 15h2v3h3v2H4zm14 0h2v5h-6v-2h4z"/></svg></button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+  <p class="help">اختصارات: <kbd>مسافة</kbd> تشغيل/إيقاف · <kbd>←</kbd> <kbd>→</kbd> تقديم وترجيع · <kbd>M</kbd> كتم الصوت. الأغنية مغنّاة ومضمّنة في الصفحة، ويمكنك رفع تسجيلك الخاص (MP3/WAV) ليحلّ محلّها مع بقاء الكلمات والمشاهد متزامنة.</p>
+</div>
+
+<script>
+{
+/* ---------- Song data ---------- */
+const SONG_SRC="song.mp3",SONG_DUR=21.2;
+const LINES=[
+ /* word start times (seconds) taken from the sung recording's transcript; 12–16 s is an instrumental clapping break */
+ {s:.22,e:3.86, ts:[.22,.36,.52,1.02,2.02,2.3,2.8], w:["تَ...","تَ...","صوتٌ","لطيف","|","مثلَ","النَّسيمِ","الخفيف"], p:[67,64,64,67,69,67,64]},
+ {s:4.22,e:7.86, ts:[4.22,4.38,4.52,4.98,5.36,6.02,6.26,7.02,7.22], w:["تَ...","تَ...","تِينٌ","حُلْوٌ","لذيذ","|","في","بستانِ","جدّي","العزيز"], p:[67,64,69,69,67,65,64,62,60]},
+ {s:8.26,e:11.86, ts:[8.26,8.4,8.52,8.84,10.0,10.38,10.86], w:["تَ...","تَ...","تَحْتَ","الشَّجَرة","|","سَلّةُ","تِينٍ","مُنتظِرة"], p:[67,64,72,69,67,65,67]},
+ {s:16.24,e:19.5, ts:[16.24,16.4,16.54,16.94,17.76,17.88,18.4,18.84], w:["تَ...","تَ...","تُرابُ","بلادي","|","في","«محطةِ","كنعان»","يُنادي"], p:[67,64,69,72,67,69,67,64]}
+];
+LINES.forEach(L=>{
+  const words=L.w.filter(x=>x!=="|"),k=words.length-2,step=(L.e-(L.s+2*L.g))/k;
+  const T=L.ts||words.map((_,i)=>i<2?L.s+i*L.g:L.s+2*L.g+(i-2)*step);
+  let i=0;
+  L.tok=L.w.map(x=>{
+    if(x==="|")return{sep:1};
+    const t=T[i],d=Math.max(.2,(i<T.length-1?T[i+1]:L.e)-t);
+    const o={x,t,d,n:L.p[i],ba:x.startsWith("تَ."),key:/^ت/.test(x)&&!x.startsWith("تَ.")};i++;return o});
+});
+const keyT=i=>LINES[i].tok.find(o=>o.key).t;
+/* scene timeline derived from the lyric timings */
+const LAST=LINES[LINES.length-1];
+const TL={s2:LINES[0].e-.2,s3:LAST.e-.2,outro:LAST.e+.1};
+const CAPS=[{s:Math.min(.4,LINES[0].s-.8),h:'حرفُ اليومِ: <em>تَ</em>'},{s:TL.outro,h:'أَحْسَنْتُمْ يا أصدقاء! <em>تَ</em>'}];
+/* the instrumental break: invite the children to clap */
+const BREAK={s:12.2,h:'صفّقوا مع اللحن: <em>تَ تَ تَ</em>'};
+const ITEMS=[{cap:CAPS[0],s:CAPS[0].s},...LINES.map((L,i)=>({L,i,s:L.s})),{cap:BREAK,s:BREAK.s},{cap:CAPS[1],s:CAPS[1].s}].sort((a,b)=>a.s-b.s);
+
+/* ---------- DOM ---------- */
+const $=id=>document.getElementById(id);
+const stage=$("stage"),houseL=$("houseL"),kb=$("kb"),kid=$("kid"),canopy=$("canopy"),med=$("med"),lineEl=$("line"),beams=$("beams");
+const gLamp=$("gLamp"),gLan=$("gLan"),gMic=$("gMic"),hlDoor=$("hlDoor"),hlHouse=$("hlHouse"),hlLand=$("hlLand"),tgDoor=$("tgDoor"),tgHouse=$("tgHouse"),tgLand=$("tgLand");
+const poster=$("poster"),playBtn=$("play"),playIco=$("playIco"),muteIco=$("muteIco"),fill=$("fill"),knob=$("knob"),seek=$("seek"),track=$("track"),timeEl=$("time"),statusEl=$("status");
+kid.src=$("imgStudio").src;canopy.src=$("imgHouse").src;
+
+/* ---------- Tatreez frame (generated cross-stitch tiles) ---------- */
+function stitchSVG(rows,bg){
+  const n=rows.length,c=10;let r="";
+  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch===".")return;const col=ch==="R"?"#b5162b":ch==="K"?"#1c1210":"#3d6b2c";
+    r+=`<path d="M${x*c+1.5} ${y*c+1.5}l7 7m0-7l-7 7" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`}));
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${n*c} ${n*c}'>${bg?`<rect width='100%' height='100%' fill='${bg}'/>`:""}${r}</svg>`.replace(/"/g,"'"))}")`;
+}
+const TILE=["...........",".....R.....","....RKR....","...R.K.R...","..R.KRK.R..",".RKKR.RKKR.","..R.KRK.R..","...R.K.R...","....RKR....",".....R.....","..........."];
+const STAR=["...........","..K.....K..",".KRK...KRK.","..KRK.KRK..","...KRRRK...","....RGR....","...KRRRK...","..KRK.KRK..",".KRK...KRK.","..K.....K..","..........."];
+stage.style.setProperty("--tile",stitchSVG(TILE));
+stage.style.setProperty("--star",stitchSVG(STAR,"#f3e6c8"));
+/* medallion ring of stitched diamonds */
+let ring="";for(let i=0;i<20;i++){const a=i/20*Math.PI*2,x=100+80*Math.cos(a),y=100+80*Math.sin(a),col=i%2?"#1c1210":"#fff1d6";
+  ring+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="${col}" transform="rotate(${a*180/Math.PI+45} ${x} ${y})"/>`}
+$("ring").innerHTML=ring;
+
+/* ---------- helpers ---------- */
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ss=x=>{x=clamp(x);return x*x*(3-2*x)};
+const win=(t,a,b,f=.35)=>clamp((t-a)/f)*clamp((b-t)/f);
+const outBack=x=>{const c=1.7;x=x-1;return 1+(c+1)*x*x*x+c*x*x};
+const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Audio: Web Audio synth ---------- */
+const BEAT=.5,CH=[[60,64,67],[65,69,72],[67,71,74],[60,64,67]];
+const EV=[];
+const NB=Math.ceil(SONG_DUR/BEAT);for(let b=0;b<NB;b++){const t=b*BEAT,bar=Math.floor(b/4),ch=b>=NB-4?CH[0]:CH[bar%4];
+  if(b%4===0)EV.push({t,k:"pad",n:ch,d:1.95});
+  if(b%2===0)EV.push({t,k:"bass",n:ch[0]-24,d:.42});
+  if(b>=4&&b<NB-2){if(b%2===0)EV.push({t,k:"kick"});EV.push({t,k:"hat",v:b%2?.9:.5});EV.push({t:t+.25,k:"hat",v:.4})}}
+[[.02,72],[.1,76],[TL.s3+.6,79],[TL.s3+.72,84],[TL.s3+.84,88],[TL.outro,72],[TL.outro+.15,76],[TL.outro+.3,79],[TL.outro+.45,84],[TL.outro+.6,88]].forEach(([t,n])=>EV.push({t,k:"bell",n}));
+LINES.forEach(L=>L.tok.forEach(o=>{if(o.sep)return;EV.push({t:o.t,k:"lead",n:o.n,d:Math.min(.9,o.d*.88)});if(o.ba)EV.push({t:o.t,k:"bell",n:o.n+12,v:.6})}));
+EV.sort((a,b)=>a.t-b.t);
+
+let ac=null,master=null,bus=null,noise=null,ctxStart=0,evI=0,active=[];
+function ensureCtx(){
+  if(ac)return ac;
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  try{ac=new AC()}catch(e){return null}
+  master=ac.createGain();master.gain.value=muted?0:1;
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  master.connect(comp);comp.connect(ac.destination);
+  bus=ac.createGain();bus.gain.value=.9;bus.connect(master);
+  noise=ac.createBuffer(1,ac.sampleRate*.2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  return ac;
+}
+const hz=n=>440*Math.pow(2,(n-69)/12);
+function voice(type,f,t,dur,peak,att,rel,dest){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.setTargetAtTime(peak*.6,t+att,.12);
+  g.gain.setTargetAtTime(0,t+dur,rel/3);o.connect(g);g.connect(dest||bus);o.start(t);o.stop(t+dur+rel+.05);active.push(o);return o;
+}
+function playEv(e,t){
+  if(e.k==="lead"){const f=hz(e.n);const o=voice("triangle",f,t,e.d,.24,.015,.15);
+    const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.value=5.5;lg.gain.value=f*.006;lfo.connect(lg);lg.connect(o.frequency);lfo.start(t+.12);lfo.stop(t+e.d+.2);active.push(lfo);
+    const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2200;lp.connect(bus);voice("square",f,t,e.d,.05,.015,.12,lp);}
+  else if(e.k==="bell"){const f=hz(e.n),v=e.v||1;
+    [[1,.16],[2.76,.05],[5.4,.025]].forEach(([m,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.value=f*m;
+      g.gain.setValueAtTime(a*v,t);g.gain.exponentialRampToValueAtTime(.0005,t+1.1/m+.3);o.connect(g);g.connect(bus);o.start(t);o.stop(t+1.5);active.push(o)})}
+  else if(e.k==="pad"){const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;lp.connect(bus);e.n.forEach(n=>voice("triangle",hz(n),t,e.d,.045,.18,.3,lp))}
+  else if(e.k==="bass"){voice("sine",hz(e.n),t,e.d,.3,.01,.1)}
+  else if(e.k==="kick"){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);
+    g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(bus);o.start(t);o.stop(t+.25);active.push(o)}
+  else if(e.k==="hat"){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type="highpass";f.frequency.value=7000;
+    g.gain.setValueAtTime(.05*e.v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f);f.connect(g);g.connect(bus);s.start(t);s.stop(t+.06);active.push(s)}
+}
+function stopAll(){active.forEach(n=>{try{n.stop()}catch(e){}});active=[]}
+function schedule(){
+  if(!playing||mode!=="synth"||!ac)return;
+  const t=now();
+  while(evI<EV.length&&EV[evI].t<t+.3){const e=EV[evI++];if(e.t>=t-.03)playEv(e,ctxStart+e.t)}
+  if(active.length>400)active=active.slice(-200);
+}
+
+/* ---------- Transport ---------- */
+let DUR=SONG_DUR,playing=false,pausedT=0,muted=false,mode="synth",perfStart=0,ended=false,started=false;
+const audio=new Audio();audio.preload="auto";
+let tail=null; // when an uploaded recording is shorter than the timeline
+function now(){
+  if(mode==="upload"){if(tail)return tail.b+(performance.now()-tail.p)/1000;return audio.currentTime}
+  if(ac)return ac.currentTime-ctxStart;
+  return (performance.now()-perfStart)/1000;
+}
+function syncClock(t){
+  if(mode==="upload"){
+    if(audio.duration&&t>=audio.duration-.05){tail={b:t,p:performance.now()};audio.pause()}
+    else{tail=null;try{audio.currentTime=t}catch(e){}if(playing)audio.play().catch(()=>{})}
+  }else{
+    if(ac){ctxStart=ac.currentTime+.06-t;evI=EV.findIndex(e=>e.t>=t);if(evI<0)evI=EV.length}
+    perfStart=performance.now()-t*1000;
+  }
+}
+function play(){
+  if(ended||pausedT>=DUR-.05){pausedT=0}
+  ended=false;started=true;
+  const c=ensureCtx();if(c&&c.state==="suspended")c.resume().catch(()=>{});
+  playing=true;syncClock(pausedT);lastT=pausedT;
+  poster.classList.add("hide");stage.classList.add("on-air");updBtns();
+}
+function pause(){
+  if(!playing)return;pausedT=clamp(now(),0,DUR);playing=false;stopAll();audio.pause();if(tail)tail={b:pausedT,p:performance.now()};
+  stage.classList.remove("on-air");updBtns();
+}
+function toggle(){playing?pause():play()}
+function seekTo(t){
+  t=clamp(t,0,DUR);stopAll();ended=false;P.length=0;lastT=t;
+  if(playing)syncClock(t);else{pausedT=t;if(mode==="upload")syncClock(t)}
+  if(!playing&&started)poster.classList.add("hide");
+}
+function finish(){
+  playing=false;stopAll();audio.pause();ended=true;pausedT=DUR;stage.classList.remove("on-air");
+  $("pTitle").textContent="أحسنتم! حرفُ التاءِ: تَ";$("pSub").textContent="اضغط لإعادة المشاهدة";poster.classList.remove("hide");updBtns();
+}
+function replay(){seekTo(0);pausedT=0;play()}
+
+const ICON_PLAY='<path d="M7 4.5v15l12.5-7.5z"/>',ICON_PAUSE='<path d="M6 4h4.5v16H6zm7.5 0H18v16h-4.5z"/>';
+const ICON_VOL='<path d="M4 9v6h4l5 5V4L8 9zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>';
+const ICON_MUTE='<path d="M4 9v6h4l5 5V4L8 9zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/>';
+function updBtns(){
+  playIco.innerHTML=playing?ICON_PAUSE:ICON_PLAY;playBtn.setAttribute("aria-label",playing?"إيقاف مؤقت":"تشغيل");
+  muteIco.innerHTML=muted?ICON_MUTE:ICON_VOL;$("mute").setAttribute("aria-label",muted?"تشغيل الصوت":"كتم الصوت");
+}
+function setMute(m){muted=m;if(master)master.gain.setTargetAtTime(m?0:1,ac.currentTime,.02);audio.muted=m;updBtns()}
+function renderStatus(){
+  if(mode==="upload"&&!fileName){statusEl.textContent="الصوت: الأغنية مغنّاة بصوت طفولي. يمكنك رفع تسجيلك من زر «تسجيلي» ليحلّ محلّها.";return}
+  if(mode==="upload"){statusEl.innerHTML='الصوت: تسجيلك <span class="chip"><span></span><button id="rm" aria-label="إزالة التسجيل والعودة إلى اللحن المولَّد" title="إزالة">×</button></span>';
+    statusEl.querySelector(".chip span").textContent=fileName;$("rm").onclick=removeUpload;$("rm").setAttribute("aria-label","إزالة التسجيل والعودة إلى الأغنية المغنّاة")}
+  else statusEl.textContent="الصوت: لحن مولَّد داخل المتصفح (تعذّر تحميل الأغنية المغنّاة).";
+}
+let fileName="",objURL=null;
+$("file").addEventListener("change",e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  pause();if(objURL)URL.revokeObjectURL(objURL);objURL=URL.createObjectURL(f);fileName=f.name;
+  audio.src=objURL;audio.muted=muted;mode="upload";tail=null;
+  audio.onloadedmetadata=()=>{DUR=isFinite(audio.duration)?Math.max(audio.duration,TL.outro+1.5):SONG_DUR;placeMarks();seekTo(0)};
+  audio.onerror=()=>{statusEl.textContent="تعذّر قراءة الملف الصوتي. جرّب ملف MP3 أو WAV آخر.";loadSong()};
+  renderStatus();e.target.value="";
+});
+audio.addEventListener("ended",()=>{if(playing&&mode==="upload")tail={b:audio.duration,p:performance.now()}});
+function removeUpload(){pause();if(objURL)URL.revokeObjectURL(objURL);objURL=null;loadSong()}
+/* the sung recording embedded in the page is the default soundtrack; the synth is only a fallback */
+function loadSong(){
+  tail=null;fileName="";
+  if(SONG_SRC){mode="upload";audio.src=SONG_SRC;audio.muted=muted;
+    audio.onloadedmetadata=()=>{DUR=isFinite(audio.duration)?Math.max(audio.duration,TL.outro+1.6):SONG_DUR;placeMarks();seekTo(0)};
+    audio.onerror=()=>{mode="synth";DUR=SONG_DUR;placeMarks();renderStatus()};}
+  else{mode="synth";DUR=SONG_DUR}
+  placeMarks();seekTo(0);renderStatus();
+}
+function placeMarks(){$("m1").style.right=(TL.s2/DUR*100)+"%";$("m2").style.right=(TL.s3/DUR*100)+"%";seek.setAttribute("aria-valuemax",Math.round(DUR))}
+
+playBtn.onclick=toggle;$("replay").onclick=replay;$("mute").onclick=()=>setMute(!muted);
+stage.addEventListener("click",()=>{ended?replay():toggle()});
+$("fs").onclick=()=>{const p=$("player");try{if(document.fullscreenElement)document.exitFullscreen();else (p.requestFullscreen||p.webkitRequestFullscreen).call(p).catch?.(()=>{})}catch(e){}};
+let drag=false;
+const seekEv=e=>{const r=track.getBoundingClientRect();seekTo((r.right-e.clientX)/r.width*DUR)};
+seek.addEventListener("pointerdown",e=>{drag=true;try{seek.setPointerCapture(e.pointerId)}catch(_){}seekEv(e)});
+seek.addEventListener("pointermove",e=>{if(drag)seekEv(e)});
+seek.addEventListener("pointerup",()=>drag=false);seek.addEventListener("pointercancel",()=>drag=false);
+seek.addEventListener("keydown",e=>{const t=playing?now():pausedT;
+  if(e.key==="ArrowLeft"||e.key==="ArrowUp"){seekTo(t+2);e.preventDefault()}
+  else if(e.key==="ArrowRight"||e.key==="ArrowDown"){seekTo(t-2);e.preventDefault()}
+  else if(e.key==="Home"){seekTo(0);e.preventDefault()}else if(e.key==="End"){seekTo(DUR-.1);e.preventDefault()}});
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea"))return;
+  if(e.code==="Space"&&!(e.target.tagName==="BUTTON")){toggle();e.preventDefault()}
+  else if((e.key==="m"||e.key==="M")){setMute(!muted)}
+  else if(e.target===document.body&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){const t=playing?now():pausedT;seekTo(t+(e.key==="ArrowLeft"?3:-3))}
+});
+
+/* ---------- Particles ---------- */
+const fx=$("fx"),g=fx.getContext("2d");let W=1,H=1,DPR=1;
+const ro=new ResizeObserver(()=>{DPR=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;H=stage.clientHeight;fx.width=W*DPR;fx.height=H*DPR});ro.observe(stage);
+const P=[],COLS=["#f2b43a","#e0402f","#ffffff","#7fa83a","#ffd1c7"];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function spawn(k,o){P.push(Object.assign({k,x:0,y:0,vx:0,vy:0,ay:0,r:0,vr:rnd(-2,2),age:0,life:3,s:.02,c:COLS[(Math.random()*COLS.length)|0],ph:rnd(0,6)},o))}
+function burst(n,cx,cy){for(let i=0;i<n;i++){const a=rnd(0,Math.PI*2),v=rnd(.15,.45);spawn(Math.random()<.45?"leaf":"star",{x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.2,ay:.35,life:rnd(2.2,3.4),s:rnd(.012,.022)})}}
+let acc={n:0,l:0,c:0},lastT=0;
+function drawP(p){
+  const s=p.s*W,fade=clamp(Math.min(p.age/.25,(p.life-p.age)/.6));
+  g.save();g.globalAlpha=fade;g.translate(p.x*W,p.y*H);g.rotate(p.r);g.fillStyle=p.c;
+  if(p.k==="note"){g.strokeStyle="rgba(40,15,8,.55)";g.lineWidth=s*.12;g.beginPath();g.ellipse(0,0,s*.55,s*.4,-.4,0,7);g.fill();g.stroke();
+    g.fillRect(s*.4,-s*1.6,s*.16,s*1.6);g.beginPath();g.moveTo(s*.56,-s*1.6);g.quadraticCurveTo(s*1.2,-s*1.2,s*.9,-s*.7);g.quadraticCurveTo(s*.95,-s*1.15,s*.56,-s*1.2);g.fill()}
+  else if(p.k==="leaf"){g.fillStyle=p.c==="#7fa83a"||p.c==="#ffffff"?"#7c9a34":"#5f7a2e";g.beginPath();g.moveTo(-s,0);g.quadraticCurveTo(0,-s*.6,s,0);g.quadraticCurveTo(0,s*.6,-s,0);g.fill();
+    g.strokeStyle="rgba(230,240,190,.6)";g.lineWidth=s*.08;g.beginPath();g.moveTo(-s*.8,0);g.lineTo(s*.8,0);g.stroke()}
+  else{g.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?s*.45:s;g.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}g.closePath();g.fill()}
+  g.restore();
+}
+function stepP(dt,t,w1,w2,w3,singing){
+  const k=reduce?.35:1;
+  if(dt>0){
+    if(singing&&(w1>.5||w3>.5)){acc.n+=dt*2.8*k;while(acc.n>1){acc.n--;spawn("note",{x:rnd(.43,.5),y:rnd(.5,.56),vx:rnd(-.06,.06),vy:rnd(-.2,-.13),life:rnd(1.8,2.6),s:rnd(.014,.022),vr:rnd(-.6,.6),r:rnd(-.3,.3)})}}
+    if(w2>.5){acc.l+=dt*.9*k;while(acc.l>1){acc.l--;spawn("leaf",{x:rnd(.02,.42),y:rnd(.06,.3),vx:rnd(.01,.05),vy:rnd(.04,.08),life:rnd(4,6),s:rnd(.009,.014),vr:rnd(-1.5,1.5)})}}
+    if(t>=TL.s3+.8&&w3>.5){acc.c+=dt*7*k;while(acc.c>1){acc.c--;spawn(Math.random()<.5?"leaf":"star",{x:rnd(.05,.95),y:-.04,vx:rnd(-.03,.03),vy:rnd(.12,.24),life:rnd(4,6),s:rnd(.009,.016)})}}
+    if(lastT<TL.s3+.8&&t>=TL.s3+.8)burst(reduce?20:60,.66,.5);
+    if(lastT<TL.outro&&t>=TL.outro)burst(reduce?25:80,.5,.45);
+  }
+  g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);
+  for(let i=P.length-1;i>=0;i--){const p=P[i];
+    if(dt>0){p.age+=dt;p.vy+=p.ay*dt;p.x+=(p.vx+(p.k!=="star"?Math.sin(p.age*3+p.ph)*.02:0))*dt;p.y+=p.vy*dt;p.r+=p.vr*dt;
+      if(p.age>p.life||p.y>1.1){P.splice(i,1);continue}}
+    drawP(p)}
+}
+
+/* ---------- Ken Burns keyframes for the house scene ---------- */
+const KB=[[TL.s2,1.03,50,50],[LINES[1].s+.5,1.06,48,20],[LINES[1].e,1.16,48,18],[LINES[2].s+.5,1.08,18,100],[LINES[2].e,1.15,18,100],[LINES[3].s+.6,1.08,90,100],[TL.s3+.6,1.13,90,100]];
+function kbAt(t){if(t<=KB[0][0])return KB[0];for(let i=1;i<KB.length;i++){if(t<=KB[i][0]){const a=KB[i-1],b=KB[i],u=ss((t-a[0])/(b[0]-a[0]));return[0,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3]+(b[3]-a[3])*u]}}return KB[KB.length-1]}
+
+/* ---------- Render ---------- */
+let curItem=-1,lastTs=0;const kD=keyT(1),kH=keyT(2),kL=keyT(3);
+function setHL(el,v,scale){el.style.opacity=v;if(scale)el.style.transform=`translate(-50%,-50%) scale(${.6+.4*ss(v)})`}
+function render(t,dt,T){
+  const F=.6,w2=t<TL.s2?0:t<TL.s3?ss((t-TL.s2)/F):1-ss((t-TL.s3)/F),w3=ss((t-TL.s3)/F),w1=1-w2-(t>TL.s3?w3:0);
+  houseL.style.opacity=w2.toFixed(3);beams.style.opacity=(w3*.9).toFixed(3);
+  // Ken Burns
+  const [,s,ox,oy]=kbAt(t);kb.style.transform=`translate(${(1-s)*ox}%,${(1-s)*oy}%) scale(${s})`;
+  // olive canopy sway (idle clock)
+  canopy.style.transform=`rotate(${Math.sin(T*1.3)*.45+Math.sin(T*2.9)*.15}deg) skewX(${Math.sin(T*1.7)*.3}deg)`;
+  // Kanaan breathing / singing
+  let singing=false;for(const L of LINES)if(t>=L.s-.05&&t<=L.e+.15&&(L===LINES[0]||t>=TL.s3))singing=true;
+  if(!playing)singing=false;
+  const br=Math.sin(T*2.3)*.006,sg=singing?Math.sin(T*11)*.005:0;
+  kid.style.transform=`translateY(${-br*60}%) scale(${1+br+Math.abs(sg)}) rotate(${sg*45}deg)`;
+  // studio lights flicker
+  const fl=.62+.18*Math.sin(T*7.3)*Math.sin(T*3.1)+.08*Math.sin(T*23);
+  gLamp.style.opacity=fl.toFixed(3);gLan.style.opacity=(.55+.3*Math.abs(Math.sin(T*1.6))+.08*Math.sin(T*17)).toFixed(3);
+  gMic.style.opacity=singing?(.35+.25*Math.abs(Math.sin(T*6))).toFixed(3):"0";
+  // highlights in the house
+  const vD=win(t,kD-.1,LINES[1].e+.5),vH=win(t,kH-.1,LINES[2].e+.5),vL=win(t,kL-.1,LINES[3].e+.6);
+  const pulse=.8+.2*Math.sin(T*6);
+  hlDoor.style.opacity=(vD*pulse).toFixed(3);hlHouse.style.opacity=(vH*pulse).toFixed(3);hlLand.style.opacity=(vL*pulse).toFixed(3);
+  setHL(tgDoor,vD,1);setHL(tgHouse,vH,1);setHL(tgLand,vL,1);
+  // medallion: position blends between scenes, pops in, pulses on each "تَ"
+  const P1=[66,57,15],P2=[80,14,10],P3=[70,58,18];
+  const mx=P1[0]*w1+P2[0]*w2+P3[0]*w3,my=P1[1]*w1+P2[1]*w2+P3[1]*w3,msz=P1[2]*w1+P2[2]*w2+P3[2]*w3;
+  let pop=outBack(clamp((t-.02)/.6)),bump=0;
+  for(const L of LINES)for(const o of L.tok)if(o.ba&&t>=o.t&&t<o.t+.45)bump=Math.max(bump,1-(t-o.t)/.45);
+  const fl2=Math.sin(T*1.8)*.5;
+  med.style.left=mx+"%";med.style.top=(my+fl2*.6)+"%";med.style.setProperty("--s",msz+"cqw");
+  med.style.transform=`translate(-50%,-50%) scale(${pop*(1+.16*bump)}) rotate(${Math.sin(T*1.2)*3}deg)`;
+  // subtitles
+  let idx=-1;for(let i=0;i<ITEMS.length;i++)if(t>=ITEMS[i].s-.35)idx=i;
+  if(idx!==curItem){curItem=idx;lineEl.className="line";
+    if(idx<0)lineEl.innerHTML="";
+    else{const it=ITEMS[idx];
+      if(it.cap){lineEl.innerHTML=`<span class="cap">${it.cap.h}</span>`}
+      else lineEl.innerHTML=it.L.tok.map((o,j)=>o.sep?'<i class="sep"></i>':`<span class="w${o.ba?" ba":""}${o.key?" key":""}" data-j="${j}">${o.x}</span>`).join("");
+      void lineEl.offsetWidth;lineEl.className="line in"}
+  }
+  if(idx>=0&&ITEMS[idx].L){const L=ITEMS[idx].L;lineEl.querySelectorAll(".w").forEach(el=>{const o=L.tok[+el.dataset.j];
+    el.classList.toggle("on",t>=o.t);el.classList.toggle("now",t>=o.t&&t<o.t+o.d)})}
+  // particles
+  stepP(dt,t,w1,w2,w3,singing);
+  // progress UI
+  const f=clamp(t/DUR)*100;fill.style.width=f+"%";knob.style.right=f+"%";
+  const txt=fmt(t)+" / "+fmt(DUR);if(timeEl.textContent!==txt){timeEl.textContent=txt;seek.setAttribute("aria-valuenow",Math.floor(t));seek.setAttribute("aria-valuetext",txt)}
+}
+function frame(ts){
+  const T=ts/1000,dtR=lastTs?Math.min(.05,T-lastTs):0;lastTs=T;
+  let t=playing?clamp(now(),0,DUR):pausedT;
+  if(playing&&t>=DUR-.01){t=DUR;finish()}
+  schedule();
+  render(t,playing?dtR:0,T);
+  if(playing)lastT=t;
+  requestAnimationFrame(frame);
+}
+updBtns();loadSong();
+requestAnimationFrame(frame);
+window.kanaan={seekTo,play,pause,get t(){return playing?now():pausedT}};
+/* embedded in the station: tell the parent our height, and stop when the dialog closes */
+if(document.documentElement.classList.contains("embed")&&parent!==window){
+  const post=()=>parent.postMessage({kanaanSong:"height",h:document.documentElement.scrollHeight},"*");
+  new ResizeObserver(post).observe(document.body);addEventListener("load",post);
+  addEventListener("message",e=>{if(e.source===parent&&e.data&&e.data.kanaanSong==="stop")pause()});
+}
+}
+</script>
+</body>
+</html>

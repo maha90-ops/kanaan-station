@@ -193,7 +193,7 @@ Kanaan.Episodes = (function () {
         channels: src.transfer.map(([word, starts]) => ({ word, startsWithTarget: starts, startSound: strip(word)[0], cue: `words/${strip(word)}` }))
       },
       flow: src.shapes ? FLOW : FLOW.filter((s) => s !== 'forms'),
-      song: src.song ? { src: src.song.src, title: src.song.title || `أغنية حرف ${src.letter}` } : null
+      song: src.song ? { src: src.song.src, title: src.song.title || `أغنية حرف ${src.letter}`, assets: src.song.assets || [] } : null
     };
     const d = defaults(ep);
     ep.script = { ...d.script, revealHint: src.revealHint || '', ...(src.script || {}) };

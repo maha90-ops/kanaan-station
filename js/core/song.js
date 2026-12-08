@@ -1,6 +1,6 @@
 /**
  * 🎵 أغنية الحرف — فيديو غنائي متحرك خاص بحرف (مثل «أغنية حرف الباء»).
- *  - الحرف يعلن أغنيته في بياناته: song: { src: 'assets/songs/<id>/index.html', title }
+ *  - الحرف يعلن أغنيته في بياناته: song: { src: 'assets/songs/<id>/index.html', title, assets: ['studio.webp', …] }
  *  - تُفتح في نافذة داخل المحطة (نمط نافذة الفيلم نفسه) وفيها صفحة الأغنية بمشغّلها الكامل
  *    (تشغيل/إيقاف، شريط زمني، إعادة، كتم). الصفحة تعرف أنها مضمّنة من ?embed=1 فتُخفي ما زاد،
  *    وتخبرنا بارتفاعها (postMessage) لتأخذ النافذة قياسها الصحيح، وتتوقف حين تُغلق النافذة.
@@ -17,7 +17,7 @@ Kanaan.Song = (function () {
   function files(ep) {
     if (!has(ep)) return [];
     const dir = ep.song.src.replace(/[^/]*$/, '');
-    return [ep.song.src, dir + 'song.mp3', dir + 'studio.webp', dir + 'house.webp'];
+    return [ep.song.src, dir + 'song.mp3', ...(ep.song.assets || []).map((f) => dir + f)];
   }
 
   let dlg = null;
