@@ -117,6 +117,10 @@
       UI.el('span.chip-caret', { 'aria-hidden': 'true' }, ' ▾'));
     chip.setAttribute('aria-label', `الرسالة ${n}: حرف ${ep.letterName}. اضغط لاختيار حرف آخر`);
     document.title = `حرف ${ep.letter} — محطة كنعان للحروف`;
+    const songBtn = document.getElementById('song-open');
+    const hasSong = !!(Kanaan.Song && Kanaan.Song.has(ep));
+    songBtn.hidden = !hasSong;
+    if (hasSong) songBtn.setAttribute('aria-label', `${ep.song.title}: شاهد وغنِّ مع كنعان`);
   }
 
   function startEpisode(id, { skipStudio = false } = {}) {
@@ -175,6 +179,7 @@
   /* أدوات الكبار: قائمة واحدة (Kanaan.Panels.tools) */
   document.getElementById('tools-open').addEventListener('click', () => { Sound.sfx('tap'); Kanaan.Panels.tools(); });
   document.getElementById('dial-open').addEventListener('click', () => Kanaan.Panels.achievements());
+  document.getElementById('song-open').addEventListener('click', () => { Sound.sfx('tap'); if (ep) Kanaan.Song.open(ep); });
   document.getElementById('episode-chip').addEventListener('click', () => { Sound.sfx('tap'); Kanaan.Panels.letters(); });
   // العودة إلى الاستوديو: تبقى الحلقة الحالية وتقدّمها كما هو، و«ابدأ الاستماع» يعيد الطفل إليها
   document.getElementById('home-btn').addEventListener('click', () => { Sound.stop(); Sound.sfx('whoosh'); show(0); });

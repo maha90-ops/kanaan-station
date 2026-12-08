@@ -22,7 +22,12 @@ Kanaan.UI.registerScreen({
         items.map((it) => el(`li.achievement${it.done ? '.is-done' : ''}`, null,
           el('span.achievement-icon', { 'aria-hidden': 'true' }, it.icon),
           el('span', null, it.text),
-          el('span.achievement-check', { 'aria-label': it.done ? 'تم' : 'لم يكتمل' }, it.done ? '✔' : '…')))));
+          el('span.achievement-check', { 'aria-label': it.done ? 'تم' : 'لم يكتمل' }, it.done ? '✔' : '…')))),
+      // 🎵 مكافأة: أغنية الحرف (إن وُجدت)
+      Kanaan.Song && Kanaan.Song.has(ep)
+        ? el('div.row.row--center.success-song', null,
+          Kanaan.UI.button(`غنِّ مع كنعان: ${ep.song.title}`, { variant: 'secondary', icon: '🎵', onClick: () => { Kanaan.Sound.sfx('tap'); Kanaan.Song.open(ep); } }))
+        : null);
 
     return {
       node,

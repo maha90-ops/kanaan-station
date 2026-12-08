@@ -1690,3 +1690,12 @@ dialog.film-dialog::backdrop { background: rgba(20, 12, 6, .78); }
 .about-film .film-frame { border: 3px solid #C9902F; }
 .about-film-video { display: block; width: 100%; height: 100%; object-fit: contain; background: #1B120B; }
 .about-film figcaption { text-align: center; font-weight: 800; color: #4A2A12; margin-top: 6px; }
+
+/* 🎵 أغنية الحرف (js/core/song.js): نافذة الفيلم نفسها، وفيها صفحة الأغنية */
+dialog.song-dialog { width: min(980px, 96vw, calc((96vh - 190px) * 16 / 9 + 48px)); }
+.song-wrap { border-radius: 14px; overflow: hidden; background: #2a1b13; }
+.song-frame { display: block; width: 100%; height: calc((min(980px, 96vw) - 40px) * 9 / 16 + 70px); max-height: calc(96vh - 150px); border: 0; background: #2a1b13; }
+.song-btn { border-color: #C9902F; }
+.success-song { margin-top: 14px; }
+@media (max-height: 520px) { dialog.song-dialog { width: min(980px, 96vw, calc((96vh - 110px) * 16 / 9 + 48px)); } }
+@media (max-width: 1500px) { .song-btn .sfx-label { display: none; } .song-btn { font-size: 1.25rem; } }
