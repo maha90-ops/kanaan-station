@@ -106,9 +106,17 @@ Kanaan.Journey = (function () {
       el('span', { 'aria-hidden': 'true' }, '🎬'));
     const node = el('div.film-entry', null, bubble, mini);
     const showMini = () => { bubble.hidden = true; mini.hidden = false; };
+    // انتظار اختيار الطفل بعد الدعوة (waitChoice): فتح الفيلم يلغي المهلة، وإغلاقه يُنهي الانتظار
+    let pending = null;
+    const settle = (why) => { if (!pending) return; const p = pending; pending = null; clearTimeout(p.timer); p.resolve(why); };
     const open = (from) => () => {
       Kanaan.Sound.sfx('tap');
-      play({ onClose: () => { showMini(); requestAnimationFrame(() => mini.isConnected && mini.focus({ preventScroll: true })); } });
+      if (pending) clearTimeout(pending.timer);
+      play({ onClose: () => {
+        showMini();
+        requestAnimationFrame(() => mini.isConnected && mini.focus({ preventScroll: true }));
+        settle('watched');
+      } });
       if (from === bubble) showMini();
     };
     bubble.addEventListener('click', open(bubble));
@@ -120,17 +128,31 @@ Kanaan.Journey = (function () {
     return {
       node,
       shouldInvite,
-      /** دعوة كنعان الصوتية ثم الفقاعة. الصوت عبر نظام الأصوات نفسه (لا تداخل مع غيره). */
+      /** دعوة كنعان الصوتية ثم الفقاعة. الصوت عبر نظام الأصوات نفسه (لا تداخل مع غيره).
+       *  تعيد نتيجة الصوت ('stopped' إن أوقفه الطفل)، أو null إن لم تكن دعوة. */
       async invite({ still = () => true } = {}) {
-        if (!shouldInvite()) return;
+        if (!shouldInvite()) return null;
         invitedThisSession = true;
         const st = read(); st.invites++; write(st);
         mini.hidden = true;
-        await Kanaan.Sound.say(LINE, { who: 'kanaan', cue: CUE });
-        if (!still() || watchedThisSession) { if (watchedThisSession) showMini(); return; }
+        const r = await Kanaan.Sound.say(LINE, { who: 'kanaan', cue: CUE });
+        if (!still() || watchedThisSession) { if (watchedThisSession) showMini(); return r; }
         bubble.hidden = false;
         bubble.classList.add('is-new');
-      }
+        return r;
+      },
+      /** بعد الدعوة: ينتظر حتى يغلق الطفل الفيلم ('watched')، أو تمضي المهلة دون أن يفتحه ('timeout').
+       *  إن فتح الفيلم قبل انتهاء المهلة تُلغى المهلة وينتظر الإغلاق. */
+      waitChoice(ms = 8000) {
+        settle('replaced');
+        if (watchedThisSession && !document.querySelector('dialog.film-dialog[open]')) return Promise.resolve('watched');
+        return new Promise((resolve) => {
+          const open = !!document.querySelector('dialog.film-dialog[open]');
+          pending = { resolve, timer: open ? 0 : setTimeout(() => settle('timeout'), ms) };
+        });
+      },
+      /** يلغي أي انتظار (عند بدء التعلّم أو مغادرة الاستوديو) */
+      cancel() { settle('cancelled'); }
     };
   }
 

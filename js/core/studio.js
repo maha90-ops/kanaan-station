@@ -141,6 +141,7 @@ Kanaan.Studio = (function () {
     async function begin() {
       if (starting) return;
       starting = true;
+      journey && journey.cancel();
       dismissHint();
       dropWaiter();
       Kanaan.Sound.unlock();
@@ -246,8 +247,11 @@ Kanaan.Studio = (function () {
       waiter = null;
     }
 
+    let seq = 0;   // كل ترحيب جديد (زر «اسمع كنعان») يُبطل ما ينتظره الترحيب السابق
     async function greet() {
       if (talking || starting || !root.isConnected) return;   // بدأ الطفل المسار: لا ترحيب بعد الآن
+      const mySeq = ++seq;
+      journey && journey.cancel();
       needsTap = false;
       talking = true; paintVoice();
       clearHighlight();
@@ -285,16 +289,23 @@ Kanaan.Studio = (function () {
         document.addEventListener('keydown', waiter, true);
       } else {
         words.forEach((w) => { w.s.classList.remove('is-now'); w.s.classList.add('is-said'); });
-        startWrap.classList.add('call-attention'); // الآن فقط نوجّه الانتباه إلى الزر
-        // بعد الترحيب مباشرة: كنعان يدعو الطفل إلى زر البدء (في كل زيارة؛ النص يطابق بطاقة الزيارة الأولى)
-        if (!starting && root.isConnected) {
+        const here = () => !starting && root.isConnected && seq === mySeq;
+        // ١) دعوة «رحلتي» بعد الترحيب مباشرة (مرة في كل فتح للموقع، وإن لم يوقف الطفل الترحيب)،
+        //    ثم انتظار اختياره: يشاهد الفيلم ويغلقه، أو تمضي ٨ ثوانٍ دون أن يفتحه
+        let quiet = false;
+        if (journey && r !== 'stopped' && here() && journey.shouldInvite()) {
           talking = true; paintVoice();
-          const r2 = await Kanaan.Sound.say('أهلًا يا صديقي! اضغط «ابدأ الاستماع» لنبدأ.', { who: 'kanaan', cue: 'common/ui.onboard' });
-          talking = false;
-          // ثم دعوة «رحلتي» (بعد انتهاء الترحيب كاملًا، وإن لم يوقفه الطفل): مرة في الجلسة على الأكثر
-          if (journey && r !== 'stopped' && r2 !== 'stopped' && !starting && root.isConnected && journey.shouldInvite()) {
+          const ri = await journey.invite({ still: here });
+          talking = false; paintVoice();
+          if (ri === 'stopped') quiet = true;   // أوقف الطفل الصوت: لا كلام بعده
+          else if (here()) await journey.waitChoice(8000);
+        }
+        // ٢) ثم يدعو كنعان الطفل إلى زر البدء (في كل زيارة؛ النص يطابق بطاقة الزيارة الأولى)، مع أشعة الانتباه
+        if (here()) {
+          startWrap.classList.add('call-attention');
+          if (!quiet) {
             talking = true; paintVoice();
-            await journey.invite({ still: () => !starting && root.isConnected });
+            await Kanaan.Sound.say('أهلًا يا صديقي! اضغط «ابدأ الاستماع» لنبدأ.', { who: 'kanaan', cue: 'common/ui.onboard' });
             talking = false;
           }
         }
