@@ -298,7 +298,12 @@ Kanaan.Studio = (function () {
           const ri = await journey.invite({ still: here });
           talking = false; paintVoice();
           if (ri === 'stopped') quiet = true;   // أوقف الطفل الصوت: لا كلام بعده
-          else if (here()) await journey.waitChoice(8000);
+          else if (here()) {
+            const wait = journey.waitChoice(8000);
+            // رابط العرض (‎?demo): يُفتح الفيلم وحده بعد ثانية من ظهور الفقاعة
+            if (journey.demo) setTimeout(() => { if (here()) journey.openFilm(); }, 1200);
+            await wait;
+          }
         }
         // ٢) ثم يدعو كنعان الطفل إلى زر البدء (في كل زيارة؛ النص يطابق بطاقة الزيارة الأولى)، مع أشعة الانتباه
         if (here()) {

@@ -26,6 +26,9 @@ Kanaan.Journey = (function () {
   let invitedThisSession = false, watchedThisSession = false;
 
   const standalone = !!(Kanaan.AudioManifest && Kanaan.AudioManifest.data);
+  // رابط العرض (للورش والعروض فقط): ‎?demo — بعد دعوة كنعان يُفتح الفيلم وحده دون ضغط الفقاعة.
+  // لا يغيّر شيئًا لمن يفتح الرابط العادي.
+  const demo = (() => { try { return new URLSearchParams(location.search).has('demo'); } catch (e) { return false; } })();
   const enabled = () => !standalone;
 
   function read() {
@@ -120,6 +123,7 @@ Kanaan.Journey = (function () {
       if (from === bubble) showMini();
     };
     bubble.addEventListener('click', open(bubble));
+    const openBubble = open(bubble);
     mini.addEventListener('click', open(mini));
     // دُعي في هذه الجلسة: الفقاعة بلا صوت (لا تكرار للعبارة)، أو المدخل الصغير إن شاهد/أغلق في الجلسة نفسها.
     // قبل دعوة هذه الجلسة: المدخل الصغير لمن شاهد الفيلم سابقًا، ولا شيء لغيره.
@@ -151,6 +155,9 @@ Kanaan.Journey = (function () {
           pending = { resolve, timer: open ? 0 : setTimeout(() => settle('timeout'), ms) };
         });
       },
+      /** رابط العرض: يفتح الفيلم وحده بعد الدعوة (كأن الفقاعة ضُغطت) */
+      demo,
+      openFilm() { if (!bubble.hidden) openBubble(); },
       /** يلغي أي انتظار (عند بدء التعلّم أو مغادرة الاستوديو) */
       cancel() { settle('cancelled'); }
     };
