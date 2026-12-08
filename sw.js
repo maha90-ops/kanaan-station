@@ -51,9 +51,9 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // الفيلم التعريفي (assets/video/): من الجهاز إن حُفظ، مقطّعًا حسب الطلب (206) كما يحتاج مشغّل الفيديو،
+  // الفيلم التعريفي (assets/video/) وصوت أغاني الحروف (assets/songs/*.mp3): من الجهاز إن حُفظ، مقطّعًا حسب الطلب (206) كما يحتاج مشغّل الفيديو،
   // وإلا من الشبكة مباشرة (بثّ). الصفحة تحفظه على الجهاز بعد أول طلب (js/core/journey.js)
-  if (same && url.pathname.includes('/assets/video/') && req.headers.has('range')) {
+  if (same && (url.pathname.includes('/assets/video/') || (url.pathname.includes('/assets/songs/') && url.pathname.endsWith('.mp3'))) && req.headers.has('range')) {
     e.respondWith((async () => {
       const hit = await caches.match(url.href, { ignoreSearch: true, ignoreVary: true });
       if (!hit) return fetch(req).catch(() => Response.error());
@@ -67,7 +67,7 @@ self.addEventListener('fetch', (e) => {
       return new Response(buf.slice(start, end + 1), {
         status: 206,
         headers: {
-          'Content-Type': hit.headers.get('Content-Type') || 'video/mp4',
+          'Content-Type': hit.headers.get('Content-Type') || (url.pathname.endsWith('.mp3') ? 'audio/mpeg' : 'video/mp4'),
           'Content-Range': `bytes ${start}-${end}/${size}`,
           'Content-Length': String(end - start + 1),
           'Accept-Ranges': 'bytes'
