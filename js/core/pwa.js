@@ -49,7 +49,7 @@ Kanaan.PWA = (function () {
     audio.forEach((u) => urls.add(u));
     // الفيلمان (رحلتي ٢٥ م.ب، عن المحطة ٣٠ م.ب): في المتصفح يُحفظ عند أول مشاهدة فقط؛ التطبيق المثبّت ينزّله في الخلفية آخرًا
     const J = Kanaan.Journey;
-    const film = J && J.enabled() ? [J.VIDEO, J.POSTER, J.ABOUT_VIDEO, J.ABOUT_POSTER].map(abs) : [];
+    const film = J && J.enabled() ? [J.VIDEO, J.POSTER, J.ABOUT_VIDEO, J.ABOUT_POSTER, J.CAPTIONS, J.ABOUT_CAPTIONS].map(abs) : [];
     if (isInstalled()) film.forEach((u) => urls.add(u));
     return { all: [...urls], audio, film };
   }

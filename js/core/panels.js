@@ -737,6 +737,7 @@ Kanaan.Panels = (function () {
     const note = el('p.film-note', { role: 'status', hidden: true });
     const video = el('video.about-film-video', { controls: true, playsinline: true, preload: 'none', poster: J.ABOUT_POSTER, src: J.ABOUT_VIDEO, 'aria-label': 'فيلم قصير عن محطة كنعان للحروف' });
     video.setAttribute('controlslist', 'nodownload noremoteplayback');
+    J.addCaptions(video, J.ABOUT_CAPTIONS);
     video.addEventListener('play', () => { Kanaan.Sound.stop(); J.keepOffline(J.ABOUT_VIDEO); });
     video.addEventListener('error', () => {
       note.hidden = false;

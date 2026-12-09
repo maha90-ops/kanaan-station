@@ -20,6 +20,9 @@ Kanaan.Journey = (function () {
   // فيلم «عن المحطة» (في نافذة «عن محطة كنعان»، Kanaan.Panels.about): السلوك نفسه، تحميل عند الطلب وحفظ بعده
   const ABOUT_VIDEO = DIR + 'kanaan-station-about.mp4';
   const ABOUT_POSTER = DIR + 'kanaan-station-about' + '-poster.webp';
+  // الترجمة النصية (تظهر تلقائيًا). ?v= يتغيّر عند تعديل النص حتى لا تبقى نسخة قديمة على الجهاز
+  const CAPTIONS = DIR + 'kanaan-journey.ar.vtt?v=1';
+  const ABOUT_CAPTIONS = DIR + 'kanaan-station-about.ar.vtt?v=1';
   const KEY = 'kanaan:journey';
   const LINE = 'بالمناسبة يا أصدقائي! هل شاهدتم رحلتي؟ تعالوا نكتشفها معًا!';
   const CUE = 'common/ui.journey';
@@ -48,6 +51,17 @@ Kanaan.Journey = (function () {
     } catch (e) { /* تجاهل */ }
   }
 
+  /** ترجمة نصية عربية للفيلم، ظاهرة من البداية (ويمكن إخفاؤها من زر CC في المشغّل) */
+  function addCaptions(video, src) {
+    const track = el('track', { kind: 'captions', srclang: 'ar', label: 'العربية', src });
+    track.default = true;
+    video.append(track);
+    const show = () => { try { track.track.mode = 'showing'; } catch (e) { /* تجاهل */ } };
+    show();
+    video.addEventListener('loadedmetadata', show, { once: true });
+    return track;
+  }
+
   /* ---------- نافذة الفيلم ---------- */
   let dlg = null;
   function play({ onClose } = {}) {
@@ -62,6 +76,7 @@ Kanaan.Journey = (function () {
     });
     video.setAttribute('playsinline', '');
     video.setAttribute('controlslist', 'nodownload noremoteplayback');
+    addCaptions(video, CAPTIONS);
     const note = el('p.film-note', { role: 'status', hidden: true });
     const closeBtn = el('button.film-close', { type: 'button', 'aria-label': 'إغلاق الفيلم والعودة', title: 'إغلاق' }, '✕');
     dlg = el('dialog.film-dialog', { 'aria-labelledby': 'film-title' },
@@ -156,5 +171,5 @@ Kanaan.Journey = (function () {
     };
   }
 
-  return { enabled, play, studioEntry, shouldInvite, keepOffline, VIDEO, POSTER, ABOUT_VIDEO, ABOUT_POSTER, LINE, CUE, _reset: () => { invitedThisSession = watchedThisSession = false; } };
+  return { enabled, play, studioEntry, shouldInvite, keepOffline, addCaptions, VIDEO, POSTER, ABOUT_VIDEO, ABOUT_POSTER, CAPTIONS, ABOUT_CAPTIONS, LINE, CUE, _reset: () => { invitedThisSession = watchedThisSession = false; } };
 })();

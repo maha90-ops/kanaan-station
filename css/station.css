@@ -1724,3 +1724,9 @@ dialog.song-dialog { width: min(980px, 96vw, calc((96vh - 190px) * 16 / 9 + 48px
   .station-bar .station-brand .brand-name { display: inline; }
   .station-bar .journey { order: 5; width: 100%; }
 }
+
+/* ---------- الترجمة النصية للفيلمين ---------- */
+.film-video::cue, .about-film-video::cue {
+  font-family: "Noto Naskh Arabic", "Baloo Bhaijaan 2", sans-serif;
+  font-size: 1.15em; line-height: 1.5; color: #fff; background: rgba(20, 12, 8, .78);
+}
