@@ -95,8 +95,10 @@ Kanaan.UI.registerScreen({
         Kanaan.Sound.sfx('gentle');
         // نُرجع فقط الحروف التي ليست في مكانها: يحتفظ الطفل بما أنجزه
         letters.forEach((l, i) => { if (l !== act.target[i]) slots[i].classList.add('is-wrong'); });
-        fbSlot.replaceChildren(feedback('retry', ep.feedback.build.retry));
-        Kanaan.Sound.say(ep.feedback.build.retry, { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, 'feedback.build.retry') });
+        // الحرف الأول صحيح؟ نثبّت بدايته ونوجّهه إلى الباقي، وإلا نذكّره بصوت الحرف
+        const key = letters[0] === act.target[0] ? 'started' : 'retry';
+        fbSlot.replaceChildren(feedback('retry', ep.feedback.build[key]));
+        Kanaan.Sound.say(ep.feedback.build[key], { who: 'kanaan', cue: Kanaan.AudioLib.lineCue(ep, `feedback.build.${key}`) });
         await wait(900);
         letters.forEach((l, i) => { if (l !== act.target[i]) returnTile(i, true); });
       }
