@@ -329,8 +329,8 @@ Kanaan.Tuner = (function () {
       kick();
     });
 
-    /* --- إن لم يلتقط الطفل الإشارة بعد ٢٠ ث: زر يشغّلها مباشرة --- */
-    const direct = el('button.btn.btn--ghost.tuner-direct', { type: 'button', hidden: true, onclick: () => lock() },
+    /* --- زر يشغّل الإشارة مباشرة: ظاهر من البداية لمن لا يستطيع تحريك المؤشر --- */
+    const direct = el('button.btn.btn--ghost.tuner-direct', { type: 'button', onclick: () => lock() },
       el('span.btn-icon', { 'aria-hidden': 'true' }, '📡'), 'شغّل الإشارة مباشرة');
     node.append(direct);
     function armIdle() {
@@ -353,7 +353,7 @@ Kanaan.Tuner = (function () {
       node.dataset.state = 'idle';
       radio.node.classList.remove('is-locked', 'is-on');
       scale.removeAttribute('aria-disabled');
-      direct.hidden = true;
+      direct.hidden = false;
       hand.hidden = false;
       g2.clearRect(0, 0, staticCv.width, staticCv.height);
       paint();
