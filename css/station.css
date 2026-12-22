@@ -1105,6 +1105,13 @@ body > #site-credit { display: none; }
 .site-credit--studio { border-top-color: rgba(255,240,210,.25); color: rgba(255,244,222,.8); margin-top: 0; padding: 10px 16px 4px; font-size: .92rem; }
 .site-credit--studio .credit-name { color: #FFF4DE; }
 .site-credit--studio .credit-mark { color: var(--wave); }
+/* رابط «عرض البور بوينت»: زر صغير هادئ تحت الاعتماد، بحجم لمس مريح */
+.credit-deck { flex-basis: 100%; }
+.credit-deck-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border: 2px solid currentColor; border-radius: 999px; font-weight: 800; color: var(--studio); text-decoration: none; }
+.credit-deck-link:hover { background: rgba(242,178,51,.18); }
+.credit-deck-link:focus-visible { outline: 3px solid var(--amber, #F2B233); outline-offset: 2px; }
+.site-credit--studio .credit-deck-link { color: #FFF4DE; }
+.site-credit--studio .credit-deck-link:hover { background: rgba(255,244,222,.14); }
 /* بطاقة «عن محطة كنعان» */
 .about-mission { background: rgba(242,178,51,.14); border-inline-start: 5px solid var(--amber, #F2B233); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
 .about-card .site-credit--about { margin-top: 4px; border-top: 0; padding-top: 0 !important; }
