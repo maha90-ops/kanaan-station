@@ -47,10 +47,14 @@ Kanaan.PWA = (function () {
     const M = Kanaan.AudioManifest || { base: 'assets/audio/', files: [] };
     const audio = M.files.map((f) => abs(M.base + f + (M.ver && M.ver[f] ? '?v=' + M.ver[f] : '')));
     audio.forEach((u) => urls.add(u));
-    // الفيلمان (رحلتي ٢٥ م.ب، عن المحطة ٣٠ م.ب): في المتصفح يُحفظ عند أول مشاهدة فقط؛ التطبيق المثبّت ينزّله في الخلفية آخرًا
+    // فيلم «رحلتي» (~٥ م.ب): يُنزَّل في الخلفية آخرًا لكل المستخدمين، فيبدأ فورًا ويعمل دون إنترنت قبل أول مشاهدة.
+    // فيلم «عن المحطة» (~٣٠ م.ب): في المتصفح يُحفظ عند أول مشاهدة فقط؛ التطبيق المثبّت ينزّله في الخلفية
     const J = Kanaan.Journey;
-    const film = J && J.enabled() ? [J.VIDEO, J.POSTER, J.ABOUT_VIDEO, J.ABOUT_POSTER, J.CAPTIONS, J.ABOUT_CAPTIONS].map(abs) : [];
-    if (isInstalled()) film.forEach((u) => urls.add(u));
+    const journeyFiles = J && J.enabled() ? [J.VIDEO, J.POSTER, J.CAPTIONS].map(abs) : [];
+    const aboutFiles = J && J.enabled() ? [J.ABOUT_VIDEO, J.ABOUT_POSTER, J.ABOUT_CAPTIONS].map(abs) : [];
+    const film = [...journeyFiles, ...aboutFiles];
+    journeyFiles.forEach((u) => urls.add(u));
+    if (isInstalled()) aboutFiles.forEach((u) => urls.add(u));
     return { all: [...urls], audio, film };
   }
 
