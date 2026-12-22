@@ -15,6 +15,7 @@
   .bar a, .bar button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 2px solid rgba(255,244,222,.55); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .bar button:hover, .bar a:hover { background: rgba(255,244,222,.14); }
   .bar button:disabled { opacity: .35; cursor: default; }
+  .bar [hidden] { display: none; }
   .bar :focus-visible { outline: 3px solid #F2B233; outline-offset: 2px; }
   .count { min-width: 64px; text-align: center; font-weight: 800; direction: ltr; }
   .spacer { flex: 1; }
@@ -26,7 +27,8 @@
 <body>
 <main class="stage" id="stage" aria-live="polite"><img id="slide" alt=""></main>
 <nav class="bar" aria-label="التنقل بين الشرائح">
-  <a href="../../index.html" aria-label="العودة إلى محطة كنعان">🏠<span class="txt">&nbsp;المحطة</span></a>
+  <a id="home" href="../../index.html" aria-label="العودة إلى محطة كنعان">🏠<span class="txt">&nbsp;المحطة</span></a>
+  <button id="close" type="button" hidden aria-label="إغلاق العرض والعودة إلى المحطة">✕<span class="txt">&nbsp;إغلاق</span></button>
   <a href="../docs/kanaan-station-workshop.pptx" download="عرض الورشة محطة كنعان.pptx" aria-label="تنزيل ملف PowerPoint">⬇️<span class="txt">&nbsp;PowerPoint</span></a>
   <span class="spacer"></span>
   <button id="prev" type="button" aria-label="الشريحة السابقة">‹ <span class="txt">السابق</span></button>
@@ -79,6 +81,14 @@
   document.addEventListener('fullscreenchange', function () { document.body.classList.toggle('full', !!document.fullscreenElement); });
   document.getElementById('fs').onclick = toggleFs;
   window.addEventListener('hashchange', function () { var n = parseInt(location.hash.slice(1), 10); if (n && n !== i) show(n); });
+  // داخل المحطة (?embed=1): زر «إغلاق» يعيد إلى الصفحة نفسها بدل رابط التنقل
+  if (/[?&]embed=1/.test(location.search)) {
+    var home = document.getElementById('home'), cl = document.getElementById('close');
+    home.hidden = true; cl.hidden = false;
+    var closeDeck = function () { parent.postMessage('kanaan-deck-close', location.origin); };
+    cl.onclick = closeDeck;
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.fullscreenElement) closeDeck(); });
+  }
   show(i);
 })();
 </script>

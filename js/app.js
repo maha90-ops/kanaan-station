@@ -184,6 +184,39 @@
   // العودة إلى الاستوديو: تبقى الحلقة الحالية وتقدّمها كما هو، و«ابدأ الاستماع» يعيد الطفل إليها
   document.getElementById('home-btn').addEventListener('click', () => { Sound.stop(); Sound.sfx('whoosh'); show(0); });
 
+  /* عرض الورشة: طبقة كاملة فوق الصفحة نفسها (لا تبويب جديد)، ليبقى العرض ضمن التبويب الذي يُشارَك في اجتماع (Meet/Zoom) */
+  function openDeck(trigger) {
+    if (document.getElementById('deck-overlay')) return;
+    Sound.stop();
+    const frame = document.createElement('iframe');
+    frame.className = 'deck-frame';
+    frame.title = 'عرض الورشة: محطة كنعان للحروف';
+    frame.setAttribute('allow', 'fullscreen');
+    frame.setAttribute('allowfullscreen', '');
+    frame.src = 'assets/workshop/index.html?embed=1';
+    const box = document.createElement('div');
+    box.id = 'deck-overlay'; box.className = 'deck-overlay';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'عرض الورشة');
+    box.append(frame);
+    const close = () => {
+      window.removeEventListener('message', onMsg); document.removeEventListener('keydown', onKey, true);
+      box.remove(); document.documentElement.classList.remove('deck-open');
+      if (trigger && trigger.isConnected) trigger.focus();
+    };
+    const onMsg = (e) => { if (e.origin === location.origin && e.data === 'kanaan-deck-close') close(); };
+    const onKey = (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    window.addEventListener('message', onMsg); document.addEventListener('keydown', onKey, true);
+    document.documentElement.classList.add('deck-open');
+    document.body.append(box);
+    frame.addEventListener('load', () => { try { frame.contentWindow.focus(); } catch (e) { /* تجاهل */ } });
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('.credit-deck-link');
+    if (!a) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); openDeck(a);   // ctrl/⌘+نقر أو نقر وسط يفتحه في تبويب جديد كالمعتاد
+  });
+
   Host.init();
   const params = new URLSearchParams(location.search);
   // المتابعة من أول رسالة لم تكتمل (أو اختيار حلقة محددة: ?ep=b)
