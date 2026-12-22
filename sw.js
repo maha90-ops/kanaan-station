@@ -37,11 +37,11 @@ self.addEventListener('fetch', (e) => {
       try {
         // no-cache: نسأل الخادم دائمًا (رد 304 سريع) حتى لا تبقى صفحة قديمة بعد تحديث
         const res = await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' });
-        if (res.ok && url.pathname.match(/\/(index\.html)?$/)) cache.put(PAGE, res.clone());
+        if (res.ok && !url.pathname.includes('/assets/') && url.pathname.match(/\/(index\.html)?$/)) cache.put(PAGE, res.clone());   // صفحات assets/ (أغاني، عرض الورشة) لا تحلّ محلّ صفحة المحطة
         return res;
       } catch (err) {
         // صفحة أغنية حرف (assets/songs/…) تُفتح داخل نافذة: نعرض نسختها المحفوظة لا صفحة المحطة
-        if (url.pathname.includes('/assets/songs/')) {
+        if (url.pathname.includes('/assets/songs/') || url.pathname.includes('/assets/workshop/')) {
           const song = await cache.match(url.origin + url.pathname, { ignoreSearch: true, ignoreVary: true });
           if (song) return song;
         }

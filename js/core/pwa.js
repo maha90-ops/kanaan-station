@@ -40,6 +40,8 @@ Kanaan.PWA = (function () {
     ['clock.webp', 'hand.webp', 'head.webp', 'head-face.webp', 'brow-l.webp', 'brow-r.webp', 'mouth.webp', 'plate.webp', 'plate.jpg'].forEach((f) => urls.add(abs('assets/scene/' + f)));
     ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png'].forEach((f) => urls.add(abs('assets/' + f)));
     Kanaan.Episodes.list().forEach((ep) => { if (ep.exampleWord.image.src) urls.add(abs(ep.exampleWord.image.src)); });
+    // عرض الورشة (صفحة وخمس شرائح ~٠.٥ م.ب): يُفتح فورًا ودون إنترنت
+    ['index.html', 'slide-1.webp', 'slide-2.webp', 'slide-3.webp', 'slide-4.webp', 'slide-5.webp'].forEach((f) => urls.add(abs('assets/workshop/' + f)));
     // أغاني الحروف: الصفحة وملفاتها (Kanaan.Song.files)
     if (Kanaan.Song) Kanaan.Episodes.list().forEach((ep) => Kanaan.Song.files(ep).forEach((u) => urls.add(abs(u))));
     const AD = Kanaan.AdventureData;

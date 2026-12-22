@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>عرض الورشة — محطة كنعان للحروف</title>
+<meta name="theme-color" content="#0B1F18">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0B1F18; color: #FFF4DE; font-family: 'Noto Sans Arabic', system-ui, sans-serif; overflow: hidden; }
+  .stage { position: fixed; inset: 0 0 64px 0; display: grid; place-items: center; touch-action: pan-y; }
+  .stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; aspect-ratio: 16 / 9; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
+  .bar { position: fixed; inset: auto 0 0 0; height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 10px env(safe-area-inset-bottom); background: #0B1F18; border-top: 1px solid rgba(255,244,222,.18); }
+  .bar a, .bar button { min-height: 44px; min-width: 44px; padding: 0 16px; border: 2px solid rgba(255,244,222,.55); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .bar button:hover, .bar a:hover { background: rgba(255,244,222,.14); }
+  .bar button:disabled { opacity: .35; cursor: default; }
+  .bar :focus-visible { outline: 3px solid #F2B233; outline-offset: 2px; }
+  .count { min-width: 64px; text-align: center; font-weight: 800; direction: ltr; }
+  .spacer { flex: 1; }
+  body.full .bar { opacity: 0; transition: opacity .3s; } body.full .bar:hover, body.full .bar:focus-within { opacity: 1; }
+  body.full .stage { inset: 0; }
+  @media (max-width: 560px) { .bar .txt { display: none; } .bar a, .bar button { padding: 0 12px; } }
+</style>
+</head>
+<body>
+<main class="stage" id="stage" aria-live="polite"><img id="slide" alt=""></main>
+<nav class="bar" aria-label="التنقل بين الشرائح">
+  <a href="../../index.html" aria-label="العودة إلى محطة كنعان">🏠<span class="txt">&nbsp;المحطة</span></a>
+  <a href="../docs/kanaan-station-workshop.pptx" download="عرض الورشة محطة كنعان.pptx" aria-label="تنزيل ملف PowerPoint">⬇️<span class="txt">&nbsp;PowerPoint</span></a>
+  <span class="spacer"></span>
+  <button id="prev" type="button" aria-label="الشريحة السابقة">‹ <span class="txt">السابق</span></button>
+  <span class="count" id="count" role="status"></span>
+  <button id="next" type="button" aria-label="الشريحة التالية"><span class="txt">التالي</span> ›</button>
+  <span class="spacer"></span>
+  <button id="fs" type="button" aria-label="ملء الشاشة">⛶<span class="txt">&nbsp;ملء الشاشة</span></button>
+</nav>
+<script>
+(function () {
+  var N = 5, ALT = [
+    'غلاف العرض: محطة كنعان للحروف، ورشة المناهج الفلسطينية بعيون ذكية',
+    'المشكلة التعليمية وفكرة المشروع',
+    'الأهداف والفئة المستهدفة والارتباط بالمنهاج',
+    'الأساس التربوي وتوظيف التقنية',
+    'تصميم المشروع وتجربة الاستخدام'
+  ];
+  var img = document.getElementById('slide'), count = document.getElementById('count');
+  var prev = document.getElementById('prev'), next = document.getElementById('next');
+  var i = Math.min(N, Math.max(1, parseInt(location.hash.slice(1), 10) || 1));
+  // تحميل كل الشرائح مسبقًا: التنقل فوري
+  for (var k = 1; k <= N; k++) { var p = new Image(); p.src = 'slide-' + k + '.webp'; }
+  function show(n) {
+    i = Math.min(N, Math.max(1, n));
+    img.src = 'slide-' + i + '.webp'; img.alt = ALT[i - 1];
+    count.textContent = i + ' / ' + N;
+    prev.disabled = i === 1; next.disabled = i === N;
+    try { history.replaceState(null, '', '#' + i); } catch (e) {}
+  }
+  prev.onclick = function () { show(i - 1); };
+  next.onclick = function () { show(i + 1); };
+  img.onclick = function () { show(i + 1); };
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); show(i + 1); }
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); show(i - 1); }
+    else if (k === 'Home') show(1); else if (k === 'End') show(N);
+    else if (k === 'f' || k === 'F') toggleFs();
+  });
+  var x0 = null, stage = document.getElementById('stage');
+  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', function (e) {
+    if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(dx < 0 ? i + 1 : i - 1);   // سحب نحو اليسار = التالي (اتجاه عربي)
+  }, { passive: true });
+  function toggleFs() {
+    var d = document, el = d.documentElement;
+    if (d.fullscreenElement) d.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
+  }
+  document.addEventListener('fullscreenchange', function () { document.body.classList.toggle('full', !!document.fullscreenElement); });
+  document.getElementById('fs').onclick = toggleFs;
+  window.addEventListener('hashchange', function () { var n = parseInt(location.hash.slice(1), 10); if (n && n !== i) show(n); });
+  show(i);
+})();
+</script>
+</body>
+</html>
